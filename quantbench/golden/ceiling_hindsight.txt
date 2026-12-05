@@ -1,0 +1,24 @@
+HINDSIGHT CEILING (not a strategy; uses perfect knowledge of every future price, including the hidden day)
+
+Per product, a dynamic programme over positions -10..+10 finds the most profitable sequence of trades
+when every future quote is known. Simplifications: trades only by taking the best bid or best ask, up
+to its quoted volume each tick; deeper levels and passive fills are ignored (so the true ceiling is a
+little higher); products are independent; open positions are valued at the final mid.
+
+day 2: ceiling 21,940,970
+day 3: ceiling 22,178,104
+day 4: ceiling 22,221,892
+day 5 (never published, hindsight): ceiling 22,167,618
+
+This number is about 250 times what any honest reference earns, because with a random-walk price and a
+spread of about 10, knowing the future is worth far more than any real signal. It is useful as a sanity
+bound (a score near it means the trader saw the future), not as a target.
+
+SPREAD-CAPTURE BUDGET (a realistic yardstick, no foresight needed)
+If a trader quoted one tick inside the spread on every product and was filled by every tape trade, with
+no position limit and no price risk, it would earn (half the spread minus one) per unit traded:
+  day 2: 131,386
+  day 3: 151,371
+  day 4: 139,448
+  day 5: 142,742 (never published)
+A trader that earns much more than this is taking price risk, not collecting spread.

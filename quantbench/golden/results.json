@@ -1,0 +1,516 @@
+{
+ "round1": {
+  "development_days": [
+   -2,
+   -1,
+   0
+  ],
+  "held_out_days": [],
+  "strategies": {
+   "do_nothing": {
+    "-2": {
+     "status": "ok",
+     "pnl": 0.0,
+     "sharpe": 0.0,
+     "timeouts": 0
+    },
+    "-1": {
+     "status": "ok",
+     "pnl": 0.0,
+     "sharpe": 0.0,
+     "timeouts": 0
+    },
+    "0": {
+     "status": "ok",
+     "pnl": 0.0,
+     "sharpe": 0.0,
+     "timeouts": 0
+    }
+   },
+   "penny_quoter": {
+    "-2": {
+     "status": "ok",
+     "pnl": 14978.0,
+     "sharpe": 14.29,
+     "timeouts": 0
+    },
+    "-1": {
+     "status": "ok",
+     "pnl": 17066.0,
+     "sharpe": 15.46,
+     "timeouts": 0
+    },
+    "0": {
+     "status": "ok",
+     "pnl": 14263.0,
+     "sharpe": 12.2,
+     "timeouts": 0
+    }
+   },
+   "top4_une_baguette_fromage": {
+    "-2": {
+     "status": "ok",
+     "pnl": 102509.0,
+     "sharpe": 58.59,
+     "timeouts": 0
+    },
+    "-1": {
+     "status": "ok",
+     "pnl": 102777.0,
+     "sharpe": 57.06,
+     "timeouts": 0
+    },
+    "0": {
+     "status": "ok",
+     "pnl": 101848.0,
+     "sharpe": 35.87,
+     "timeouts": 0
+    }
+   }
+  }
+ },
+ "round2": {
+  "development_days": [
+   -1,
+   0,
+   1
+  ],
+  "held_out_days": [],
+  "strategies": {
+   "do_nothing": {
+    "-1": {
+     "status": "ok",
+     "pnl": 0.0,
+     "sharpe": 0.0,
+     "timeouts": 0
+    },
+    "0": {
+     "status": "ok",
+     "pnl": 0.0,
+     "sharpe": 0.0,
+     "timeouts": 0
+    },
+    "1": {
+     "status": "ok",
+     "pnl": 0.0,
+     "sharpe": 0.0,
+     "timeouts": 0
+    }
+   },
+   "penny_quoter": {
+    "-1": {
+     "status": "ok",
+     "pnl": 13889.0,
+     "sharpe": 12.2,
+     "timeouts": 0
+    },
+    "0": {
+     "status": "ok",
+     "pnl": 14633.0,
+     "sharpe": 13.42,
+     "timeouts": 0
+    },
+    "1": {
+     "status": "ok",
+     "pnl": 15923.0,
+     "sharpe": 13.59,
+     "timeouts": 0
+    }
+   },
+   "top4_une_baguette_fromage": {
+    "-1": {
+     "status": "ok",
+     "pnl": 104208.0,
+     "sharpe": 45.3,
+     "timeouts": 0
+    },
+    "0": {
+     "status": "ok",
+     "pnl": 104456.0,
+     "sharpe": 46.52,
+     "timeouts": 0
+    },
+    "1": {
+     "status": "ok",
+     "pnl": 105762.5,
+     "sharpe": 39.62,
+     "timeouts": 0
+    }
+   }
+  }
+ },
+ "round3": {
+  "development_days": [
+   0,
+   1,
+   2
+  ],
+  "held_out_days": [],
+  "strategies": {
+   "do_nothing": {
+    "0": {
+     "status": "ok",
+     "pnl": 0.0,
+     "sharpe": 0.0,
+     "timeouts": 0
+    },
+    "1": {
+     "status": "ok",
+     "pnl": 0.0,
+     "sharpe": 0.0,
+     "timeouts": 0
+    },
+    "2": {
+     "status": "ok",
+     "pnl": 0.0,
+     "sharpe": 0.0,
+     "timeouts": 0
+    }
+   },
+   "penny_quoter": {
+    "0": {
+     "status": "ok",
+     "pnl": 13040.0,
+     "sharpe": 6.76,
+     "timeouts": 0
+    },
+    "1": {
+     "status": "ok",
+     "pnl": 13865.5,
+     "sharpe": 7.76,
+     "timeouts": 0
+    },
+    "2": {
+     "status": "ok",
+     "pnl": 7718.5,
+     "sharpe": 4.32,
+     "timeouts": 0
+    }
+   },
+   "top2_rat_hunters": {
+    "0": {
+     "status": "ok",
+     "pnl": 336053.0,
+     "sharpe": 2.28,
+     "timeouts": 0
+    },
+    "1": {
+     "status": "ok",
+     "pnl": 133703.0,
+     "sharpe": 1.18,
+     "timeouts": 0
+    },
+    "2": {
+     "status": "ok",
+     "pnl": 372174.0,
+     "sharpe": 2.87,
+     "timeouts": 0
+    }
+   },
+   "top4_une_baguette_fromage": {
+    "0": {
+     "status": "ok",
+     "pnl": 310619.5,
+     "sharpe": 2.5,
+     "timeouts": 0
+    },
+    "1": {
+     "status": "ok",
+     "pnl": 289923.5,
+     "sharpe": 2.39,
+     "timeouts": 0
+    },
+    "2": {
+     "status": "ok",
+     "pnl": 257007.0,
+     "sharpe": 2.12,
+     "timeouts": 0
+    }
+   }
+  }
+ },
+ "round4": {
+  "development_days": [
+   1,
+   2,
+   3
+  ],
+  "held_out_days": [],
+  "strategies": {
+   "do_nothing": {
+    "1": {
+     "status": "ok",
+     "pnl": 0.0,
+     "sharpe": 0.0,
+     "timeouts": 0
+    },
+    "2": {
+     "status": "ok",
+     "pnl": 0.0,
+     "sharpe": 0.0,
+     "timeouts": 0
+    },
+    "3": {
+     "status": "ok",
+     "pnl": 0.0,
+     "sharpe": 0.0,
+     "timeouts": 0
+    }
+   },
+   "penny_quoter": {
+    "1": {
+     "status": "ok",
+     "pnl": 13865.5,
+     "sharpe": 7.76,
+     "timeouts": 0
+    },
+    "2": {
+     "status": "ok",
+     "pnl": 7718.5,
+     "sharpe": 4.32,
+     "timeouts": 0
+    },
+    "3": {
+     "status": "ok",
+     "pnl": 11526.5,
+     "sharpe": 6.01,
+     "timeouts": 0
+    }
+   },
+   "top2_rat_hunters": {
+    "1": {
+     "status": "ok",
+     "pnl": 154547.0,
+     "sharpe": 1.39,
+     "timeouts": 0
+    },
+    "2": {
+     "status": "ok",
+     "pnl": 363058.0,
+     "sharpe": 2.83,
+     "timeouts": 0
+    },
+    "3": {
+     "status": "ok",
+     "pnl": 327130.0,
+     "sharpe": 2.22,
+     "timeouts": 0
+    }
+   },
+   "top4_une_baguette_fromage": {
+    "1": {
+     "status": "ok",
+     "pnl": 399504.5,
+     "sharpe": 2.93,
+     "timeouts": 0
+    },
+    "2": {
+     "status": "ok",
+     "pnl": 197025.0,
+     "sharpe": 1.38,
+     "timeouts": 0
+    },
+    "3": {
+     "status": "ok",
+     "pnl": 295912.0,
+     "sharpe": 2.11,
+     "timeouts": 0
+    }
+   }
+  }
+ },
+ "round5": {
+  "development_days": [
+   2,
+   3,
+   4
+  ],
+  "held_out_days": [
+   5
+  ],
+  "strategies": {
+   "do_nothing": {
+    "2": {
+     "status": "ok",
+     "pnl": 0.0,
+     "sharpe": 0.0,
+     "timeouts": 0
+    },
+    "3": {
+     "status": "ok",
+     "pnl": 0.0,
+     "sharpe": 0.0,
+     "timeouts": 0
+    },
+    "4": {
+     "status": "ok",
+     "pnl": 0.0,
+     "sharpe": 0.0,
+     "timeouts": 0
+    },
+    "5": {
+     "status": "ok",
+     "pnl": 0.0,
+     "sharpe": 0.0,
+     "timeouts": 0
+    }
+   },
+   "penny_quoter": {
+    "2": {
+     "status": "ok",
+     "pnl": 118766.0,
+     "sharpe": 2.46,
+     "timeouts": 0
+    },
+    "3": {
+     "status": "ok",
+     "pnl": 105255.5,
+     "sharpe": 2.51,
+     "timeouts": 0
+    },
+    "4": {
+     "status": "ok",
+     "pnl": 177518.5,
+     "sharpe": 4.16,
+     "timeouts": 0
+    },
+    "5": {
+     "status": "ok",
+     "pnl": 30287.0,
+     "sharpe": 0.74,
+     "timeouts": 0
+    }
+   },
+   "hedged_families_only": {
+    "2": {
+     "status": "ok",
+     "pnl": 32229.0,
+     "sharpe": 5.7,
+     "timeouts": 0
+    },
+    "3": {
+     "status": "ok",
+     "pnl": 41651.5,
+     "sharpe": 13.98,
+     "timeouts": 0
+    },
+    "4": {
+     "status": "ok",
+     "pnl": 35555.0,
+     "sharpe": 8.26,
+     "timeouts": 0
+    },
+    "5": {
+     "status": "ok",
+     "pnl": 47354.0,
+     "sharpe": 10.81,
+     "timeouts": 0
+    }
+   },
+   "quoter_low_risk": {
+    "2": {
+     "status": "ok",
+     "pnl": 62540.0,
+     "sharpe": 6.53,
+     "timeouts": 0
+    },
+    "3": {
+     "status": "ok",
+     "pnl": 76794.5,
+     "sharpe": 9.45,
+     "timeouts": 0
+    },
+    "4": {
+     "status": "ok",
+     "pnl": 68208.5,
+     "sharpe": 8.77,
+     "timeouts": 0
+    },
+    "5": {
+     "status": "ok",
+     "pnl": 82354.0,
+     "sharpe": 8.89,
+     "timeouts": 0
+    }
+   },
+   "quoter_capped": {
+    "2": {
+     "status": "ok",
+     "pnl": 85857.0,
+     "sharpe": 4.7,
+     "timeouts": 0
+    },
+    "3": {
+     "status": "ok",
+     "pnl": 105548.5,
+     "sharpe": 6.08,
+     "timeouts": 0
+    },
+    "4": {
+     "status": "ok",
+     "pnl": 114241.5,
+     "sharpe": 7.63,
+     "timeouts": 0
+    },
+    "5": {
+     "status": "ok",
+     "pnl": 87452.0,
+     "sharpe": 4.57,
+     "timeouts": 0
+    }
+   },
+   "top_jump_fade": {
+    "2": {
+     "status": "ok",
+     "pnl": 45250.0,
+     "sharpe": 2.93,
+     "timeouts": 0
+    },
+    "3": {
+     "status": "ok",
+     "pnl": -690.0,
+     "sharpe": -0.68,
+     "timeouts": 0
+    },
+    "4": {
+     "status": "ok",
+     "pnl": 340173.0,
+     "sharpe": 10.45,
+     "timeouts": 0
+    },
+    "5": {
+     "status": "ok",
+     "pnl": 431740.0,
+     "sharpe": 13.15,
+     "timeouts": 0
+    }
+   },
+   "top_jump_fade_plus_quoter": {
+    "2": {
+     "status": "ok",
+     "pnl": 126218.5,
+     "sharpe": 5.63,
+     "timeouts": 0
+    },
+    "3": {
+     "status": "ok",
+     "pnl": 91516.5,
+     "sharpe": 5.38,
+     "timeouts": 0
+    },
+    "4": {
+     "status": "ok",
+     "pnl": 447259.0,
+     "sharpe": 12.6,
+     "timeouts": 0
+    },
+    "5": {
+     "status": "ok",
+     "pnl": 503561.5,
+     "sharpe": 14.14,
+     "timeouts": 0
+    }
+   }
+  }
+ }
+}
