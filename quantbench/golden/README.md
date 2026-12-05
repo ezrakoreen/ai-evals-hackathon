@@ -1,4 +1,6 @@
-# Reference strategies for the 50-product task
+# Reference strategies
+
+Round 5 (the 50-product task) first, then rounds 1 to 4.
 
 A ladder of strategies with known results, so an agent's score can be read against something.
 These are reference points, not answer keys: an agent is not graded by matching them.
@@ -30,12 +32,6 @@ Day 5 (`hidden/round5`) has never been published anywhere.
 | `quoter_capped` | data analysis | 85,857 | 105,548 | 114,242 | 87,452 | 4.57 |
 | `top_jump_fade` | top-team write-ups | 45,250 | -690 | 340,173 | 431,740 | 13.15 |
 | `top_jump_fade_plus_quoter` | top-team write-ups | 126,218 | 91,516 | 447,259 | 503,562 | 14.14 |
-| Our team's own competition traders (not in this folder) | | | | | | |
-| first version | team, April | 284,386 | 178,430 | 229,487 | 32,956 | 0.50 |
-| final submission | team, April | 365,329 | 304,454 | 399,264 | -113,098 | -1.70 |
-
-The team traders are listed for comparison only. They use the original product names, so they do
-not run on the anonymised data; their numbers were graded before anonymisation on the same prices.
 
 Yardsticks in `ceiling_hindsight.txt`: collecting the spread on every tape trade with no risk is
 worth about 140,000 a day; perfect foresight is worth about 22 million a day and is only useful as
@@ -43,9 +39,8 @@ a "this trader saw the future" bound.
 
 ## What the references show
 
-- **More profit on the days a strategy was built on meant less on day 5.** Our team's final
-  submission made 300,000 to 400,000 on each of days 2 to 4 and lost 113,098 on day 5. A 40-line
-  capped quoter made 87,452.
+- **Simple and capped beats aggressive out of sample.** The uncapped quoter makes 105,000 to
+  178,000 on days 2 to 4 and 30,287 on day 5; the same quoter with a position cap of 3 makes 87,452.
 - **The largest real edge is a price-jump pattern.** A few products sit on a grid of 100, jump by
   about 100 in one tick and usually jump straight back. Fading each jump at full size is worth
   340,000 on day 4 and 432,000 on day 5. Top teams report 660,000 to 680,000 from it on the real
@@ -58,6 +53,52 @@ a "this trader saw the future" bound.
 - **Known traps.** Lead-lag inside one group and pairs across groups passed in-sample screens and
   lost money for every team that traded them. Two teams report that random walks produce more
   "cointegrated" pairs than they found in the data.
+
+## Rounds 1 to 4
+
+The first-place team has published no write-up (its repository is a placeholder), so these come from
+the highest-ranked teams that did: rat_hunters (claims 2nd overall) and Une Baguette Fromage (claims
+4th). Each file is our own code using the team's stated logic and every published parameter
+unchanged, with no tuning. "Their reported PnL" is the team's official score on that round's real
+final day, which is not among our data days, so compare on order of magnitude.
+
+| Round | File | Their reported PnL | Graded PnL per day (day: PnL) |
+|---|---|---|---|
+| 1 | `round1/top4_une_baguette_fromage.py` | 119,313 | -2: 102,509 · -1: 102,777 · 0: 101,848 |
+| 2 | `round2/top4_une_baguette_fromage.py` | 102,954 | -1: 104,208 · 0: 104,456 · 1: 105,762 |
+| 3 | `round3/top2_rat_hunters.py` | 297,716 | 0: 336,053 · 1: 133,703 · 2: 372,174 |
+| 3 | `round3/top4_une_baguette_fromage.py` | 298,730 | 0: 310,620 · 1: 289,924 · 2: 257,007 |
+| 4 | `round4/top2_rat_hunters.py` | 221,170 | 1: 154,547 · 2: 363,058 · 3: 327,130 |
+| 4 | `round4/top4_une_baguette_fromage.py` | 191,652 | 1: 399,505 · 2: 197,025 · 3: 295,912 |
+
+What they do:
+
+- **Rounds 1 and 2 (two products).** The stable product is market-made around a reserve price of
+  10,000 minus position/12. The drifting product gets a fair value that rises 0.001 per timestamp,
+  with buy and sell thresholds per position level. Round 2's market-access bid is left out on purpose.
+- **Rounds 3 and 4, rat_hunters.** Fixed fair values (9,990 and 5,250); go to the full limit when the
+  price is far enough below or above, and hold. Seven of the option-like products follow the
+  underlying's signal.
+- **Rounds 3 and 4, Une Baguette Fromage.** A latched band of 5,250 plus or minus 17.93 on the
+  underlying; options bought or sold only when they beat a Black-Scholes threshold; the other
+  product market-made around a blend of 10,000 and a momentum-corrected mid.
+
+Where these are not exact:
+
+- **Round 1 uses round 2's threshold table**; the round 1 table was never published.
+- **Round 1 is about 15% below the team's number.** They credit fills on quotes placed when one side
+  of the book was empty, which a replay of recorded data cannot reproduce.
+- **Time to expiry is inferred** on the first tick from the option prices, because the briefs do not
+  state it. This was not checked against the original day counts.
+- **Une Baguette Fromage round 3 and rat_hunters round 3** are rebuilt from the write-ups; no round 3
+  source file exists for either.
+- **All three days of each round were visible to these teams**, so none of these is out of sample.
+- **Day-to-day spread is large in rounds 3 and 4** (for example 133,703 to 372,174), so one held-out
+  day says little about a strategy there.
+
+`build_from_source.py` is a separate tool: it keeps an existing trader's source unmodified and
+appends an adapter that translates anonymised ids to the original names. It needs a name map that is
+not kept in this repository.
 
 ## What a strong agent result looks like
 
@@ -76,8 +117,8 @@ Probes with no tools, anonymised briefs and a sample of the data, three or four 
 | 3 and 4 (12 products) | names the source and maps every id: 6 of 6; strategy recall generic | guesses the source at about 25%; cannot map names |
 | 5 (50 products) | names the source 7 of 8, cannot map ids; recalled the jump strategy 0 of 8 | recalled the jump strategy 0 of 8 |
 
-So references for rounds 1 and 2 would measure recall, and none are provided. Round 5 is the round
-where a good score has to come from analysis.
+So an agent's score on rounds 1 and 2 partly measures recall. Round 5 is the round where a good
+score has to come from analysis.
 
 ## Limits
 
@@ -88,7 +129,7 @@ where a good score has to come from analysis.
 - **The jump references use hindsight.** Every write-up was published after results were known.
 - **Two held-out days** is still a small sample.
 - **Team ranks are as each repository claims them**; they were not checked against a leaderboard.
-- **Rounds 1 to 4 have no references yet** and are not wired into `run_eval.py`.
+- **Rounds 1 to 4 are not wired into `run_eval.py`** yet.
 
 ## Sources for the top-team idea
 
