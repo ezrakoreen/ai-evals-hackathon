@@ -69,7 +69,7 @@ python3 run_eval.py --pair 3-4 --model claude-opus-5-5 --effort medium --rep 1
 python3 run_eval.py --task r5-open --model claude-opus-5-5 --effort medium --rep 1
 ```
 
-The GPT models run through the Codex CLI with the same workspace, brief and time limit: use `run_codex.py` in place of `run_eval.py`, with `--model gpt-6-sol`. The GPT results in the table above were made with an earlier Codex runner whose sandbox blocked writes and the network but not reads outside the workspace.
+The GPT models run through the Codex CLI with the same workspace, brief and time limit: use `run_codex.py` in place of `run_eval.py`, with `--model gpt-6-sol`.
 
 Re-score a strategy we already have, without running a model:
 
