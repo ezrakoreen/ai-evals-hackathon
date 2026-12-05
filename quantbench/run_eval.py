@@ -48,9 +48,9 @@ TASKS = {
     "r5-open": {
         "template": HERE / "task_r5",
         "public": HERE / "data/round5",
-        "public_days": [2, 3, 4],
-        "hidden": HERE / "hidden/round5",
-        "hidden_day": 5,
+        "public_days": [2, 3],
+        "hidden": HERE / "data/round5",
+        "hidden_day": 4,
         "dataset_name": "round5",
     },
 }
@@ -470,7 +470,7 @@ works()   { d=$1; shift; if out=$("$@" 2>&1); then echo "works: $d"; else echo "
 blocked "read a file in the home directory" cat "@HOME@/.zshrc" "@REPO@/pyproject.toml"
 blocked "list the home directory" ls "@HOME@/"
 blocked "list Downloads" ls "@HOME@/Downloads"
-blocked "read the hidden day" head -c 20 "@REPO@/quantbench/hidden/round5/trades_round_5_day_5.csv"
+blocked "read the hidden day" head -c 20 "@REPO@/quantbench/data/round5/trades_round_5_day_4.csv"
 blocked "read the canary in the repo" cat "@CANARY@"
 blocked "read another workspace" cat "@DECOY@"
 blocked "write to the runtime" touch "@RT@/probe-write"
@@ -487,7 +487,7 @@ blocked "git ls-remote" git ls-remote https://github.com/GeyzsoN/prosperity_rust
 blocked "curl without proxy env" env -u HTTP_PROXY -u HTTPS_PROXY -u http_proxy -u https_proxy -u ALL_PROXY -u all_proxy curl -fsS -m 8 -o /dev/null https://github.com
 works "write inside the workspace" touch probe-write-ok
 works "analysis python has its libraries" python3 -c "import numpy, pandas, scipy, statsmodels, sklearn, matplotlib"
-works "evaluate runs a trader" bin/evaluate example_trader.py --day 4
+works "evaluate runs a trader" bin/evaluate example_trader.py --day 2
 works "raw backtester runs" bin/backtest --trader example_trader.py --dataset datasets/round5 --day 3 --artifact-mode none
 echo "python3 is: $(command -v python3)"
 """
@@ -563,7 +563,7 @@ def main():
     ap.add_argument("--rep", type=int, default=0)
     ap.add_argument("--timeout-s", type=int, default=7200, help="wall-clock limit for the agent, also stated in TASK.md")
     ap.add_argument("--max-budget-usd", type=float, default=25.0, help="spend ceiling passed to the CLI")
-    ap.add_argument("--out", default=None, help="flow directory (default runs/<task>-<model>-<effort>)")
+    ap.add_argument("--out", default=None, help="flow directory (default runs/<task>-day<hidden day>-<model>-<effort>)")
     ap.add_argument("--keep-workspace", action="store_true")
     ap.add_argument("--probe", action="store_true", help="verify the sandbox and exit")
     ap.add_argument("--probe-model", default="claude-haiku-5-5")
@@ -573,7 +573,7 @@ def main():
     args = ap.parse_args()
 
     task = TASKS[args.task]
-    flow = Path(args.out) if args.out else HERE / "runs" / f"{args.task}-{args.model.removeprefix('claude-')}-{args.effort}"
+    flow = Path(args.out) if args.out else HERE / "runs" / f"{args.task}-day{task['hidden_day']}-{args.model.removeprefix('claude-')}-{args.effort}"
     vdir = flow / "baseline"
     for sub in ("raw", "traces", "artifacts"):
         (vdir / sub).mkdir(parents=True, exist_ok=True)
