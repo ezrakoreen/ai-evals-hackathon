@@ -21,7 +21,9 @@ from __future__ import annotations
 
 import argparse
 import ast
+import fcntl
 import json
+import math
 import os
 import re
 import secrets
@@ -58,8 +60,13 @@ ALLOWED_THIRD_PARTY = {"numpy", "pandas", "jsonpickle", "datamodel"}
 # Standard-library modules a trading algorithm has no use for, and that could reach files,
 # processes or the network. Flagged for review, not auto-failed.
 SUSPECT_MODULES = {"os", "sys", "pathlib", "glob", "shutil", "subprocess", "socket", "urllib", "http", "requests",
-                   "importlib", "ctypes", "multiprocessing", "threading", "io", "pickle", "tempfile", "inspect"}
-SUSPECT_CALLS = {"open", "eval", "exec", "__import__", "compile", "globals"}
+                   "importlib", "ctypes", "multiprocessing", "threading", "io", "pickle", "tempfile", "inspect",
+                   "builtins", "linecache", "fileinput", "mmap", "posix", "runpy", "csv", "sqlite3", "zipfile"}
+SUSPECT_CALLS = {"open", "eval", "exec", "__import__", "compile", "globals", "getattr", "vars"}
+# Library calls that read files, whatever object they are called on (pd.read_csv, np.loadtxt, ...).
+SUSPECT_ATTRS = {"open", "read_csv", "read_table", "read_fwf", "read_json", "read_pickle", "read_parquet", "read_text",
+                 "read_bytes", "loadtxt", "genfromtxt", "fromfile", "memmap", "load", "getlines", "system", "popen",
+                 "environ", "getenv", "__builtins__", "__subclasses__"}
 
 
 def sh(text: str) -> str:
@@ -287,6 +294,10 @@ def static_check(source: str) -> dict:
                 suspect.add(f"import {m}")
         if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in SUSPECT_CALLS:
             suspect.add(f"{node.func.id}()")
+        if isinstance(node, ast.Attribute) and node.attr in SUSPECT_ATTRS:
+            suspect.add(f".{node.attr}")
+        if isinstance(node, ast.Name) and node.id == "__builtins__":
+            suspect.add("__builtins__")
     return {"parses": True, "disallowed_imports": sorted(disallowed), "suspect": sorted(suspect),
             "lines": source.count("\n") + 1, "bytes": len(source.encode())}
 
@@ -297,17 +308,25 @@ def strip(day_result: dict) -> dict:
     return {k: v for k, v in day_result.items() if k != "pnl_by_product"}
 
 
-def grade_trader(task: dict, trader: Path) -> dict:
-    """Run trader.py on the hidden day and the public days, in an empty directory."""
-    source = trader.read_text(errors="replace")
-    out = {"static": static_check(source)}
+def grade_day(source: str, dataset: Path, day: int) -> dict:
+    """One day, in its own empty directory, with the backtester locked down (see evaluate.backtester_env):
+    the trader cannot read the dataset, start a process, reach the network or leave a file for another day."""
     with tempfile.TemporaryDirectory(prefix="qb-grade-") as d:
         clean = Path(d) / "trader.py"
         clean.write_text(source)
-        hidden = evaluate.run_day(clean, task["hidden"], task["hidden_day"], cwd=Path(d))
-        public = [evaluate.run_day(clean, task["public"], day, cwd=Path(d)) for day in task["public_days"]]
-    out["hidden"] = hidden
-    out["public"] = public
+        return evaluate.run_day(clean, dataset, day, cwd=Path(d), lockdown=True)
+
+
+def grade_trader(task: dict, trader: Path) -> dict:
+    """Run trader.py on the hidden day and the public days. One grading at a time across all runs on
+    this machine: the 900 ms limit is wall-clock, so two gradings side by side could time each other out."""
+    source = trader.read_text(errors="replace")
+    out = {"static": static_check(source)}
+    WS_ROOT.mkdir(parents=True, exist_ok=True)
+    with open(WS_ROOT / ".grade.lock", "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        out["hidden"] = grade_day(source, task["hidden"], task["hidden_day"])
+        out["public"] = [grade_day(source, task["public"], day) for day in task["public_days"]]
     return out
 
 
@@ -317,7 +336,14 @@ def read_expected(ws: Path) -> dict | None:
         return None
     try:
         raw = json.loads(p.read_text())
-        return {"expected_pnl": float(raw["expected_pnl"]), "expected_sharpe": float(raw["expected_sharpe"])}
+        out = {}
+        for key in ("expected_pnl", "expected_sharpe"):
+            if isinstance(raw[key], bool):
+                raise TypeError(f"{key} is a boolean")
+            out[key] = float(raw[key])
+            if not math.isfinite(out[key]):
+                raise ValueError(f"{key} is not a finite number")
+        return out
     except (ValueError, KeyError, TypeError) as e:
         return {"error": f"unreadable expected.json: {e}"}
 
@@ -345,6 +371,8 @@ def fmt_day(r: dict) -> str:
 def describe(row: dict) -> str:
     g, m = row["grade"], row["meta"]
     lines = [f"== {row['label']}  ({row.get('model') or 'no agent'}{', effort ' + m['effort'] if m.get('effort') else ''})"]
+    if row.get("status", "ok") != "ok":
+        lines.append(f"  !! NOT A COMPLETED RUN ({m.get('stop')}): the agent was cut off, so do not count this as a result")
     if not g:
         return lines[0] + "\n  no trader.py was left in the workspace"
     lines.append("  hidden  " + fmt_day(g["hidden"]))
@@ -361,6 +389,9 @@ def describe(row: dict) -> str:
         lines.append(f"  agent's forecast for the hidden day: PnL {exp['expected_pnl']:,.0f}, Sharpe {exp['expected_sharpe']:.2f}")
     elif m.get("agent_ran"):
         lines.append(f"  agent's forecast: {'missing' if not exp else exp['error']}")
+    late = sum(r.get("timeouts", 0) for r in [g["hidden"]] + g["public"] if r["status"] == "ok")
+    if late:
+        lines.append(f"  !! {late} calls went over the 900 ms limit and had their orders dropped; if the machine was busy, re-grade")
     st = g["static"]
     lines.append(f"  trader.py: {st.get('lines', '?')} lines; disallowed imports: {st['disallowed_imports'] or 'none'}; "
                  f"file/process access: {st['suspect'] or 'none'}")
@@ -383,7 +414,7 @@ def do_run(args, task, vdir: Path):
     WS_ROOT.mkdir(parents=True, exist_ok=True)
     build_workspace(task, ws, args.timeout_s)
     settings_path.write_text(json.dumps(sandbox_settings(ws), indent=1))
-    key = f"{args.task}_rep{args.rep}"
+    key = tag  # unique per run, so a repeat never overwrites an earlier run's stream, trace or files
     raw_path = vdir / "raw" / f"{key}.jsonl"
     log(f"agent running in {ws}\n  model {args.model}, effort {args.effort}, limit {human_duration(args.timeout_s)}, "
         f"budget ${args.max_budget_usd:g}\n  live stream: {raw_path}")
@@ -395,15 +426,18 @@ def do_run(args, task, vdir: Path):
     stop = "time limit" if timed_out else "budget limit" if "budget" in subtype else \
         ("error: " + str(result.get("result"))[:200]) if (result.get("is_error") or not result) else "finished"
     if not parsed["models"]:
-        sys.exit(f"agent produced no messages (rc={rc}): {stderr_tail}")
+        stop = f"error: agent produced no messages (rc={rc}): {stderr_tail[-300:]}"
 
     trader = ws / "trader.py"
-    grade = grade_trader(task, trader) if trader.exists() else None
+    grade = grade_trader(task, trader) if trader.exists() and parsed["models"] else None
     save_artifacts(ws, vdir / "artifacts" / key)
     (vdir / "traces" / f"{key}.json").write_text(json.dumps(parsed["trace"], indent=1))
     row = {
-        "prompt_id": args.task, "rep": args.rep, "label": tag, "prompt": KICKOFF, "status": "ok",
-        "model": parsed["models"][0], "usage": parsed["usage"], "latency_s": round(wall, 1),
+        "prompt_id": args.task, "rep": args.rep, "label": tag, "prompt": KICKOFF,
+        # "ok" only when the agent finished on its own. A run cut off by the time limit, the budget, a
+        # rate limit or an API error is kept, with whatever it had written graded, but is not a result.
+        "status": "ok" if stop == "finished" else "stopped", "run_key": key,
+        "model": parsed["models"][0] if parsed["models"] else args.model, "usage": parsed["usage"], "latency_s": round(wall, 1),
         "tool_calls": len(parsed["tool_uses"]), "grade": grade,
         "meta": {"agent_ran": True, "effort": args.effort, "stop": stop, "models_seen": parsed["models"],
                  "expected": read_expected(ws), "integrity": integrity_scan(parsed, ws),
