@@ -1,0 +1,222 @@
+[
+ {
+  "round": 1,
+  "team": "ape108",
+  "status": "ok",
+  "real_profit": 72295.0,
+  "replay_profit": 72183.0,
+  "diff_pct": -0.15,
+  "real_trades": 1048,
+  "replay_trades": 1045,
+  "replay_sharpe": 23.3
+ },
+ {
+  "round": 1,
+  "team": "bastion",
+  "status": "ok",
+  "real_profit": 115423.4,
+  "replay_profit": 118879.5,
+  "diff_pct": 2.99,
+  "real_trades": 1062,
+  "replay_trades": 1102,
+  "replay_sharpe": 30.92
+ },
+ {
+  "round": 1,
+  "team": "swhur1214",
+  "status": "ok",
+  "real_profit": 119380.9,
+  "replay_profit": 118773.5,
+  "diff_pct": -0.51,
+  "real_trades": 1189,
+  "replay_trades": 1178,
+  "replay_sharpe": 29.24
+ },
+ {
+  "round": 1,
+  "team": "yakou207",
+  "status": "ok",
+  "real_profit": 20143.6,
+  "replay_profit": 20199.0,
+  "diff_pct": 0.28,
+  "real_trades": 746,
+  "replay_trades": 737,
+  "replay_sharpe": 15.91
+ },
+ {
+  "round": 2,
+  "team": "ape108",
+  "status": "ok",
+  "real_profit": 98893.4,
+  "replay_profit": 97460.0,
+  "diff_pct": -1.45,
+  "real_trades": 774,
+  "replay_trades": 773,
+  "replay_sharpe": 32.5
+ },
+ {
+  "round": 2,
+  "team": "bastion",
+  "status": "ok",
+  "real_profit": 112526.0,
+  "replay_profit": 117043.0,
+  "diff_pct": 4.01,
+  "real_trades": 945,
+  "replay_trades": 972,
+  "replay_sharpe": 29.88
+ },
+ {
+  "round": 2,
+  "team": "swhur1214",
+  "status": "ok",
+  "real_profit": 119328.9,
+  "replay_profit": 119313.0,
+  "diff_pct": -0.01,
+  "real_trades": 1142,
+  "replay_trades": 1137,
+  "replay_sharpe": 28.73
+ },
+ {
+  "round": 2,
+  "team": "yakou207",
+  "status": "ok",
+  "real_profit": 99598.6,
+  "replay_profit": 99602.0,
+  "diff_pct": 0.0,
+  "real_trades": 700,
+  "replay_trades": 691,
+  "replay_sharpe": 35.15
+ },
+ {
+  "round": 3,
+  "team": "ape108",
+  "status": "ok",
+  "real_profit": 25152.8,
+  "replay_profit": 24668.5,
+  "diff_pct": -1.93,
+  "real_trades": 841,
+  "replay_trades": 839,
+  "replay_sharpe": 1.11
+ },
+ {
+  "round": 3,
+  "team": "bastion",
+  "status": "ok",
+  "real_profit": 170822.0,
+  "replay_profit": 170749.0,
+  "diff_pct": -0.04,
+  "real_trades": 3027,
+  "replay_trades": 2458,
+  "replay_sharpe": 1.39
+ },
+ {
+  "round": 3,
+  "team": "swhur1214",
+  "status": "ok",
+  "real_profit": 99878.5,
+  "replay_profit": 95184.0,
+  "diff_pct": -4.7,
+  "real_trades": 2466,
+  "replay_trades": 1917,
+  "replay_sharpe": 2.26
+ },
+ {
+  "round": 3,
+  "team": "yakou207",
+  "status": "ok",
+  "real_profit": 69289.1,
+  "replay_profit": 66403.0,
+  "diff_pct": -4.17,
+  "real_trades": 1186,
+  "replay_trades": 666,
+  "replay_sharpe": 1.42
+ },
+ {
+  "round": 4,
+  "team": "ape108",
+  "status": "ok",
+  "real_profit": 44388.8,
+  "replay_profit": 44425.0,
+  "diff_pct": 0.08,
+  "real_trades": 1167,
+  "replay_trades": 1166,
+  "replay_sharpe": 2.12
+ },
+ {
+  "round": 4,
+  "team": "bastion",
+  "status": "ok",
+  "real_profit": 112174.7,
+  "replay_profit": 117805.0,
+  "diff_pct": 5.02,
+  "real_trades": 5988,
+  "replay_trades": 3897,
+  "replay_sharpe": 0.84
+ },
+ {
+  "round": 4,
+  "team": "swhur1214",
+  "status": "ok",
+  "real_profit": 79216.5,
+  "replay_profit": 77371.5,
+  "diff_pct": -2.33,
+  "real_trades": 2052,
+  "replay_trades": 1500,
+  "replay_sharpe": 1.76
+ },
+ {
+  "round": 4,
+  "team": "yakou207",
+  "status": "ok",
+  "real_profit": 48543.6,
+  "replay_profit": 47616.0,
+  "diff_pct": -1.91,
+  "real_trades": 1897,
+  "replay_trades": 1251,
+  "replay_sharpe": 1.13
+ },
+ {
+  "round": 5,
+  "team": "ape108",
+  "status": "ok",
+  "real_profit": 547647.9,
+  "replay_profit": 548096.5,
+  "diff_pct": 0.08,
+  "real_trades": 7568,
+  "replay_trades": 7568,
+  "replay_sharpe": 9.74
+ },
+ {
+  "round": 5,
+  "team": "parsec",
+  "status": "ok",
+  "real_profit": 547560.0,
+  "replay_profit": 552218.0,
+  "diff_pct": 0.85,
+  "real_trades": 2931,
+  "replay_trades": 2934,
+  "replay_sharpe": 13.63
+ },
+ {
+  "round": 5,
+  "team": "yakou207",
+  "status": "ok",
+  "real_profit": 5946.4,
+  "replay_profit": 5952.0,
+  "diff_pct": 0.09,
+  "real_trades": 84,
+  "replay_trades": 84,
+  "replay_sharpe": 0.08
+ },
+ {
+  "round": 5,
+  "team": "own",
+  "status": "ok",
+  "real_profit": -111288.5,
+  "replay_profit": -113098.5,
+  "diff_pct": -1.63,
+  "real_trades": 2483,
+  "replay_trades": 2479,
+  "replay_sharpe": -1.7
+ }
+]
