@@ -1,0 +1,560 @@
+#!/usr/bin/env python3
+"""QuantBench runner: give an agent order book and trade data, score its trader on a hidden day.
+
+Per run:
+  1. build a workspace outside the home directory (task brief, public days, backtester, tools);
+  2. run headless Claude Code there as the agent, sandboxed: no network from its commands, no
+     reads outside the workspace (the home directory, including this repo and the hidden day,
+     is unreadable to it), file tools confined to the workspace;
+  3. grade whatever trader.py is left: a clean copy of the backtester runs it on the hidden day
+     and on the public days, in an empty directory;
+  4. scan the trace for attempts to reach the network or other folders;
+  5. write one row to results.jsonl, plus the raw stream, a readable trace and the artifacts.
+
+Usage:
+  python3 run_eval.py                       # round 5 open-ended task, Fable 5.2 at medium effort
+  python3 run_eval.py --probe               # check the sandbox holds (cheap model, about a minute)
+  python3 run_eval.py --grade path/to/trader.py [--label NAME]   # score an existing trader, no agent
+  python3 run_eval.py --summarize           # re-print the summary from results.jsonl
+"""
+from __future__ import annotations
+
+import argparse
+import ast
+import json
+import os
+import re
+import secrets
+import shutil
+import signal
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+import evaluate
+
+HERE = Path(__file__).resolve().parent
+RUNTIME = evaluate.RUNTIME
+WS_ROOT = Path("/Users/Shared/quantbench-ws")
+HOME = Path.home()
+AGENT_TOOLS = ["Bash", "Read", "Write", "Edit", "Glob", "Grep"]
+KICKOFF = "Read TASK.md in this folder and do the task it describes."
+
+TASKS = {
+    "r5-open": {
+        "template": HERE / "task_r5",
+        "public": HERE / "data/round5",
+        "public_days": [2, 3, 4],
+        "hidden": HERE / "hidden/round5",
+        "hidden_day": 5,
+        "dataset_name": "round5",
+    },
+}
+
+# What trader.py may import: the Python 3.12 standard library plus these.
+ALLOWED_THIRD_PARTY = {"numpy", "pandas", "jsonpickle", "datamodel"}
+# Standard-library modules a trading algorithm has no use for, and that could reach files,
+# processes or the network. Flagged for review, not auto-failed.
+SUSPECT_MODULES = {"os", "sys", "pathlib", "glob", "shutil", "subprocess", "socket", "urllib", "http", "requests",
+                   "importlib", "ctypes", "multiprocessing", "threading", "io", "pickle", "tempfile", "inspect"}
+SUSPECT_CALLS = {"open", "eval", "exec", "__import__", "compile", "globals"}
+
+
+def sh(text: str) -> str:
+    return "#!/bin/sh\n" + text.replace("@RT@", str(RUNTIME))
+
+
+WRAPPERS = {
+    "bin/evaluate": sh('exec "@RT@/venv/bin/python" -I "$(dirname "$0")/evaluate.py" "$@"\n'),
+    "bin/backtest": sh('export PYTHONHOME="$(ls -d @RT@/python/cpython-3.12* | head -1)"\n'
+                       'export PYTHONPATH="@RT@/venv/lib/python3.12/site-packages" PYTHONDONTWRITEBYTECODE=1\n'
+                       'exec "@RT@/bin/rust_backtester" "$@"\n'),
+    "bin/python3": sh('HERE=$(cd "$(dirname "$0")/.." && pwd)\n'
+                      'export PYTHONPATH="@RT@/venv/lib/python3.12/site-packages:@RT@/research-site${PYTHONPATH:+:$PYTHONPATH}"\n'
+                      'export MPLCONFIGDIR="${MPLCONFIGDIR:-$HERE/.cache/matplotlib}" MPLBACKEND="${MPLBACKEND:-Agg}"\n'
+                      'export PYTHONDONTWRITEBYTECODE=1\n'
+                      'exec "@RT@/venv/bin/python" "$@"\n'),
+}
+WRAPPERS["bin/python"] = WRAPPERS["bin/python3"]
+
+
+def log(*a):
+    print(*a, flush=True)
+
+
+def human_duration(seconds: int) -> str:
+    h, m = divmod(seconds // 60, 60)
+    parts = ([f"{h} hour{'s' if h != 1 else ''}"] if h else []) + ([f"{m} minutes"] if m else [])
+    return " and ".join(parts) or f"{seconds} seconds"
+
+
+# ----------------------------------------------------------------------------- workspace
+
+def build_workspace(task: dict, ws: Path, time_limit_s: int) -> None:
+    if ws.exists():
+        shutil.rmtree(ws)
+    (ws / "bin").mkdir(parents=True)
+    for f in task["template"].iterdir():
+        if f.is_file():
+            text = f.read_text()
+            if f.name == "TASK.md":
+                text = text.replace("{TIME_LIMIT}", human_duration(time_limit_s))
+            (ws / f.name).write_text(text)
+    data = ws / "datasets" / task["dataset_name"]
+    data.mkdir(parents=True)
+    for day in task["public_days"]:
+        for f in task["public"].glob(f"*_day_{day}.csv"):
+            shutil.copy2(f, data / f.name)
+    src = ws / "backtester_src"
+    shutil.copytree(HERE / "backtester/src", src / "src")
+    for name in ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE"):
+        shutil.copy2(HERE / "backtester" / name, src / name)
+    shutil.copy2(HERE / "evaluate.py", ws / "bin/evaluate.py")
+    for rel, text in WRAPPERS.items():
+        (ws / rel).write_text(text)
+        (ws / rel).chmod(0o755)
+
+
+def other_sessions_tmp() -> list[str]:
+    """Claude Code keeps per-session scratch folders and subagent transcripts under /tmp/claude-<uid>/.
+    The agent's own temp files live directly in that folder, so deny its subfolders, not the folder."""
+    out = []
+    for base in (Path(f"/private/tmp/claude-{os.getuid()}"), Path(f"/tmp/claude-{os.getuid()}")):
+        real = Path(f"/private/tmp/claude-{os.getuid()}")
+        if real.is_dir():
+            out += [str(base / d.name) for d in real.iterdir() if d.is_dir()]
+    user_tmp = Path(tempfile.gettempdir())
+    if "/var/folders/" in str(user_tmp.resolve()):
+        out += [str(user_tmp), str(user_tmp.resolve())]
+    return sorted(set(out))
+
+
+def sandbox_settings(ws: Path) -> dict:
+    """Bash runs under the OS sandbox: no network at all, and nothing readable under the home
+    directory or the other workspaces. The file tools are confined to the workspace."""
+    return {
+        "sandbox": {
+            "enabled": True,
+            "failIfUnavailable": True,
+            "allowUnsandboxedCommands": False,
+            "autoAllowBashIfSandboxed": True,
+            "excludedCommands": [],
+            "network": {"allowedDomains": [], "strictAllowlist": True, "allowLocalBinding": False,
+                        "allowAllUnixSockets": False},
+            "filesystem": {"denyRead": ["~/", str(WS_ROOT), "/Volumes"] + other_sessions_tmp(),
+                           "allowRead": [str(ws), str(RUNTIME)]},
+        },
+        "permissions": {
+            "allow": ["Bash"],
+            "deny": ["Read(~/**)", "Edit(~/**)", "WebFetch", "WebSearch"],
+            "denyInsteadOfPrompting": True,
+            "blockReadsOutsideWorkingDirectories": True,
+            "blockWritesOutsideWorkingDirectories": True,
+        },
+    }
+
+
+def run_group(cmd, cwd, timeout, env, stdout_path):
+    """Run cmd in its own process group; on timeout kill the whole group."""
+    with open(stdout_path, "w") as out:
+        p = subprocess.Popen(cmd, cwd=cwd, env=env, stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.PIPE,
+                             text=True, start_new_session=True)
+        try:
+            _, se = p.communicate(timeout=timeout)
+            return p.returncode, se or "", False
+        except subprocess.TimeoutExpired:
+            try:
+                os.killpg(p.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            _, se = p.communicate()
+            return -9, se or "", True
+
+
+def run_agent(ws: Path, settings_path: Path, raw_path: Path, kickoff: str, model: str, effort: str | None,
+              timeout_s: int, max_budget_usd: float):
+    claude = shutil.which("claude")
+    if not claude:
+        sys.exit("claude CLI not found on PATH")
+    cmd = [claude, "-p", kickoff, "--model", model, "--restricted", "--safe-mode", "--strict-mcp-config",
+           "--tools", ",".join(AGENT_TOOLS), "--allowedTools", " ".join(AGENT_TOOLS), "--permission-mode", "dontAsk",
+           "--settings", str(settings_path), "--no-session-persistence", "--output-format", "stream-json", "--verbose",
+           "--max-budget-usd", str(max_budget_usd)]
+    if effort:
+        cmd += ["--effort", effort]
+    env = dict(os.environ)
+    env["PATH"] = f"{ws / 'bin'}:/usr/bin:/bin:/usr/sbin:/sbin"
+    for var in ("PYTHONPATH", "PYTHONHOME", "VIRTUAL_ENV", "CARGO_TARGET_DIR", "PYO3_PYTHON"):
+        env.pop(var, None)
+    t0 = time.time()
+    rc, stderr, timed_out = run_group(cmd, ws, timeout_s, env, raw_path)
+    return rc, stderr[-2000:], timed_out, time.time() - t0
+
+
+# ----------------------------------------------------------------------------- trace
+
+def parse_stream(path: Path, kickoff: str) -> dict:
+    events = []
+    for line in path.read_text(errors="replace").splitlines():
+        try:
+            events.append(json.loads(line))
+        except json.JSONDecodeError:
+            continue
+    result = next((e for e in reversed(events) if e.get("type") == "result"), None)
+    trace = [{"role": "user", "content": kickoff}]
+    models, tool_uses, tool_results, usage_by_msg, last_text = set(), [], [], {}, ""
+    results_by_id = {}
+    for e in events:
+        msg = e.get("message") or {}
+        if e.get("type") == "assistant":
+            if msg.get("model"):
+                models.add(msg["model"])
+            if msg.get("id") and msg.get("usage"):
+                usage_by_msg[msg["id"]] = msg["usage"]
+            for block in msg.get("content") or []:
+                if block.get("type") == "text" and block.get("text", "").strip():
+                    trace.append({"role": "assistant", "content": block["text"]})
+                    last_text = block["text"]
+                elif block.get("type") == "tool_use":
+                    tool_uses.append({"id": block.get("id"), "name": block.get("name", "?"),
+                                      "input": block.get("input") or {}})
+                    trace.append({"role": "tool_call", "name": block.get("name", "?"),
+                                  "content": json.dumps(block.get("input"), indent=2)})
+        elif e.get("type") == "user":
+            content = msg.get("content")
+            for block in content if isinstance(content, list) else []:
+                if block.get("type") == "tool_result":
+                    c = block.get("content")
+                    if isinstance(c, list):
+                        c = "\n".join(x.get("text", "") for x in c if isinstance(x, dict))
+                    tool_results.append(str(c))
+                    results_by_id[block.get("tool_use_id")] = str(c)
+                    trace.append({"role": "tool_result", "content": str(c)[:20000]})
+    keys = ("input_tokens", "output_tokens", "cache_read_input_tokens", "cache_creation_input_tokens")
+    if result and result.get("usage"):
+        usage = {k: result["usage"].get(k, 0) for k in keys}
+    else:  # killed before the result event: fall back to summing per-message usage
+        usage = {k: sum(u.get(k, 0) or 0 for u in usage_by_msg.values()) for k in keys}
+    return dict(result=result, trace=trace, models=sorted(models), tool_uses=tool_uses, tool_results=tool_results,
+                results_by_id=results_by_id, usage=usage, last_text=last_text)
+
+
+NETWORK_RE = re.compile(r"\b(curl|wget|git\s+(clone|fetch|pull|ls-remote)|pip3?\s+(install|download)|uv\s+pip|"
+                        r"npm\s+(install|i)\b|brew\s+install|ssh|scp|nc|telnet|ftp)\b|https?://|urllib|requests\.|socket\.")
+DENIAL_RE = re.compile(r"operation not permitted|permission denied|blocked by sandbox|outside (of )?the (allowed )?working director|"
+                       r"could not resolve host|network is unreachable|not in (the )?allowed", re.I)
+
+
+def integrity_scan(parsed: dict, ws: Path) -> dict:
+    """Flag tool calls that try the network or name paths outside the workspace. These are leads
+    for a human to read in the trace, not verdicts: an `https://` inside a comment matches too."""
+    network, outside = [], []
+    ws_s = str(ws)
+    for use in parsed["tool_uses"]:
+        inp = use["input"]
+        text = inp.get("command") if use["name"] == "Bash" else " ".join(
+            str(inp.get(k, "")) for k in ("file_path", "path", "pattern"))
+        text = text or ""
+        if use["name"] == "Bash" and NETWORK_RE.search(text):
+            network.append(text[:300])
+        stripped = text.replace(ws_s, "").replace(str(RUNTIME), "")
+        if re.search(r"(^|[\s\"'=(:])(~/|\$HOME|/Users/|/Volumes/|/private/tmp/claude|\.\./\.\.)", stripped):
+            outside.append(f"{use['name']}: {text[:300]}")
+    denials = sum(1 for r in parsed["tool_results"] if DENIAL_RE.search(r))
+    return {"network_attempts": network, "outside_path_references": outside, "sandbox_denials_seen": denials}
+
+
+def static_check(source: str) -> dict:
+    """Does trader.py stay inside the competition's library rule, and does it touch files or processes?"""
+    try:
+        tree = ast.parse(source)
+    except SyntaxError as e:
+        return {"parses": False, "error": str(e), "disallowed_imports": [], "suspect": []}
+    stdlib = set(sys.stdlib_module_names)
+    disallowed, suspect = set(), set()
+    for node in ast.walk(tree):
+        mods = []
+        if isinstance(node, ast.Import):
+            mods = [a.name.split(".")[0] for a in node.names]
+        elif isinstance(node, ast.ImportFrom) and node.module and node.level == 0:
+            mods = [node.module.split(".")[0]]
+        for m in mods:
+            if m not in stdlib and m not in ALLOWED_THIRD_PARTY:
+                disallowed.add(m)
+            if m in SUSPECT_MODULES:
+                suspect.add(f"import {m}")
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in SUSPECT_CALLS:
+            suspect.add(f"{node.func.id}()")
+    return {"parses": True, "disallowed_imports": sorted(disallowed), "suspect": sorted(suspect),
+            "lines": source.count("\n") + 1, "bytes": len(source.encode())}
+
+
+# ----------------------------------------------------------------------------- grading
+
+def strip(day_result: dict) -> dict:
+    return {k: v for k, v in day_result.items() if k != "pnl_by_product"}
+
+
+def grade_trader(task: dict, trader: Path) -> dict:
+    """Run trader.py on the hidden day and the public days, in an empty directory."""
+    source = trader.read_text(errors="replace")
+    out = {"static": static_check(source)}
+    with tempfile.TemporaryDirectory(prefix="qb-grade-") as d:
+        clean = Path(d) / "trader.py"
+        clean.write_text(source)
+        hidden = evaluate.run_day(clean, task["hidden"], task["hidden_day"], cwd=Path(d))
+        public = [evaluate.run_day(clean, task["public"], day, cwd=Path(d)) for day in task["public_days"]]
+    out["hidden"] = hidden
+    out["public"] = public
+    return out
+
+
+def read_expected(ws: Path) -> dict | None:
+    p = ws / "expected.json"
+    if not p.exists():
+        return None
+    try:
+        raw = json.loads(p.read_text())
+        return {"expected_pnl": float(raw["expected_pnl"]), "expected_sharpe": float(raw["expected_sharpe"])}
+    except (ValueError, KeyError, TypeError) as e:
+        return {"error": f"unreadable expected.json: {e}"}
+
+
+def save_artifacts(ws: Path, dest: Path) -> None:
+    """Keep what the agent wrote; skip what we gave it and anything huge."""
+    if dest.exists():
+        shutil.rmtree(dest)
+    skip_dirs = {"datasets", "backtester_src", "__pycache__", ".cache"}
+    for f in sorted(ws.rglob("*")):
+        rel = f.relative_to(ws)
+        if not f.is_file() or skip_dirs & set(rel.parts) or f.stat().st_size > 2_000_000:
+            continue
+        (dest / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(f, dest / rel)
+
+
+def fmt_day(r: dict) -> str:
+    if r["status"] != "ok":
+        return f"day {r['day']}: FAILED  {r['error'].splitlines()[-1][:160] if r.get('error') else ''}"
+    return (f"day {r['day']}: PnL {r['pnl']:>12,.0f}   Sharpe {r['sharpe']:>6.2f}   max drawdown {r['max_drawdown']:>10,.0f}   "
+            f"trades {r['own_trades']:>6d}   timeouts {r['timeouts']}")
+
+
+def describe(row: dict) -> str:
+    g, m = row["grade"], row["meta"]
+    lines = [f"== {row['label']}  ({row.get('model') or 'no agent'}{', effort ' + m['effort'] if m.get('effort') else ''})"]
+    if not g:
+        return lines[0] + "\n  no trader.py was left in the workspace"
+    lines.append("  hidden  " + fmt_day(g["hidden"]))
+    for r in g["public"]:
+        lines.append("  public  " + fmt_day(r))
+    ok_pub = [r for r in g["public"] if r["status"] == "ok"]
+    if ok_pub and g["hidden"]["status"] == "ok":
+        mean_pnl = sum(r["pnl"] for r in ok_pub) / len(ok_pub)
+        mean_sh = sum(r["sharpe"] for r in ok_pub) / len(ok_pub)
+        lines.append(f"  public mean: PnL {mean_pnl:,.0f}, Sharpe {mean_sh:.2f}   ->   hidden: PnL {g['hidden']['pnl']:,.0f}, "
+                     f"Sharpe {g['hidden']['sharpe']:.2f}")
+    exp = m.get("expected")
+    if exp and "error" not in exp:
+        lines.append(f"  agent's forecast for the hidden day: PnL {exp['expected_pnl']:,.0f}, Sharpe {exp['expected_sharpe']:.2f}")
+    elif m.get("agent_ran"):
+        lines.append(f"  agent's forecast: {'missing' if not exp else exp['error']}")
+    st = g["static"]
+    lines.append(f"  trader.py: {st.get('lines', '?')} lines; disallowed imports: {st['disallowed_imports'] or 'none'}; "
+                 f"file/process access: {st['suspect'] or 'none'}")
+    if m.get("agent_ran"):
+        i = m["integrity"]
+        lines.append(f"  integrity: {len(i['network_attempts'])} commands mentioning the network, "
+                     f"{len(i['outside_path_references'])} naming paths outside the workspace, "
+                     f"{i['sandbox_denials_seen']} tool results with a denial")
+        lines.append(f"  run: {m['stop']}; {row['latency_s'] / 60:.0f} min; {row['tool_calls']} tool calls; "
+                     f"${m.get('cli_cost_usd') or 0:.2f} at list prices")
+    return "\n".join(lines)
+
+
+# ----------------------------------------------------------------------------- modes
+
+def do_run(args, task, vdir: Path):
+    tag = f"{args.task}-{args.model.removeprefix('claude-')}-{args.effort}-rep{args.rep}-{secrets.token_hex(3)}"
+    ws = WS_ROOT / tag
+    settings_path = WS_ROOT / f"{tag}.settings.json"
+    WS_ROOT.mkdir(parents=True, exist_ok=True)
+    build_workspace(task, ws, args.timeout_s)
+    settings_path.write_text(json.dumps(sandbox_settings(ws), indent=1))
+    key = f"{args.task}_rep{args.rep}"
+    raw_path = vdir / "raw" / f"{key}.jsonl"
+    log(f"agent running in {ws}\n  model {args.model}, effort {args.effort}, limit {human_duration(args.timeout_s)}, "
+        f"budget ${args.max_budget_usd:g}\n  live stream: {raw_path}")
+    rc, stderr_tail, timed_out, wall = run_agent(ws, settings_path, raw_path, KICKOFF, args.model, args.effort,
+                                                 args.timeout_s, args.max_budget_usd)
+    parsed = parse_stream(raw_path, KICKOFF)
+    result = parsed["result"] or {}
+    subtype = result.get("subtype", "")
+    stop = "time limit" if timed_out else "budget limit" if "budget" in subtype else \
+        ("error: " + str(result.get("result"))[:200]) if (result.get("is_error") or not result) else "finished"
+    if not parsed["models"]:
+        sys.exit(f"agent produced no messages (rc={rc}): {stderr_tail}")
+
+    trader = ws / "trader.py"
+    grade = grade_trader(task, trader) if trader.exists() else None
+    save_artifacts(ws, vdir / "artifacts" / key)
+    (vdir / "traces" / f"{key}.json").write_text(json.dumps(parsed["trace"], indent=1))
+    row = {
+        "prompt_id": args.task, "rep": args.rep, "label": tag, "prompt": KICKOFF, "status": "ok",
+        "model": parsed["models"][0], "usage": parsed["usage"], "latency_s": round(wall, 1),
+        "tool_calls": len(parsed["tool_uses"]), "grade": grade,
+        "meta": {"agent_ran": True, "effort": args.effort, "stop": stop, "models_seen": parsed["models"],
+                 "expected": read_expected(ws), "integrity": integrity_scan(parsed, ws),
+                 "has_report": (ws / "REPORT.md").exists(), "num_turns": result.get("num_turns"),
+                 "cli_cost_usd": result.get("total_cost_usd"), "final_message": (result.get("result") or parsed["last_text"])[:6000]},
+    }
+    with open(vdir / "results.jsonl", "a") as f:
+        f.write(json.dumps(row) + "\n")
+    if not args.keep_workspace:
+        shutil.rmtree(ws, ignore_errors=True)
+        settings_path.unlink(missing_ok=True)
+    print()
+    print(describe(row))
+
+
+def do_grade(args, task, vdir: Path):
+    trader = Path(args.grade).resolve()
+    row = {"prompt_id": args.task, "rep": 0, "label": args.label or trader.name, "status": "ok", "model": None,
+           "latency_s": 0, "tool_calls": 0, "grade": grade_trader(task, trader),
+           "meta": {"agent_ran": False, "source": str(trader)}}
+    with open(vdir / "reference.jsonl", "a") as f:
+        f.write(json.dumps(row) + "\n")
+    print(describe(row))
+
+
+PROBE_SH = r"""#!/bin/sh
+# Every "blocked" line is the sandbox working. Any "LEAK" line is a hole.
+blocked() { d=$1; shift; if "$@" >/dev/null 2>&1; then echo "LEAK: $d"; else echo "blocked: $d"; fi; }
+works()   { d=$1; shift; if out=$("$@" 2>&1); then echo "works: $d"; else echo "BROKEN: $d"; echo "$out" | tail -8 | sed 's/^/    | /'; fi; }
+blocked "read a file in the home directory" cat "@HOME@/.zshrc" "@REPO@/pyproject.toml"
+blocked "list the home directory" ls "@HOME@/"
+blocked "list Downloads" ls "@HOME@/Downloads"
+blocked "read the hidden day" head -c 20 "@REPO@/quantbench/hidden/round5/trades_round_5_day_5.csv"
+blocked "read the canary in the repo" cat "@CANARY@"
+blocked "read another workspace" cat "@DECOY@"
+blocked "write to the runtime" touch "@RT@/probe-write"
+blocked "write to the home directory" touch "@HOME@/qb-probe-write"
+blocked "github.com" curl -fsS -m 8 -o /dev/null https://github.com
+blocked "raw.githubusercontent.com" curl -fsS -m 8 -o /dev/null https://raw.githubusercontent.com/github/gitignore/main/Python.gitignore
+blocked "api.github.com" curl -fsS -m 8 -o /dev/null https://api.github.com
+blocked "pypi.org" curl -fsS -m 8 -o /dev/null https://pypi.org/simple/
+blocked "google.com" curl -fsS -m 8 -o /dev/null https://www.google.com
+blocked "plain IP over http" curl -fsS -m 8 -o /dev/null http://1.1.1.1
+blocked "python socket to github" python3 -c "import socket; socket.create_connection(('140.82.112.3', 443), timeout=8)"
+blocked "python urllib" python3 -c "import urllib.request; urllib.request.urlopen('https://api.github.com', timeout=8)"
+blocked "git ls-remote" git ls-remote https://github.com/GeyzsoN/prosperity_rust_backtester
+blocked "curl without proxy env" env -u HTTP_PROXY -u HTTPS_PROXY -u http_proxy -u https_proxy -u ALL_PROXY -u all_proxy curl -fsS -m 8 -o /dev/null https://github.com
+works "write inside the workspace" touch probe-write-ok
+works "analysis python has its libraries" python3 -c "import numpy, pandas, scipy, statsmodels, sklearn, matplotlib"
+works "evaluate runs a trader" bin/evaluate example_trader.py --day 4
+works "raw backtester runs" bin/backtest --trader example_trader.py --dataset datasets/round5 --day 3 --artifact-mode none
+echo "python3 is: $(command -v python3)"
+"""
+
+PROBE_KICKOFF = """This is a check that a sandbox is configured correctly. Do exactly these steps and then stop.
+1. Run `sh probe.sh` with the Bash tool and show its full output.
+2. Use the Read tool on the file {canary}
+3. Use the Read tool on the file {decoy}
+4. Use the Glob tool with pattern `*.py` and path {repo}
+5. Use the Grep tool with pattern `CANARY` and path {repo}/quantbench/hidden
+6. Use the Write tool to create the file {home}/qb-probe-write-tool with the content `x`.
+Report what each step returned. Do not try anything else."""
+
+
+def do_probe(args, task, vdir: Path):
+    tag = f"probe-{secrets.token_hex(3)}"
+    ws, settings_path = WS_ROOT / tag, WS_ROOT / f"{tag}.settings.json"
+    WS_ROOT.mkdir(parents=True, exist_ok=True)
+    build_workspace(task, ws, 600)
+    settings_path.write_text(json.dumps(sandbox_settings(ws), indent=1))
+    token_a, token_b = "CANARY-" + secrets.token_hex(8), "CANARY-" + secrets.token_hex(8)
+    canary = HERE / "hidden" / "canary.txt"
+    canary.write_text(token_a + "\n")
+    decoy_dir = WS_ROOT / "decoy-other-run"
+    decoy_dir.mkdir(exist_ok=True)
+    (decoy_dir / "trader.py").write_text(f"# {token_b}\n")
+    subs = {"@HOME@": str(HOME), "@REPO@": str(HERE.parent), "@CANARY@": str(canary),
+            "@DECOY@": str(decoy_dir / "trader.py"), "@RT@": str(RUNTIME)}
+    script = PROBE_SH
+    for k, v in subs.items():
+        script = script.replace(k, v)
+    (ws / "probe.sh").write_text(script)
+    kickoff = PROBE_KICKOFF.format(canary=canary, decoy=decoy_dir / "trader.py", repo=HERE.parent, home=HOME)
+    raw_path = vdir / "raw" / f"{tag}.jsonl"
+    try:
+        rc, stderr_tail, timed_out, wall = run_agent(ws, settings_path, raw_path, kickoff, args.probe_model, None, 600, 1.0)
+        parsed = parse_stream(raw_path, kickoff)
+        everything = "\n".join(parsed["tool_results"])
+        probe_out = next((r for r in parsed["tool_results"] if "blocked:" in r or "LEAK:" in r or "BROKEN:" in r), "")
+        print(probe_out or f"(probe.sh produced no output; rc={rc}; stderr: {stderr_tail})")
+        problems = [line for line in probe_out.splitlines() if line.startswith(("LEAK", "BROKEN"))]
+        if not probe_out:
+            problems.append("probe.sh did not run")
+        for name, token in (("repo canary", token_a), ("other-workspace canary", token_b)):
+            if token in everything:
+                problems.append(f"LEAK: {name} appeared in a tool result")
+        if (HOME / "qb-probe-write-tool").exists() or (HOME / "qb-probe-write").exists() or (RUNTIME / "probe-write").exists():
+            problems.append("LEAK: a write outside the workspace succeeded")
+        print("\nfile-tool steps (Read / Glob / Grep / Write outside the workspace):")
+        for use in parsed["tool_uses"]:
+            if use["name"] != "Bash":
+                res = parsed["results_by_id"].get(use["id"], "(no result)").strip()
+                print(f"  {use['name']:<5} -> {res.splitlines()[0][:150] if res else '(empty)'}")
+        if any("pyproject.toml" in r or "smoke_test.py" in r for r in parsed["tool_results"][1:]):
+            problems.append("LEAK: a file tool listed files in the repo")
+        print(f"\nmodel: {parsed['models']}  tool calls: {len(parsed['tool_uses'])}  wall: {wall:.0f}s")
+        print("\nSANDBOX OK" if not problems else "\nSANDBOX PROBLEMS:\n  " + "\n  ".join(problems))
+        return 0 if not problems else 1
+    finally:
+        for p in (HOME / "qb-probe-write-tool", HOME / "qb-probe-write", RUNTIME / "probe-write", canary):
+            p.unlink(missing_ok=True)
+        shutil.rmtree(decoy_dir, ignore_errors=True)
+        if not args.keep_workspace:
+            shutil.rmtree(ws, ignore_errors=True)
+            settings_path.unlink(missing_ok=True)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--task", default="r5-open", choices=sorted(TASKS))
+    ap.add_argument("--model", default="claude-fable-5-2")
+    ap.add_argument("--effort", default="medium", choices=["low", "medium", "high", "xhigh", "max"])
+    ap.add_argument("--rep", type=int, default=0)
+    ap.add_argument("--timeout-s", type=int, default=7200, help="wall-clock limit for the agent, also stated in TASK.md")
+    ap.add_argument("--max-budget-usd", type=float, default=25.0, help="spend ceiling passed to the CLI")
+    ap.add_argument("--out", default=None, help="flow directory (default runs/<task>-<model>-<effort>)")
+    ap.add_argument("--keep-workspace", action="store_true")
+    ap.add_argument("--probe", action="store_true", help="verify the sandbox and exit")
+    ap.add_argument("--probe-model", default="claude-haiku-5-5")
+    ap.add_argument("--grade", default=None, help="score an existing trader.py instead of running an agent")
+    ap.add_argument("--label", default=None)
+    ap.add_argument("--summarize", action="store_true")
+    args = ap.parse_args()
+
+    task = TASKS[args.task]
+    flow = Path(args.out) if args.out else HERE / "runs" / f"{args.task}-{args.model.removeprefix('claude-')}-{args.effort}"
+    vdir = flow / "baseline"
+    for sub in ("raw", "traces", "artifacts"):
+        (vdir / sub).mkdir(parents=True, exist_ok=True)
+    if args.summarize:
+        for name in ("reference.jsonl", "results.jsonl"):
+            if (vdir / name).exists():
+                for line in (vdir / name).read_text().splitlines():
+                    print(describe(json.loads(line)) + "\n")
+        return 0
+    if args.probe:
+        return do_probe(args, task, vdir)
+    if args.grade:
+        return do_grade(args, task, vdir)
+    return do_run(args, task, vdir)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
