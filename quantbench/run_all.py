@@ -7,7 +7,7 @@ Usage:
   python3 run_all.py --pair 3-4               # rounds 3 then 4, all four models
   python3 run_all.py --pair 3-4 --task r5-open   # both, eight sessions at once
   python3 run_all.py --probe                  # check both sandboxes hold, no real run
-  python3 run_all.py --models claude-fable-5-2 gpt-6.2-astra   # a subset of the lineup
+  python3 run_all.py --models claude-fable-5-2 gpt-6-astra     # other models: claude-* through Claude Code, the rest through Codex
 
 Each session is a separate run of run_eval.py (Claude models) or run_codex.py (GPT models), so each
 gets its own workspace folder, temp folder, process group and results folder. Both sandboxes deny
@@ -34,9 +34,12 @@ import run_codex
 import run_eval
 
 HERE = Path(__file__).resolve().parent
-# model -> the runner that launches it
-LINEUP = {"claude-opus-5-5": "run_eval.py", "gpt-6-sol": "run_codex.py",
-          "claude-fable-5-2": "run_eval.py", "gpt-6.2-astra": "run_codex.py"}
+LINEUP = ["claude-opus-5-5", "gpt-6-sol", "claude-fable-5-2", "gpt-6.2-astra"]
+
+
+def runner(model: str) -> str:
+    """Claude models go through Claude Code, everything else through the Codex CLI."""
+    return "run_eval.py" if model.startswith("claude-") else "run_codex.py"
 
 
 def short(model: str) -> str:
@@ -64,9 +67,9 @@ def summary_line(model: str, task: str, row: dict | None) -> str:
 def do_probe(models: list[str]) -> int:
     """One sandbox probe per runner in use, one after the other: they share canary files."""
     failed = False
-    for runner in dict.fromkeys(LINEUP[m] for m in models):
-        print(f"\n===== {runner} --probe =====", flush=True)
-        failed |= subprocess.run([sys.executable, str(HERE / runner), "--probe"], cwd=HERE).returncode != 0
+    for script in dict.fromkeys(runner(m) for m in models):
+        print(f"\n===== {script} --probe =====", flush=True)
+        failed |= subprocess.run([sys.executable, str(HERE / script), "--probe"], cwd=HERE).returncode != 0
     print("\nBOTH SANDBOXES OK" if not failed else "\nA SANDBOX PROBE FAILED: do not trust runs until it passes")
     return 1 if failed else 0
 
@@ -77,8 +80,8 @@ def main() -> int:
                     help="a round that starts on its own (repeatable; default r5-open when no --pair is given)")
     ap.add_argument("--pair", action="append", choices=sorted(run_eval.PAIRS),
                     help="two successive rounds, the second continuing from the first (repeatable)")
-    ap.add_argument("--models", nargs="+", default=list(LINEUP), choices=list(LINEUP), metavar="MODEL",
-                    help="which of the lineup to run (default: all four)")
+    ap.add_argument("--models", nargs="+", default=LINEUP, metavar="MODEL",
+                    help="models to run instead of the lineup, by the id their CLI takes (default: " + " ".join(LINEUP) + ")")
     ap.add_argument("--effort", default="medium", choices=["low", "medium", "high", "xhigh", "max"])
     ap.add_argument("--rep", type=int, default=0)
     ap.add_argument("--out", type=Path, help="folder for everything (default runs/lineup-<time>)")
@@ -91,9 +94,9 @@ def main() -> int:
     jobs = jobs or [("task", "r5-open")]
     # Fail before anything starts, not in one session out of four.
     run_eval.check_runtime()
-    if any(LINEUP[m] == "run_eval.py" for m in args.models) and not shutil.which("claude"):
+    if any(runner(m) == "run_eval.py" for m in args.models) and not shutil.which("claude"):
         sys.exit("claude CLI not found on PATH")
-    if any(LINEUP[m] == "run_codex.py" for m in args.models):
+    if any(runner(m) == "run_codex.py" for m in args.models):
         run_codex.find_codex()
 
     root = (args.out or HERE / "runs" / f"lineup-{time.strftime('%Y%m%d-%H%M%S')}").resolve()
@@ -104,7 +107,7 @@ def main() -> int:
         for kind, what in jobs:
             # run_eval.py puts a pair under <out>/<task>; give a single task the same layout
             out = flow if kind == "pair" else flow / what
-            cmd = [sys.executable, str(HERE / LINEUP[model]), f"--{kind}", what, "--model", model,
+            cmd = [sys.executable, str(HERE / runner(model)), f"--{kind}", what, "--model", model,
                    "--effort", args.effort, "--rep", str(args.rep), "--out", str(out)]
             log_path = root / f"{flow.name}.{what}.log"
             proc = subprocess.Popen(cmd, cwd=HERE, stdin=subprocess.DEVNULL, stdout=open(log_path, "w"),

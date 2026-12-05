@@ -29,7 +29,7 @@ Raw rows, traces and submitted files are in `quantbench/runs/` and `quantbench/g
 
 ## Rerun it
 
-Needs macOS, Python 3.11+, Rust, and the `claude` CLI signed in. All commands run from `quantbench/`.
+Needs macOS, Python 3.11+, Rust, the `claude` CLI signed in and, for the GPT models, a Codex CLI signed in (0.155 or later; the copy inside the Codex desktop app works). All commands run from `quantbench/`.
 
 Build the backtester once:
 
@@ -37,7 +37,23 @@ Build the backtester once:
 python3 run_eval.py --install-runtime
 ```
 
-Run a model on rounds 1 and 2 (round 2 starts from its own round 1 submission):
+Run all four models at once on round 5 (Opus 5.5, GPT-6 Sol, Fable 5.2 and GPT-6.2 Astra, medium effort):
+
+```bash
+python3 run_all.py
+```
+
+Add `--pair 3-4` or `--pair 1-2` for the paired rounds, or `--models` to name other models. Each
+model runs in its own workspace, temp folder and results folder, inside an OS sandbox that denies
+every other run's folders, the home directory (this repo, the held-out days, all results) and the
+network, so no model can see what another is doing or has written. Check that both sandboxes hold,
+without a real run:
+
+```bash
+python3 run_all.py --probe
+```
+
+Run one model on rounds 1 and 2 (round 2 starts from its own round 1 submission):
 
 ```bash
 python3 run_eval.py --pair 1-2 --model claude-opus-5-5 --effort medium --rep 1
@@ -53,7 +69,7 @@ python3 run_eval.py --pair 3-4 --model claude-opus-5-5 --effort medium --rep 1
 python3 run_eval.py --task r5-open --model claude-opus-5-5 --effort medium --rep 1
 ```
 
-The GPT models were run through the Codex CLI with the same workspace, brief and time limit.
+The GPT models run through the Codex CLI with the same workspace, brief and time limit: use `run_codex.py` in place of `run_eval.py`, with `--model gpt-6-sol`. The GPT results in the table above were made with an earlier Codex runner whose sandbox blocked writes and the network but not reads outside the workspace.
 
 Re-score a strategy we already have, without running a model:
 
