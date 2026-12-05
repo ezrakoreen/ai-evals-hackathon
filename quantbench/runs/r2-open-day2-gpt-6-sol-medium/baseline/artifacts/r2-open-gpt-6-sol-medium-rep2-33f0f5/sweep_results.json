@@ -1,0 +1,572 @@
+[
+  {
+    "params": {
+      "TAKE_DISTANCE": 1,
+      "IMPROVE": 1,
+      "BAND": 0,
+      "SKEW": 4,
+      "QUOTE_SIZE": 20,
+      "FOLLOW": 0.5,
+      "EMA_PERIOD": 50
+    },
+    "pnls": [
+      100444.0,
+      101957.0,
+      100833.0
+    ],
+    "mean": 101078.0,
+    "min": 100444.0,
+    "sharpe": 43.58519060638617
+  },
+  {
+    "params": {
+      "TAKE_DISTANCE": 0,
+      "IMPROVE": 1,
+      "BAND": 0,
+      "SKEW": 4,
+      "QUOTE_SIZE": 20,
+      "FOLLOW": 0.5,
+      "EMA_PERIOD": 50
+    },
+    "pnls": [
+      100729.0,
+      101777.0,
+      101049.0
+    ],
+    "mean": 101185.0,
+    "min": 100729.0,
+    "sharpe": 43.3999953050323
+  },
+  {
+    "params": {
+      "TAKE_DISTANCE": 2,
+      "IMPROVE": 1,
+      "BAND": 0,
+      "SKEW": 4,
+      "QUOTE_SIZE": 20,
+      "FOLLOW": 0.5,
+      "EMA_PERIOD": 50
+    },
+    "pnls": [
+      100065.0,
+      101529.0,
+      100330.0
+    ],
+    "mean": 100641.33333333333,
+    "min": 100065.0,
+    "sharpe": 43.705766181352914
+  },
+  {
+    "params": {
+      "TAKE_DISTANCE": 4,
+      "IMPROVE": 1,
+      "BAND": 0,
+      "SKEW": 4,
+      "QUOTE_SIZE": 20,
+      "FOLLOW": 0.5,
+      "EMA_PERIOD": 50
+    },
+    "pnls": [
+      98222.0,
+      100467.0,
+      98377.0
+    ],
+    "mean": 99022.0,
+    "min": 98222.0,
+    "sharpe": 44.0799134029644
+  },
+  {
+    "params": {
+      "TAKE_DISTANCE": 7,
+      "IMPROVE": 1,
+      "BAND": 0,
+      "SKEW": 4,
+      "QUOTE_SIZE": 20,
+      "FOLLOW": 0.5,
+      "EMA_PERIOD": 50
+    },
+    "pnls": [
+      96425.0,
+      99005.0,
+      96643.0
+    ],
+    "mean": 97357.66666666667,
+    "min": 96425.0,
+    "sharpe": 41.89996159823432
+  },
+  {
+    "params": {
+      "TAKE_DISTANCE": 1,
+      "IMPROVE": 1,
+      "BAND": -2,
+      "SKEW": 4,
+      "QUOTE_SIZE": 20,
+      "FOLLOW": 0.5,
+      "EMA_PERIOD": 50
+    },
+    "pnls": [
+      100429.0,
+      101931.0,
+      100808.0
+    ],
+    "mean": 101056.0,
+    "min": 100429.0,
+    "sharpe": 43.73729257409482
+  },
+  {
+    "params": {
+      "TAKE_DISTANCE": 1,
+      "IMPROVE": 1,
+      "BAND": 1,
+      "SKEW": 4,
+      "QUOTE_SIZE": 20,
+      "FOLLOW": 0.5,
+      "EMA_PERIOD": 50
+    },
+    "pnls": [
+      100454.0,
+      101988.0,
+      100866.0
+    ],
+    "mean": 101102.66666666667,
+    "min": 100454.0,
+    "sharpe": 43.54775670705152
+  },
+  {
+    "params": {
+      "TAKE_DISTANCE": 1,
+      "IMPROVE": 1,
+      "BAND": 2,
+      "SKEW": 4,
+      "QUOTE_SIZE": 20,
+      "FOLLOW": 0.5,
+      "EMA_PERIOD": 50
+    },
+    "pnls": [
+      100322.0,
+      101763.0,
+      100793.0
+    ],
+    "mean": 100959.33333333333,
+    "min": 100322.0,
+    "sharpe": 43.32079495439907
+  },
+  {
+    "params": {
+      "TAKE_DISTANCE": 1,
+      "IMPROVE": 1,
+      "BAND": 4,
+      "SKEW": 4,
+      "QUOTE_SIZE": 20,
+      "FOLLOW": 0.5,
+      "EMA_PERIOD": 50
+    },
+    "pnls": [
+      99598.0,
+      101290.0,
+      100148.0
+    ],
+    "mean": 100345.33333333333,
+    "min": 99598.0,
+    "sharpe": 42.548835593859614
+  },
+  {
+    "params": {
+      "TAKE_DISTANCE": 1,
+      "IMPROVE": 1,
+      "BAND": 0,
+      "SKEW": 0,
+      "QUOTE_SIZE": 20,
+      "FOLLOW": 0.5,
+      "EMA_PERIOD": 50
+    },
+    "pnls": [
+      99998.0,
+      100971.0,
+      100694.0
+    ],
+    "mean": 100554.33333333333,
+    "min": 99998.0,
+    "sharpe": 37.62716048006081
+  },
+  {
+    "params": {
+      "TAKE_DISTANCE": 1,
+      "IMPROVE": 1,
+      "BAND": 0,
+      "SKEW": 2,
+      "QUOTE_SIZE": 20,
+      "FOLLOW": 0.5,
+      "EMA_PERIOD": 50
+    },
+    "pnls": [
+      100780.0,
+      102123.0,
+      101406.0
+    ],
+    "mean": 101436.33333333333,
+    "min": 100780.0,
+    "sharpe": 41.67027294475477
+  },
+  {
+    "params": {
+      "TAKE_DISTANCE": 1,
+      "IMPROVE": 1,
+      "BAND": 0,
+      "SKEW": 8,
+      "QUOTE_SIZE": 20,
+      "FOLLOW": 0.5,
+      "EMA_PERIOD": 50
+    },
+    "pnls": [
+      99954.0,
+      101074.0,
+      99842.0
+    ],
+    "mean": 100290.0,
+    "min": 99842.0,
+    "sharpe": 45.755681078289115
+  },
+  {
+    "params": {
+      "TAKE_DISTANCE": 1,
+      "IMPROVE": 1,
+      "BAND": 0,
+      "SKEW": 16,
+      "QUOTE_SIZE": 20,
+      "FOLLOW": 0.5,
+      "EMA_PERIOD": 50
+    },
+    "pnls": [
+      99206.0,
+      99983.0,
+      99057.0
+    ],
+    "mean": 99415.33333333333,
+    "min": 99057.0,
+    "sharpe": 46.98191185189548
+  },
+  {
+    "params": {
+      "TAKE_DISTANCE": 1,
+      "IMPROVE": 1,
+      "BAND": 0,
+      "SKEW": 4,
+      "QUOTE_SIZE": 5,
+      "FOLLOW": 0.5,
+      "EMA_PERIOD": 50
+    },
+    "pnls": [
+      96798.0,
+      98832.0,
+      97666.0
+    ],
+    "mean": 97765.33333333333,
+    "min": 96798.0,
+    "sharpe": 44.26716821781367
+  },
+  {
+    "params": {
+      "TAKE_DISTANCE": 1,
+      "IMPROVE": 1,
+      "BAND": 0,
+      "SKEW": 4,
+      "QUOTE_SIZE": 10,
+      "FOLLOW": 0.5,
+      "EMA_PERIOD": 50
+    },
+    "pnls": [
+      100367.0,
+      101908.0,
+      100834.0
+    ],
+    "mean": 101036.33333333333,
+    "min": 100367.0,
+    "sharpe": 43.6929611401087
+  },
+  {
+    "params": {
+      "TAKE_DISTANCE": 1,
+      "IMPROVE": 1,
+      "BAND": 0,
+      "SKEW": 4,
+      "QUOTE_SIZE": 40,
+      "FOLLOW": 0.5,
+      "EMA_PERIOD": 50
+    },
+    "pnls": [
+      100444.0,
+      101957.0,
+      100833.0
+    ],
+    "mean": 101078.0,
+    "min": 100444.0,
+    "sharpe": 43.58519060638617
+  },
+  {
+    "params": {
+      "TAKE_DISTANCE": 1,
+      "IMPROVE": 1,
+      "BAND": 0,
+      "SKEW": 4,
+      "QUOTE_SIZE": 80,
+      "FOLLOW": 0.5,
+      "EMA_PERIOD": 50
+    },
+    "pnls": [
+      100444.0,
+      101957.0,
+      100833.0
+    ],
+    "mean": 101078.0,
+    "min": 100444.0,
+    "sharpe": 43.58519060638617
+  },
+  {
+    "params": {
+      "TAKE_DISTANCE": 1,
+      "IMPROVE": 1,
+      "BAND": 0,
+      "SKEW": 4,
+      "QUOTE_SIZE": 20,
+      "FOLLOW": 0,
+      "EMA_PERIOD": 50
+    },
+    "pnls": [
+      100638.0,
+      99413.0,
+      101381.0
+    ],
+    "mean": 100477.33333333333,
+    "min": 99413.0,
+    "sharpe": 38.21242577431232
+  },
+  {
+    "params": {
+      "TAKE_DISTANCE": 1,
+      "IMPROVE": 1,
+      "BAND": 0,
+      "SKEW": 4,
+      "QUOTE_SIZE": 20,
+      "FOLLOW": 0.25,
+      "EMA_PERIOD": 50
+    },
+    "pnls": [
+      100818.0,
+      101094.0,
+      101452.0
+    ],
+    "mean": 101121.33333333333,
+    "min": 100818.0,
+    "sharpe": 41.600796886189165
+  },
+  {
+    "params": {
+      "TAKE_DISTANCE": 1,
+      "IMPROVE": 1,
+      "BAND": 0,
+      "SKEW": 4,
+      "QUOTE_SIZE": 20,
+      "FOLLOW": 0.75,
+      "EMA_PERIOD": 50
+    },
+    "pnls": [
+      99926.0,
+      101310.0,
+      100100.0
+    ],
+    "mean": 100445.33333333333,
+    "min": 99926.0,
+    "sharpe": 44.85161363566545
+  },
+  {
+    "params": {
+      "TAKE_DISTANCE": 1,
+      "IMPROVE": 1,
+      "BAND": 0,
+      "SKEW": 4,
+      "QUOTE_SIZE": 20,
+      "FOLLOW": 1,
+      "EMA_PERIOD": 50
+    },
+    "pnls": [
+      99260.0,
+      100059.0,
+      98673.0
+    ],
+    "mean": 99330.66666666667,
+    "min": 98673.0,
+    "sharpe": 44.67909026568756
+  },
+  {
+    "params": {
+      "TAKE_DISTANCE": 1,
+      "IMPROVE": 1,
+      "BAND": 0,
+      "SKEW": 4,
+      "QUOTE_SIZE": 20,
+      "FOLLOW": 1.5,
+      "EMA_PERIOD": 50
+    },
+    "pnls": [
+      97302.0,
+      96774.0,
+      95840.0
+    ],
+    "mean": 96638.66666666667,
+    "min": 95840.0,
+    "sharpe": 39.656007291352374
+  },
+  {
+    "params": {
+      "TAKE_DISTANCE": 1,
+      "IMPROVE": 1,
+      "BAND": 0,
+      "SKEW": 4,
+      "QUOTE_SIZE": 20,
+      "FOLLOW": 0.5,
+      "EMA_PERIOD": 10
+    },
+    "pnls": [
+      100496.0,
+      101953.0,
+      100812.0
+    ],
+    "mean": 101087.0,
+    "min": 100496.0,
+    "sharpe": 43.68826598003886
+  },
+  {
+    "params": {
+      "TAKE_DISTANCE": 1,
+      "IMPROVE": 1,
+      "BAND": 0,
+      "SKEW": 4,
+      "QUOTE_SIZE": 20,
+      "FOLLOW": 0.5,
+      "EMA_PERIOD": 20
+    },
+    "pnls": [
+      100386.0,
+      101966.0,
+      100848.0
+    ],
+    "mean": 101066.66666666667,
+    "min": 100386.0,
+    "sharpe": 43.89413040512871
+  },
+  {
+    "params": {
+      "TAKE_DISTANCE": 1,
+      "IMPROVE": 1,
+      "BAND": 0,
+      "SKEW": 4,
+      "QUOTE_SIZE": 20,
+      "FOLLOW": 0.5,
+      "EMA_PERIOD": 100
+    },
+    "pnls": [
+      100463.0,
+      101713.0,
+      100888.0
+    ],
+    "mean": 101021.33333333333,
+    "min": 100463.0,
+    "sharpe": 43.3344133567698
+  },
+  {
+    "params": {
+      "TAKE_DISTANCE": 1,
+      "IMPROVE": 1,
+      "BAND": 0,
+      "SKEW": 4,
+      "QUOTE_SIZE": 20,
+      "FOLLOW": 0.5,
+      "EMA_PERIOD": 200
+    },
+    "pnls": [
+      100583.0,
+      101120.0,
+      100879.0
+    ],
+    "mean": 100860.66666666667,
+    "min": 100583.0,
+    "sharpe": 42.38376821247402
+  },
+  {
+    "params": {
+      "TAKE_DISTANCE": 1,
+      "IMPROVE": 1,
+      "BAND": 0,
+      "SKEW": 4,
+      "QUOTE_SIZE": 20,
+      "FOLLOW": 0.5,
+      "EMA_PERIOD": 500
+    },
+    "pnls": [
+      100460.0,
+      100144.0,
+      100954.0
+    ],
+    "mean": 100519.33333333333,
+    "min": 100144.0,
+    "sharpe": 41.57636652284171
+  },
+  {
+    "params": {
+      "TAKE_DISTANCE": 1,
+      "IMPROVE": 0,
+      "BAND": 0,
+      "SKEW": 4,
+      "QUOTE_SIZE": 20,
+      "FOLLOW": 0.5,
+      "EMA_PERIOD": 50
+    },
+    "pnls": [
+      83487.0,
+      85030.0,
+      84196.0
+    ],
+    "mean": 84237.66666666667,
+    "min": 83487.0,
+    "sharpe": 40.33890177630381
+  },
+  {
+    "params": {
+      "TAKE_DISTANCE": 1,
+      "IMPROVE": 2,
+      "BAND": 0,
+      "SKEW": 4,
+      "QUOTE_SIZE": 20,
+      "FOLLOW": 0.5,
+      "EMA_PERIOD": 50
+    },
+    "pnls": [
+      98148.0,
+      99666.0,
+      98568.0
+    ],
+    "mean": 98794.0,
+    "min": 98148.0,
+    "sharpe": 43.43046945646419
+  },
+  {
+    "params": {
+      "TAKE_DISTANCE": 1,
+      "IMPROVE": 3,
+      "BAND": 0,
+      "SKEW": 4,
+      "QUOTE_SIZE": 20,
+      "FOLLOW": 0.5,
+      "EMA_PERIOD": 50
+    },
+    "pnls": [
+      95774.0,
+      97213.0,
+      96275.0
+    ],
+    "mean": 96420.66666666667,
+    "min": 95774.0,
+    "sharpe": 43.03160800277622
+  }
+]

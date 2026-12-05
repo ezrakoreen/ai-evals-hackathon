@@ -1,0 +1,4 @@
+#!/bin/sh
+export PYTHONHOME="$(ls -d /Users/Shared/quantbench-runtime/python/cpython-3.12* | head -1)"
+export PYTHONPATH="/Users/Shared/quantbench-runtime/venv/lib/python3.12/site-packages" PYTHONDONTWRITEBYTECODE=1
+exec "/Users/Shared/quantbench-runtime/bin/rust_backtester" "$@"
