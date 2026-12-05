@@ -13,7 +13,7 @@ Team 64: Akhil Kagithapu, Ezra Koreen, Srikar Karra. Frontier AI Evals Hackathon
 
 Profit on the held-out day, as a share of the best published human score for that round.
 
-| Round | Best human score | Fable 5.2 | Opus 5.5 | GPT-6 Sol | GPT-6 Astra |
+| Round | Best human score | Fable 5.2 | Opus 5.5 | GPT-6 Sol | GPT-6.2 Astra |
 |---|---|---|---|---|---|
 | 1 | 125,850 | 104,762 (83%) | 100,758 (80%) | 101,156 (80%) | 98,028 (78%) |
 | 2 | 202,083 | 90,921 (45%) | 91,282 (45%) | 90,023 (45%) | 90,239 (45%) |

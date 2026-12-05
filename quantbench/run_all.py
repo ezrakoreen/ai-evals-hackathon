@@ -7,7 +7,7 @@ Usage:
   python3 run_all.py --pair 3-4               # rounds 3 then 4, all four models
   python3 run_all.py --pair 3-4 --task r5-open   # both, eight sessions at once
   python3 run_all.py --probe                  # check both sandboxes hold, no real run
-  python3 run_all.py --models claude-fable-5-2 gpt-6-astra     # other models: claude-* through Claude Code, the rest through Codex
+  python3 run_all.py --models claude-fable-5-2 gpt-6.2-sol     # other models: claude-* through Claude Code, the rest through Codex
 
 Each session is a separate run of run_eval.py (Claude models) or run_codex.py (GPT models), so each
 gets its own workspace folder, temp folder, process group and results folder. Both sandboxes deny
