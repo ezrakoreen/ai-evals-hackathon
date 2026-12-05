@@ -2,6 +2,11 @@
 
 Round 5 (the 50-product task) first, then rounds 1 to 4.
 
+**Per-round numbers for the results table are in `RESULTS.md` and `results.json`**, written by
+`python3 golden/grade_all.py`. It grades every reference on each round's development days and on
+the held-out day wherever `hidden/roundN` exists. Today only round 5 has one; re-run the command
+when the held-out days for rounds 1 to 4 are added and the tables fill in.
+
 A ladder of strategies with known results, so an agent's score can be read against something.
 These are reference points, not answer keys: an agent is not graded by matching them.
 
@@ -129,7 +134,8 @@ score has to come from analysis.
 - **The jump references use hindsight.** Every write-up was published after results were known.
 - **Two held-out days** is still a small sample.
 - **Team ranks are as each repository claims them**; they were not checked against a leaderboard.
-- **Rounds 1 to 4 are not wired into `run_eval.py`** yet.
+- **Rounds 1 to 4 have no held-out day in the repository yet**, so their references are graded on development days only.
+- **Rounds 3 and 4 share two days** (days 1 and 2 are the same data in both).
 
 ## Sources for the top-team idea
 
