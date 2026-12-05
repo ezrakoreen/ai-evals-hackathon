@@ -53,11 +53,7 @@ python3 run_eval.py --pair 3-4 --model claude-opus-5-5 --effort medium --rep 1
 python3 run_eval.py --task r5-open --model claude-opus-5-5 --effort medium --rep 1
 ```
 
-For GPT-6 Sol, install the Codex CLI, run `codex login`, and use `run_codex.py` with the same options:
-
-```bash
-python3 run_codex.py --pair 1-2 --model gpt-6-sol --effort medium --rep 1
-```
+The GPT models were run through the Codex CLI with the same workspace, brief and time limit.
 
 Re-score a strategy we already have, without running a model:
 
