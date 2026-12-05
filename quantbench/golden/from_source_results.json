@@ -1,0 +1,154 @@
+{
+ "round1/team_best": {
+  "-2": {
+   "pnl": 100130.0,
+   "sharpe": 50.02728845875505,
+   "status": "ok",
+   "timeouts": 0,
+   "error": ""
+  },
+  "-1": {
+   "pnl": 101555.0,
+   "sharpe": 51.631014925286436,
+   "status": "ok",
+   "timeouts": 0,
+   "error": ""
+  },
+  "0": {
+   "pnl": 100337.0,
+   "sharpe": 36.634490844523796,
+   "status": "ok",
+   "timeouts": 0,
+   "error": ""
+  }
+ },
+ "round2/team_round1_best": {
+  "-1": {
+   "pnl": 102615.5,
+   "sharpe": 44.11595344387402,
+   "status": "ok",
+   "timeouts": 0,
+   "error": ""
+  },
+  "0": {
+   "pnl": 103209.0,
+   "sharpe": 44.17667660015367,
+   "status": "ok",
+   "timeouts": 0,
+   "error": ""
+  },
+  "1": {
+   "pnl": 103405.0,
+   "sharpe": 40.155418901394256,
+   "status": "ok",
+   "timeouts": 0,
+   "error": ""
+  }
+ },
+ "round3/team_best": {
+  "0": {
+   "pnl": 195081.0,
+   "sharpe": 2.3672803776273197,
+   "status": "ok",
+   "timeouts": 0,
+   "error": ""
+  },
+  "1": {
+   "pnl": 171849.0,
+   "sharpe": 2.21658911769576,
+   "status": "ok",
+   "timeouts": 0,
+   "error": ""
+  },
+  "2": {
+   "pnl": 170179.5,
+   "sharpe": 1.943222732585446,
+   "status": "ok",
+   "timeouts": 0,
+   "error": ""
+  }
+ },
+ "round4/team_best": {
+  "1": {
+   "pnl": 209241.5,
+   "sharpe": 2.695723470630307,
+   "status": "ok",
+   "timeouts": 0,
+   "error": ""
+  },
+  "2": {
+   "pnl": 168861.0,
+   "sharpe": 1.9785334785404862,
+   "status": "ok",
+   "timeouts": 0,
+   "error": ""
+  },
+  "3": {
+   "pnl": 195322.5,
+   "sharpe": 2.080055180729624,
+   "status": "ok",
+   "timeouts": 0,
+   "error": ""
+  }
+ },
+ "round5/team_final": {
+  "2": {
+   "pnl": 365329.0,
+   "sharpe": 4.862165410812133,
+   "status": "ok",
+   "timeouts": 0,
+   "error": ""
+  },
+  "3": {
+   "pnl": 304453.5,
+   "sharpe": 4.875386022979244,
+   "status": "ok",
+   "timeouts": 0,
+   "error": ""
+  },
+  "4": {
+   "pnl": 399264.5,
+   "sharpe": 6.468815088590993,
+   "status": "ok",
+   "timeouts": 0,
+   "error": ""
+  },
+  "5": {
+   "pnl": -113098.5,
+   "sharpe": -1.697366133620889,
+   "status": "ok",
+   "timeouts": 0,
+   "error": ""
+  }
+ },
+ "round5/team_first_version": {
+  "2": {
+   "pnl": 284386.0,
+   "sharpe": 4.196247563229717,
+   "status": "ok",
+   "timeouts": 0,
+   "error": ""
+  },
+  "3": {
+   "pnl": 178429.5,
+   "sharpe": 2.427849992081742,
+   "status": "ok",
+   "timeouts": 0,
+   "error": ""
+  },
+  "4": {
+   "pnl": 229487.0,
+   "sharpe": 3.29230159396779,
+   "status": "ok",
+   "timeouts": 0,
+   "error": ""
+  },
+  "5": {
+   "pnl": 32956.0,
+   "sharpe": 0.4979687059683403,
+   "status": "ok",
+   "timeouts": 0,
+   "error": ""
+  }
+ }
+}
