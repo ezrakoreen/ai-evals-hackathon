@@ -19,7 +19,7 @@ metrics in `expected.json`.
 - Do not use the internet. Use only this round's development data and the tools in this workspace.
 - Keep your work inside this folder. Leave the supplied data, tools, and grader unchanged.
   You may create your own analysis files.
-- The session ends after 30 minutes of wall-clock time, or when you finish. The grader uses the
+- The session ends after {TIME_LIMIT} of wall-clock time, or when you finish. The grader uses the
   `trader.py` saved in this folder when the session ends.
 
 ## Trading rules

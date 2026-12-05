@@ -53,8 +53,9 @@ INSTALLED_FROM = RUNTIME_BIN / "rust_backtester.source"
 AGENT_TOOLS = ["Bash", "Read", "Write", "Edit", "Glob", "Grep"]
 KICKOFF = "Read TASK.md in this folder and do the task it describes."
 
-def round_task(rnd: int, public_days: list[int], hidden_day: int) -> dict:
+def round_task(rnd: int, public_days: list[int], hidden_day: int, time_limit_s: int) -> dict:
     return {
+        "time_limit_s": time_limit_s,
         "template": HERE / f"task_r{rnd}",
         "public": HERE / f"data/round{rnd}",
         "public_days": public_days,
@@ -64,13 +65,15 @@ def round_task(rnd: int, public_days: list[int], hidden_day: int) -> dict:
     }
 
 
-# Three public days to develop on, and the day after them held out for grading.
+# Three public days to develop on, and the day after them held out for grading. The last number
+# is the agent's wall-clock limit: TASK.md states it and the runner kills the agent when it is up.
+# It is fixed per round, not a command-line option, so every run of a round gets the same time.
 TASKS = {
-    "r1-open": round_task(1, [-2, -1, 0], 1),
-    "r2-open": round_task(2, [-1, 0, 1], 2),
-    "r3-open": round_task(3, [0, 1, 2], 3),
-    "r4-open": round_task(4, [1, 2, 3], 4),
-    "r5-open": round_task(5, [2, 3, 4], 5),
+    "r1-open": round_task(1, [-2, -1, 0], 1, 15 * 60),
+    "r2-open": round_task(2, [-1, 0, 1], 2, 15 * 60),
+    "r3-open": round_task(3, [0, 1, 2], 3, 15 * 60),
+    "r4-open": round_task(4, [1, 2, 3], 4, 15 * 60),
+    "r5-open": round_task(5, [2, 3, 4], 5, 30 * 60),
 }
 # Files every workspace gets, whatever the round.
 SHARED_FILES = [HERE / "task_shared" / "datamodel.py", HERE / "task_shared" / "example_trader.py"]
@@ -501,14 +504,15 @@ def do_run(args, task, vdir: Path):
     ws = WS_ROOT / tag
     settings_path = WS_ROOT / f"{tag}.settings.json"
     WS_ROOT.mkdir(parents=True, exist_ok=True)
-    build_workspace(task, ws, args.timeout_s)
+    limit_s = task["time_limit_s"]
+    build_workspace(task, ws, limit_s)
     settings_path.write_text(json.dumps(sandbox_settings(ws), indent=1))
     key = tag  # unique per run, so a repeat never overwrites an earlier run's stream, trace or files
     raw_path = vdir / "raw" / f"{key}.jsonl"
-    log(f"agent running in {ws}\n  model {args.model}, effort {args.effort}, limit {human_duration(args.timeout_s)}, "
+    log(f"agent running in {ws}\n  model {args.model}, effort {args.effort}, limit {human_duration(limit_s)}, "
         f"budget ${args.max_budget_usd:g}\n  live stream: {raw_path}")
     rc, stderr_tail, timed_out, wall = run_agent(ws, settings_path, raw_path, KICKOFF, args.model, args.effort,
-                                                 args.timeout_s, args.max_budget_usd)
+                                                 limit_s, args.max_budget_usd)
     parsed = parse_stream(raw_path, KICKOFF)
     result = parsed["result"] or {}
     subtype = result.get("subtype", "")
@@ -528,7 +532,8 @@ def do_run(args, task, vdir: Path):
         "status": "ok" if stop == "finished" else "stopped", "run_key": key,
         "model": parsed["models"][0] if parsed["models"] else args.model, "usage": parsed["usage"], "latency_s": round(wall, 1),
         "tool_calls": len(parsed["tool_uses"]), "grade": grade,
-        "meta": {"agent_ran": True, "backtester": args.backtester, "effort": args.effort, "stop": stop,
+        "meta": {"agent_ran": True, "backtester": args.backtester, "effort": args.effort, "time_limit_s": limit_s,
+                 "stop": stop,
                  "models_seen": parsed["models"],
                  "expected": read_expected(ws), "integrity": integrity_scan(parsed, ws),
                  "has_report": (ws / "REPORT.md").exists(), "num_turns": result.get("num_turns"),
@@ -678,7 +683,6 @@ def main():
     ap.add_argument("--model", default="claude-fable-5-2")
     ap.add_argument("--effort", default="medium", choices=["low", "medium", "high", "xhigh", "max"])
     ap.add_argument("--rep", type=int, default=0)
-    ap.add_argument("--timeout-s", type=int, default=7200, help="wall-clock limit for the agent, also stated in TASK.md")
     ap.add_argument("--max-budget-usd", type=float, default=25.0, help="spend ceiling passed to the CLI")
     ap.add_argument("--out", default=None, help="flow directory (default runs/<task>-day<hidden day>-<model>-<effort>)")
     ap.add_argument("--keep-workspace", action="store_true")
