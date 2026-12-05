@@ -1,0 +1,6 @@
+#!/bin/sh
+HERE=$(cd "$(dirname "$0")/.." && pwd)
+export PYTHONPATH="/Users/Shared/quantbench-runtime/venv/lib/python3.12/site-packages:/Users/Shared/quantbench-runtime/research-site${PYTHONPATH:+:$PYTHONPATH}"
+export MPLCONFIGDIR="${MPLCONFIGDIR:-$HERE/.cache/matplotlib}" MPLBACKEND="${MPLBACKEND:-Agg}"
+export PYTHONDONTWRITEBYTECODE=1
+exec "/Users/Shared/quantbench-runtime/venv/bin/python" "$@"
