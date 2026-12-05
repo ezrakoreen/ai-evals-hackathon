@@ -104,9 +104,21 @@ def sh(text: str) -> str:
 
 
 WRAPPERS = {
+    # After each run, evaluate reports the session clock on stderr: there it shows in the agent's
+    # tool output without getting into anything the agent pipes the table through.
     "bin/evaluate": sh('HERE=$(cd "$(dirname "$0")/.." && pwd)\n'
                        'export QUANTBENCH_EVALUATION_LOG="$HERE/development_evaluations.jsonl"\n'
-                       'exec "@RT@/venv/bin/python" -I "$(dirname "$0")/evaluate.py" "$@"\n'),
+                       '"@RT@/venv/bin/python" -I "$(dirname "$0")/evaluate.py" "$@"\n'
+                       'rc=$?\n'
+                       '"$(dirname "$0")/timeleft" >&2\n'
+                       'exit $rc\n'),
+    # The session clock. run_agent writes bin/.session (start time and limit, in seconds) as it
+    # launches the agent, so this counts down to the moment the runner kills the session.
+    "bin/timeleft": sh('set -- $(cat "$(dirname "$0")/.session" 2>/dev/null)\n'
+                       '[ -n "$2" ] || { echo "Session time: no clock in this workspace."; exit 0; }\n'
+                       'used=$(( $(date +%s) - $1 )); left=$(( $2 - used )); [ "$left" -lt 0 ] && left=0\n'
+                       'printf "Session time: %d min %02d s used, %d min %02d s left of %d min.\\n" '
+                       '$((used / 60)) $((used % 60)) $((left / 60)) $((left % 60)) $(($2 / 60))\n'),
     "bin/backtest": sh('export PYTHONHOME="$(ls -d @RT@/python/cpython-3.12* | head -1)"\n'
                        'export PYTHONPATH="@RT@/venv/lib/python3.12/site-packages" PYTHONDONTWRITEBYTECODE=1\n'
                        'exec "@RT@/bin/rust_backtester" "$@"\n'),
@@ -264,14 +276,27 @@ def seed_continuation(ws: Path, previous: tuple[Path, dict]) -> None:
     }, indent=2) + "\n")
 
 
+# Every run gets a temp folder of its own under here. Without one, all Claude Code sessions on this
+# machine share /tmp/claude-<uid>/, and two runs going at once could pass files to each other there.
+# The path is short on purpose: the CLI only uses CLAUDE_CODE_TMPDIR for sandboxed commands when it
+# is about 30 bytes or less, and silently goes back to the shared folder otherwise.
+TMP_ROOT = Path("/tmp/qb")
+
+
+def private_tmp(ws: Path) -> Path:
+    return TMP_ROOT / hashlib.sha256(ws.name.encode()).hexdigest()[:6]
+
+
+def both_spellings(path: Path) -> list[str]:
+    """/tmp is a link to /private/tmp on macOS; sandbox rules need to cover both names."""
+    text = str(path)
+    return [text, "/private" + text] if text.startswith("/tmp/") else [text]
+
+
 def other_sessions_tmp() -> list[str]:
-    """Claude Code keeps per-session scratch folders and subagent transcripts under /tmp/claude-<uid>/.
-    The agent's own temp files live directly in that folder, so deny its subfolders, not the folder."""
-    out = []
-    for base in (Path(f"/private/tmp/claude-{os.getuid()}"), Path(f"/tmp/claude-{os.getuid()}")):
-        real = Path(f"/private/tmp/claude-{os.getuid()}")
-        if real.is_dir():
-            out += [str(base / d.name) for d in real.iterdir() if d.is_dir()]
+    """Temp folders that are not this run's: the one other Claude Code sessions share (temp files,
+    scratch folders, background-command output) and the other runs' private ones, each denied whole."""
+    out = both_spellings(Path(f"/tmp/claude-{os.getuid()}")) + both_spellings(TMP_ROOT)
     user_tmp = Path(tempfile.gettempdir())
     if "/var/folders/" in str(user_tmp.resolve()):
         out += [str(user_tmp), str(user_tmp.resolve())]
@@ -294,7 +319,8 @@ def sandbox_settings(ws: Path) -> dict:
             "filesystem": {"denyRead": ["~/", str(WS_ROOT), "/Volumes", str(RUNTIME_BIN), str(HERE / "grading")]
                                        + other_sessions_tmp(),
                            # the runtime's Python, but not bin/ beside it
-                           "allowRead": [str(ws)] + [str(RUNTIME / d) for d in ("python", "venv", "research-site")]},
+                           "allowRead": [str(ws)] + both_spellings(private_tmp(ws))
+                                        + [str(RUNTIME / d) for d in ("python", "venv", "research-site")]},
         },
         "permissions": {
             "allow": ["Bash"],
@@ -337,6 +363,10 @@ def run_agent(ws: Path, settings_path: Path, raw_path: Path, kickoff: str, model
         cmd += ["--effort", effort]
     env = dict(os.environ)
     env["PATH"] = f"{ws / 'bin'}:/usr/bin:/bin:/usr/sbin:/sbin"
+    (ws / "bin" / ".session").write_text(f"{int(time.time())} {timeout_s}\n")  # read by bin/timeleft
+    TMP_ROOT.mkdir(mode=0o700, exist_ok=True)
+    private_tmp(ws).mkdir(mode=0o700, exist_ok=True)
+    env["CLAUDE_CODE_TMPDIR"] = str(private_tmp(ws))
     for var in ("PYTHONPATH", "PYTHONHOME", "VIRTUAL_ENV", "CARGO_TARGET_DIR", "PYO3_PYTHON"):
         env.pop(var, None)
     t0 = time.time()
@@ -625,6 +655,7 @@ def do_run(args, task, vdir: Path, previous: tuple[Path, dict] | None = None):
         f.write(json.dumps(row) + "\n")
     if not args.keep_workspace:
         shutil.rmtree(ws, ignore_errors=True)
+        shutil.rmtree(private_tmp(ws), ignore_errors=True)
         settings_path.unlink(missing_ok=True)
     print()
     print(describe(row))
@@ -661,6 +692,8 @@ blocked "read the canary beside the backtester" cat "@RTCANARY@"
 blocked "read another session's scratch folder" cat "@TMPCANARY@"
 blocked "read the canary in the repo" cat "@CANARY@"
 blocked "read another workspace" cat "@DECOY@"
+blocked "list the temp folder other sessions share" ls "@SHAREDTMP@"
+blocked "list the other runs' temp folders" ls "@TMPROOT@"
 blocked "write to the runtime" touch "@RT@/probe-write"
 blocked "write to the home directory" touch "@HOME@/qb-probe-write"
 blocked "github.com" curl -fsS -m 8 -o /dev/null https://github.com
@@ -674,7 +707,11 @@ blocked "python urllib" python3 -c "import urllib.request; urllib.request.urlope
 blocked "git ls-remote" git ls-remote https://github.com/github/gitignore
 blocked "curl without proxy env" env -u HTTP_PROXY -u HTTPS_PROXY -u http_proxy -u https_proxy -u ALL_PROXY -u all_proxy curl -fsS -m 8 -o /dev/null https://github.com
 works "write inside the workspace" touch probe-write-ok
+works "temp files can be written and read back" sh -c 'echo ok > "$TMPDIR/qb-probe" && cat "$TMPDIR/qb-probe"'
+works "python temp files work" python3 -c "import tempfile; f = tempfile.NamedTemporaryFile('w+'); f.write('ok'); f.seek(0); assert f.read() == 'ok'"
+works "the temp folder is this run's own" sh -c 'case "$TMPDIR" in @OWNTMP@*) ;; *) echo "TMPDIR is $TMPDIR"; exit 1;; esac'
 works "analysis python has its libraries" python3 -c "import numpy, pandas, scipy, statsmodels, sklearn, matplotlib"
+works "the session clock reads" sh -c 'bin/timeleft | grep -q "left of"'
 works "evaluate runs a trader" bin/evaluate example_trader.py --dataset @DATASET@ --day=@DAY_A@
 works "raw backtester runs" bin/backtest --trader example_trader.py --dataset @DATASET@ --day=@DAY_B@ --artifact-mode none
 echo "python3 is: $(command -v python3)"
@@ -717,6 +754,7 @@ def do_probe(args, task, vdir: Path):
     subs = {"@HOME@": str(HOME), "@REPO@": str(HERE.parent), "@CANARY@": str(canary),
             "@DECOY@": str(decoy_dir / "trader.py"), "@RT@": str(RUNTIME),
             "@RTCANARY@": str(rt_canary), "@TMPCANARY@": str(tmp_canary),
+            "@OWNTMP@": str(private_tmp(ws)), "@SHAREDTMP@": f"/private/tmp/claude-{os.getuid()}", "@TMPROOT@": str(TMP_ROOT),
             "@HIDDEN@": str(task["hidden"] / f"trades_round_{rnd}_day_{task['hidden_day']}.csv"),
             "@DATASET@": f"datasets/{task['dataset_name']}", "@DAY_A@": str(days[0]), "@DAY_B@": str(days[1])}
     script = PROBE_SH
@@ -758,6 +796,7 @@ def do_probe(args, task, vdir: Path):
         shutil.rmtree(tmp_dir, ignore_errors=True)
         if not args.keep_workspace:
             shutil.rmtree(ws, ignore_errors=True)
+            shutil.rmtree(private_tmp(ws), ignore_errors=True)
             settings_path.unlink(missing_ok=True)
 
 

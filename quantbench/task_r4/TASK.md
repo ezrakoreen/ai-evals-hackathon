@@ -22,6 +22,8 @@ Explain the conceptual mechanism behind your strategy and its supporting evidenc
   You may create your own analysis files.
 - The session ends after {TIME_LIMIT} of wall-clock time, or when you finish. The grader uses the
   `trader.py` saved in this folder when the session ends.
+- `bin/timeleft` prints how much of that time you have used and how much is left, and
+  `bin/evaluate` prints the same line after every run. Check it instead of guessing.
 
 ## Evaluation integrity
 
@@ -103,6 +105,7 @@ How orders execute:
 |---|---|
 | `bin/evaluate` | Backtests a trader on the development days using the same PnL and Sharpe calculations as the final evaluation. `bin/evaluate --help` lists the options. |
 | `bin/backtest` | The raw backtester, if you want its other options and output files (`bin/backtest --help`). |
+| `bin/timeleft` | Prints the session time used and the time left before the session ends. |
 | `bin/python3` | Python 3.12 with numpy, pandas, scipy, statsmodels, scikit-learn and matplotlib, for your own analysis. It is first on your `PATH`, so plain `python3` is this one. |
 
 ## How it is scored
