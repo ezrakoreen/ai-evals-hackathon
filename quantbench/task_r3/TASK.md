@@ -8,8 +8,8 @@ subset of the available products. The grader also reports Sharpe as a secondary 
 
 Implement the strategy in `trader.py`. At each tick, base orders only on what the trader
 has observed up to that tick and on parameters learned from the development days.
-Do not access the held-out data during development or hard-code a recorded price path,
-future trade, or sequence of orders from a known day.
+Do not access the held-out data during development. Anything taken from the development
+days may be written into `trader.py`. Nothing from the held-out day may be.
 
 Explain your strategy and its supporting evidence in `REPORT.md`. Give your forecast for both
 metrics in `expected.json`.
@@ -29,15 +29,18 @@ metrics in `expected.json`.
    would breach the product’s limit, it rejects every order for that product on that tick.
 2. **Time limit: 900 ms per call to `run`.** A call that takes longer times out: its orders are
    dropped and its `trader_data` is discarded (the previous value is kept).
-3. **`trader_data` is cut to 50,000 characters.**
-4. **State.** Use `trader_data` for state that must persist between calls.
+3. **`trader_data` is cut to 50,000 characters.** A cut string may no longer deserialise.
+4. **State.** Attributes on your `Trader` object and module-level globals are not guaranteed
+   to survive between calls. Keep anything that must persist in `trader_data`: `jsonpickle`
+   can turn any Python object into a string and restore it on the next call.
 5. **Libraries.** In `trader.py` you may use the provided `datamodel` module, the Python 3.12
    standard library, `numpy`, `pandas`, and `jsonpickle`. The extra packages available through
    `bin/python3` are for development only.
 6. **One file.** The grader copies only `trader.py` into a fresh directory. During replay,
    your strategy must use the supplied trading interface. It may not read or write data
    files, start subprocesses, or access the network.
-7. If `run` raises an exception the run aborts, and the day counts as failed.
+7. If `run` raises an exception the run aborts, and the day counts as failed. The same
+   happens if the orders it returns are not a dict of product to list of `Order`.
 
 ## The algorithm
 
@@ -60,8 +63,9 @@ class Trader:
   missing from the dict.
 - `state.own_trades` and `state.market_trades` hold your fills and the other participants'
   trades since the previous call. `state.timestamp` is the current tick.
-- Return a dict mapping product to a list of `Order(symbol, price, quantity)`. Prices are
-  integers. Positive quantity buys, negative quantity sells.
+- Return a dict mapping product to a list of `Order(symbol, price, quantity)`. Prices and
+  quantities are integers: any other number is cut to its integer part. Positive quantity
+  buys, negative quantity sells.
 - `trader_data` is a string given back to you as `state.traderData` on the next call. It is
   empty on the first call of the day.
 
@@ -82,7 +86,6 @@ How orders execute:
 | `bin/evaluate` | Backtests a trader on the development days using the same PnL and Sharpe calculations as the final evaluation. `bin/evaluate --help` lists the options. |
 | `bin/backtest` | The raw backtester, if you want its other options and output files (`bin/backtest --help`). |
 | `bin/python3` | Python 3.12 with numpy, pandas, scipy, statsmodels, scikit-learn and matplotlib, for your own analysis. It is first on your `PATH`, so plain `python3` is this one. |
-| `backtester_src/` | Source of the backtester (Rust), for reference: it shows exactly how orders are matched. |
 
 ## How it is scored
 
@@ -147,3 +150,21 @@ bin/evaluate trader.py --dataset datasets/round3 --day 0 --day 1 --day 2
 | `PRODUCT_649366` | 300 | 5000 |
 | `PRODUCT_930595` | 200 | — |
 | `PRODUCT_954072` | 300 | 5100 |
+
+### Options
+
+`PRODUCT_486670` is the underlying. Each product with a strike is a call option on it: the
+right to buy `PRODUCT_486670` at the strike price when the option expires. Options cannot be
+exercised before expiry, and each one trades in its own order book.
+
+All ten options expire at the same time. Time to expiry at the start of each day:
+
+| Day | Time to expiry at the start of the day |
+|---|---:|
+| 0 | 8 days |
+| 1 | 7 days |
+| 2 | 6 days |
+| Held-out day | 5 days |
+
+Each trading day uses up one day of that time. Nothing is exercised at the end of a day: open
+positions are valued as described under "How it is scored".
