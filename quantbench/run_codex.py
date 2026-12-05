@@ -7,7 +7,7 @@ how the agent is launched, and how its event stream is read.
 
 Usage (same options as run_eval.py):
   python3 run_codex.py --task r5-open --model gpt-6-sol --effort medium
-  python3 run_codex.py --pair 3-4 --model gpt-6.2-astra
+  python3 run_codex.py --pair 3-4 --model gpt-6-astra
   python3 run_codex.py --probe              # check the sandbox holds (cheap model, about a minute)
 
 The sandbox is a Codex permission profile, not `--sandbox workspace-write` (which blocks writes

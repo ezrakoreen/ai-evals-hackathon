@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the QuantBench lineup at once: Claude Opus 5.5, GPT-6 Sol, Claude Fable 5.2 and GPT-6.2 Astra,
+"""Run the QuantBench lineup at once: Claude Opus 5.5, GPT-6 Sol, Claude Fable 5.2 and GPT-6 Astra,
 all at medium effort, each agent in an environment of its own.
 
 Usage:
@@ -34,7 +34,7 @@ import run_codex
 import run_eval
 
 HERE = Path(__file__).resolve().parent
-LINEUP = ["claude-opus-5-5", "gpt-6-sol", "claude-fable-5-2", "gpt-6.2-astra"]
+LINEUP = ["claude-opus-5-5", "gpt-6-sol", "claude-fable-5-2", "gpt-6-astra"]
 
 
 def runner(model: str) -> str:

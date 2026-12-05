@@ -37,7 +37,7 @@ Build the backtester once:
 python3 run_eval.py --install-runtime
 ```
 
-Run all four models at once on round 5 (Opus 5.5, GPT-6 Sol, Fable 5.2 and GPT-6.2 Astra, medium effort):
+Run all four models at once on round 5 (Opus 5.5, GPT-6 Sol, Fable 5.2 and GPT-6 Astra, medium effort):
 
 ```bash
 python3 run_all.py
