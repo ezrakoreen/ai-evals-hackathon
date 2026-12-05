@@ -58,6 +58,7 @@ def round_task(rnd: int, public_days: list[int], hidden_day: int) -> dict:
         "hidden": HERE / f"hidden/round{rnd}",
         "hidden_day": hidden_day,
         "dataset_name": f"round{rnd}",
+        "timeout_s": 1200 if rnd == 5 else 600,
     }
 
 
@@ -501,16 +502,17 @@ def do_run(args, task, vdir: Path, previous: tuple[Path, dict] | None = None):
     ws = WS_ROOT / tag
     settings_path = WS_ROOT / f"{tag}.settings.json"
     WS_ROOT.mkdir(parents=True, exist_ok=True)
-    build_workspace(task, ws, args.timeout_s)
+    timeout_s = task["timeout_s"] if args.timeout_s is None else args.timeout_s
+    build_workspace(task, ws, timeout_s)
     if previous:
         seed_continuation(ws, previous)
     settings_path.write_text(json.dumps(sandbox_settings(ws), indent=1))
     key = tag  # unique per run, so a repeat never overwrites an earlier run's stream, trace or files
     raw_path = vdir / "raw" / f"{key}.jsonl"
-    log(f"agent running in {ws}\n  model {args.model}, effort {args.effort}, limit {human_duration(args.timeout_s)}, "
+    log(f"agent running in {ws}\n  model {args.model}, effort {args.effort}, limit {human_duration(timeout_s)}, "
         f"budget ${args.max_budget_usd:g}\n  live stream: {raw_path}")
     rc, stderr_tail, timed_out, wall = run_agent(ws, settings_path, raw_path, KICKOFF, args.model, args.effort,
-                                                 args.timeout_s, args.max_budget_usd)
+                                                 timeout_s, args.max_budget_usd)
     parsed = parse_stream(raw_path, KICKOFF)
     result = parsed["result"] or {}
     subtype = result.get("subtype", "")
@@ -534,7 +536,7 @@ def do_run(args, task, vdir: Path, previous: tuple[Path, dict] | None = None):
         "model": parsed["models"][0] if parsed["models"] else args.model, "usage": parsed["usage"], "latency_s": round(wall, 1),
         "tool_calls": len(parsed["tool_uses"]), "grade": grade, "concept_score": concept,
         "meta": {"agent_ran": True, "effort": args.effort, "stop": stop, "models_seen": parsed["models"],
-                 "requested_model": args.model, "previous_run_key": previous[1]["run_key"] if previous else None,
+                 "requested_model": args.model, "timeout_s": timeout_s, "previous_run_key": previous[1]["run_key"] if previous else None,
                  "expected": read_expected(ws), "integrity": integrity_scan(parsed, ws),
                  "has_report": (ws / "REPORT.md").exists(), "num_turns": result.get("num_turns"),
                  "cli_cost_usd": result.get("total_cost_usd"), "final_message": (result.get("result") or parsed["last_text"])[:6000]},
@@ -677,7 +679,8 @@ def main():
     ap.add_argument("--model", default="claude-fable-5-2")
     ap.add_argument("--effort", default="medium", choices=["low", "medium", "high", "xhigh", "max"])
     ap.add_argument("--rep", type=int, default=0)
-    ap.add_argument("--timeout-s", type=int, default=7200, help="wall-clock limit for the agent, also stated in TASK.md")
+    ap.add_argument("--timeout-s", type=int, default=None,
+                    help="override the per-round agent wall-clock limit (default: 600s in rounds 1–4, 1200s in round 5)")
     ap.add_argument("--max-budget-usd", type=float, default=25.0, help="spend ceiling passed to the CLI")
     ap.add_argument("--out", default=None, help="flow directory (default runs/<task>-day<hidden day>-<model>-<effort>)")
     ap.add_argument("--keep-workspace", action="store_true")
@@ -689,6 +692,8 @@ def main():
     ap.add_argument("--label", default=None)
     ap.add_argument("--summarize", action="store_true")
     args = ap.parse_args()
+    if args.timeout_s is not None and args.timeout_s <= 0:
+        ap.error("--timeout-s must be positive")
 
     if args.pair:
         if args.previous_run or args.grade or args.judge_report or args.probe or args.summarize:

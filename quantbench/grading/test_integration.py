@@ -18,6 +18,7 @@ class GradingIntegrationTest(unittest.TestCase):
                 name, day = task["dataset_name"], task["hidden_day"]
                 with self.subTest(round=name):
                     ref = refs[name]
+                    self.assertEqual(task["timeout_s"], 1200 if day == 5 else 600)
                     self.assertEqual(day, ref["evaluation_day"])
                     self.assertEqual(task["public_days"], list(range(day - 3, day)))
                     for kind in ("prices", "trades"):
@@ -28,7 +29,9 @@ class GradingIntegrationTest(unittest.TestCase):
                     self.assertEqual(products, set(ref["products"]))
 
                     workspace = Path(directory) / name
-                    run_eval.build_workspace(task, workspace, 3600)
+                    run_eval.build_workspace(task, workspace, task["timeout_s"])
+                    self.assertIn("after 20 minutes of wall-clock time" if day == 5 else
+                                  "after 10 minutes of wall-clock time", (workspace / "TASK.md").read_text())
                     for filename in ("TASK.md", "datamodel.py", "example_trader.py", "bin/evaluate"):
                         self.assertTrue((workspace / filename).is_file(), filename)
                     self.assertFalse((workspace / "backtester_src").exists())

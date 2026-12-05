@@ -63,7 +63,8 @@ python3 run_eval.py --pair 1-2 --model claude-fable-5-2 --rep 0
 python3 run_eval.py --pair 3-4 --model claude-fable-5-2 --rep 0
 ```
 
-Each round receives its own time and budget limits, development dataset, independent fourth-day
+Each round receives its own 10-minute agent wall-clock limit (round 5 has 20 minutes),
+budget limit, development dataset, independent fourth-day
 grade and conceptual score. A completed first-round submission is frozen before the second
 round starts. The second workspace is seeded with that exact submitted `trader.py`, plus an
 unchanged copy in `previous_round/`, the submitted report/forecast if available, and the prior

@@ -22,6 +22,8 @@ class ContinuationTest(unittest.TestCase):
                 history = {"trader": "trader.py", "results": [{"pnl": 123}]}
 
                 def agent(ws, settings, raw, kickoff, model, *args):
+                    self.assertEqual(args[-2], 600)
+                    self.assertIn("after 10 minutes of wall-clock time", (ws / "TASK.md").read_text())
                     seen.append(ws)
                     if len(seen) == 1:
                         (ws / "trader.py").write_text(source)
@@ -68,6 +70,8 @@ class ContinuationTest(unittest.TestCase):
                 first_dir = root / "out" / first / "baseline"
                 first_row = json.loads((first_dir / "results.jsonl").read_text())
                 second_row = json.loads((root / "out" / second / "baseline/results.jsonl").read_text())
+                self.assertEqual(first_row["meta"]["timeout_s"], 600)
+                self.assertEqual(second_row["meta"]["timeout_s"], 600)
                 self.assertEqual(second_row["meta"]["previous_run_key"], first_row["run_key"])
                 artifacts = first_dir / "artifacts" / first_row["run_key"]
                 self.assertEqual((artifacts / "trader.py").read_text(), source)
