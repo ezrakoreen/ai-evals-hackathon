@@ -1,0 +1,273 @@
+{
+  "run_key": "r3-open-fable-5-2-medium-rep0-eeaaf5",
+  "prompt_id": "r3-open",
+  "model": "claude-fable-5-2",
+  "rep": 0,
+  "status": "ok",
+  "latency_s": 410.2,
+  "grade": {
+    "static": {
+      "parses": true,
+      "disallowed_imports": [],
+      "suspect": [],
+      "lines": 102,
+      "bytes": 3911
+    },
+    "hidden": {
+      "day": 3,
+      "status": "ok",
+      "pnl": 114931.0,
+      "sharpe": 1.766206753197194,
+      "max_drawdown": 24089.0,
+      "own_trades": 2201,
+      "ticks": 10000,
+      "timeouts": 0,
+      "max_tick_ms": 0.229,
+      "trader_data_truncated": 0,
+      "pnl_by_product": {
+        "PRODUCT_044557": 22.5,
+        "PRODUCT_154776": 0.0,
+        "PRODUCT_338180": 6696.0,
+        "PRODUCT_444310": 0.0,
+        "PRODUCT_486670": 12899.0,
+        "PRODUCT_487297": 4519.0,
+        "PRODUCT_540455": 7646.0,
+        "PRODUCT_589762": 0.0,
+        "PRODUCT_640042": 2064.0,
+        "PRODUCT_649366": 16033.0,
+        "PRODUCT_930595": 50734.0,
+        "PRODUCT_954072": 14317.5
+      }
+    },
+    "public": [
+      {
+        "day": 0,
+        "status": "ok",
+        "pnl": 123931.0,
+        "sharpe": 3.173073735618421,
+        "max_drawdown": 30898.5,
+        "own_trades": 1932,
+        "ticks": 10000,
+        "timeouts": 0,
+        "max_tick_ms": 0.106791,
+        "trader_data_truncated": 0,
+        "pnl_by_product": {
+          "PRODUCT_044557": 161.5,
+          "PRODUCT_154776": 0.0,
+          "PRODUCT_338180": 5106.0,
+          "PRODUCT_444310": 0.0,
+          "PRODUCT_486670": 18973.0,
+          "PRODUCT_487297": 4657.0,
+          "PRODUCT_540455": 11057.5,
+          "PRODUCT_589762": 0.0,
+          "PRODUCT_640042": 3302.0,
+          "PRODUCT_649366": 21735.0,
+          "PRODUCT_930595": 37788.0,
+          "PRODUCT_954072": 21151.0
+        }
+      },
+      {
+        "day": 1,
+        "status": "ok",
+        "pnl": 147110.0,
+        "sharpe": 2.9609187789414353,
+        "max_drawdown": 23095.5,
+        "own_trades": 2197,
+        "ticks": 10000,
+        "timeouts": 0,
+        "max_tick_ms": 2.5010000000000003,
+        "trader_data_truncated": 0,
+        "pnl_by_product": {
+          "PRODUCT_044557": 136.0,
+          "PRODUCT_154776": 0.0,
+          "PRODUCT_338180": 6984.0,
+          "PRODUCT_444310": 0.0,
+          "PRODUCT_486670": 20655.0,
+          "PRODUCT_487297": 8504.5,
+          "PRODUCT_540455": 15997.0,
+          "PRODUCT_589762": 0.0,
+          "PRODUCT_640042": 3605.0,
+          "PRODUCT_649366": 28240.5,
+          "PRODUCT_930595": 37856.0,
+          "PRODUCT_954072": 25132.0
+        }
+      },
+      {
+        "day": 2,
+        "status": "ok",
+        "pnl": 98724.5,
+        "sharpe": 1.8110179509197601,
+        "max_drawdown": 31229.5,
+        "own_trades": 2005,
+        "ticks": 10000,
+        "timeouts": 0,
+        "max_tick_ms": 0.376166,
+        "trader_data_truncated": 0,
+        "pnl_by_product": {
+          "PRODUCT_044557": -24.0,
+          "PRODUCT_154776": 0.0,
+          "PRODUCT_338180": 7230.0,
+          "PRODUCT_444310": 0.0,
+          "PRODUCT_486670": 11523.0,
+          "PRODUCT_487297": 10203.5,
+          "PRODUCT_540455": 7990.0,
+          "PRODUCT_589762": 0.0,
+          "PRODUCT_640042": 2724.0,
+          "PRODUCT_649366": 15552.0,
+          "PRODUCT_930595": 28494.0,
+          "PRODUCT_954072": 15032.0
+        }
+      }
+    ],
+    "reference_score": {
+      "status": "ok",
+      "reference_version": "live-round-pnl-v1",
+      "round_target_team": "Seven Deuce Capital",
+      "round_target_pnl": 345940.82,
+      "round_pnl_percent": 33.222734454985684,
+      "round_pnl_gap": -231009.82,
+      "products": {
+        "PRODUCT_044557": {
+          "actual_pnl": 22.5,
+          "target_pnl": 11600,
+          "target_kind": "estimated",
+          "pnl_gap": -11577.5,
+          "percent_of_target": 0.1939655172413793
+        },
+        "PRODUCT_154776": {
+          "actual_pnl": 0.0,
+          "target_pnl": 500,
+          "target_kind": "estimated",
+          "pnl_gap": -500.0,
+          "percent_of_target": 0.0
+        },
+        "PRODUCT_338180": {
+          "actual_pnl": 6696.0,
+          "target_pnl": 74000,
+          "target_kind": "estimated",
+          "pnl_gap": -67304.0,
+          "percent_of_target": 9.04864864864865
+        },
+        "PRODUCT_444310": {
+          "actual_pnl": 0.0,
+          "target_pnl": 500,
+          "target_kind": "estimated",
+          "pnl_gap": -500.0,
+          "percent_of_target": 0.0
+        },
+        "PRODUCT_486670": {
+          "actual_pnl": 12899.0,
+          "target_pnl": 62500,
+          "target_kind": "estimated",
+          "pnl_gap": -49601.0,
+          "percent_of_target": 20.6384
+        },
+        "PRODUCT_487297": {
+          "actual_pnl": 4519.0,
+          "target_pnl": 66100,
+          "target_kind": "estimated",
+          "pnl_gap": -61581.0,
+          "percent_of_target": 6.83661119515885
+        },
+        "PRODUCT_540455": {
+          "actual_pnl": 7646.0,
+          "target_pnl": 42600,
+          "target_kind": "estimated",
+          "pnl_gap": -34954.0,
+          "percent_of_target": 17.948356807511736
+        },
+        "PRODUCT_589762": {
+          "actual_pnl": 0.0,
+          "target_pnl": 5500,
+          "target_kind": "estimated",
+          "pnl_gap": -5500.0,
+          "percent_of_target": 0.0
+        },
+        "PRODUCT_640042": {
+          "actual_pnl": 2064.0,
+          "target_pnl": 25100,
+          "target_kind": "estimated",
+          "pnl_gap": -23036.0,
+          "percent_of_target": 8.223107569721115
+        },
+        "PRODUCT_649366": {
+          "actual_pnl": 16033.0,
+          "target_pnl": 63200,
+          "target_kind": "estimated",
+          "pnl_gap": -47167.0,
+          "percent_of_target": 25.36867088607595
+        },
+        "PRODUCT_930595": {
+          "actual_pnl": 50734.0,
+          "target_pnl": 111300,
+          "target_kind": "estimated",
+          "pnl_gap": -60566.0,
+          "percent_of_target": 45.58310871518419
+        },
+        "PRODUCT_954072": {
+          "actual_pnl": 14317.5,
+          "target_pnl": 56600,
+          "target_kind": "estimated",
+          "pnl_gap": -42282.5,
+          "percent_of_target": 25.295936395759718
+        }
+      }
+    }
+  },
+  "concept_score": {
+    "rubric_version": "market-mechanisms-v1",
+    "judge_model": "claude-sonnet-5-5",
+    "status": "ok",
+    "round_concept_score": 1,
+    "actual_judge_models": [
+      "claude-sonnet-5-5"
+    ],
+    "checks": {
+      "spot_mean_reversion": {
+        "correct": 1,
+        "reason": "Report identifies PRODUCT_930595 as mean-reverting (vol falls with horizon, negative slope of deviation from causal EMA) and trades contrarian against EMA deviation plus market making around wall mid.",
+        "products": [
+          "PRODUCT_930595"
+        ],
+        "required_for_round": true
+      },
+      "underlying_mean_reversion": {
+        "correct": 1,
+        "reason": "Underlying 486670 shown to mean-revert to slow EMA (negative slope/correlation, horizon vol decay); trades contrarian shift and quotes around wall mid with inventory skew.",
+        "products": [
+          "PRODUCT_486670"
+        ],
+        "required_for_round": true
+      },
+      "related_voucher_pricing": {
+        "correct": 1,
+        "reason": "Links options to the underlying via delta, flat stable implied vols, and transfers underlying mean reversion into delta-scaled voucher exposure; accounts for spreads via take edge and quoting. Acceptable directionally consistent exposure.",
+        "products": [
+          "PRODUCT_044557",
+          "PRODUCT_338180",
+          "PRODUCT_486670",
+          "PRODUCT_487297",
+          "PRODUCT_540455",
+          "PRODUCT_589762",
+          "PRODUCT_640042",
+          "PRODUCT_649366",
+          "PRODUCT_954072"
+        ],
+        "required_for_round": true
+      },
+      "deep_out_of_money": {
+        "correct": 1,
+        "reason": "Explicitly skips strikes 6000 and 6500 as pinned near 0/1 with no movement and no edge.",
+        "products": [
+          "PRODUCT_154776",
+          "PRODUCT_444310"
+        ],
+        "required_for_round": false
+      }
+    }
+  },
+  "effort": "medium",
+  "previous_run_key": null,
+  "timeout_s": 900,
+  "backtester": "da59977221d7dd3a"
+}
