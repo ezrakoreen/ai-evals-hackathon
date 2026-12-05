@@ -28,13 +28,22 @@ RUNTIME = Path(os.environ.get("QUANTBENCH_RUNTIME", "/Users/Shared/quantbench-ru
 SHARPE_INTERVALS = 100
 
 
-def backtester_env() -> dict:
-    """The trader runs with Python 3.12 and only numpy, pandas and jsonpickle installed."""
-    env = dict(os.environ)
-    env["PYTHONHOME"] = str(sorted((RUNTIME / "python").glob("cpython-3.12*"))[0])
-    env["PYTHONPATH"] = str(RUNTIME / "venv/lib/python3.12/site-packages")
-    env["PYTHONDONTWRITEBYTECODE"] = "1"
-    env.pop("PYTHONSTARTUP", None)
+def backtester_env(lockdown: bool = False) -> dict:
+    """The trader runs with Python 3.12 and only numpy, pandas and jsonpickle installed.
+
+    The environment is built from scratch: nothing from the caller's environment (tokens, paths,
+    a time-limit override) reaches the trader. With lockdown, the backtester also sandboxes
+    itself before it imports the trader: no network, no subprocesses, no file access outside
+    the Python runtime, the trader's folder and the output folder. Grading always uses it."""
+    env = {
+        "PATH": "/usr/bin:/bin",
+        "PYTHONHOME": str(sorted((RUNTIME / "python").glob("cpython-3.12*"))[0]),
+        "PYTHONPATH": str(RUNTIME / "venv/lib/python3.12/site-packages"),
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "LANG": "en_US.UTF-8",
+    }
+    if lockdown:
+        env["QUANTBENCH_LOCKDOWN"] = "1"
     return env
 
 
@@ -66,7 +75,8 @@ def days_in(dataset: Path) -> list[int]:
     return sorted(days)
 
 
-def run_day(trader: Path, dataset: Path, day: int, timeout: int = 1800, cwd: Path | None = None) -> dict:
+def run_day(trader: Path, dataset: Path, day: int, timeout: int = 1800, cwd: Path | None = None,
+            lockdown: bool = False) -> dict:
     """Run one day. Returns a dict with status 'ok' or 'failed'."""
     out_root = Path(tempfile.mkdtemp(prefix="qb-eval-"))
     try:
@@ -74,7 +84,7 @@ def run_day(trader: Path, dataset: Path, day: int, timeout: int = 1800, cwd: Pat
                "--day", str(day), "--artifact-mode", "diagnostic", "--products", "off",
                "--output-root", str(out_root)]
         try:
-            p = subprocess.run(cmd, cwd=cwd, env=backtester_env(), capture_output=True, text=True, timeout=timeout)
+            p = subprocess.run(cmd, cwd=cwd, env=backtester_env(lockdown), capture_output=True, text=True, timeout=timeout)
         except subprocess.TimeoutExpired:
             return {"day": day, "status": "failed", "error": f"backtest exceeded {timeout} s"}
         metrics_files = list(out_root.glob("**/metrics.json"))

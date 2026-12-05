@@ -34,6 +34,110 @@ fn tick_time_limit_ms() -> f64 {
         .unwrap_or(DEFAULT_TICK_TIME_LIMIT_MS)
 }
 
+
+// QuantBench grading lockdown. The trader runs inside this process, so once the dataset is in
+// memory and before any trader code is imported, the process gives up everything a trading
+// algorithm has no use for: the network, starting other processes, and reading or writing
+// files outside the Python runtime, the trader's own folder and the output folder. Without
+// this a graded trader could find the day being replayed on disk and read the future.
+// Enabled with QUANTBENCH_LOCKDOWN=1, which is read before the trader is loaded. It cannot be
+// applied from inside another sandbox, so the agent's own backtests run without it.
+fn lockdown_requested() -> bool {
+    matches!(
+        std::env::var("QUANTBENCH_LOCKDOWN").ok().as_deref().map(str::trim),
+        Some("1") | Some("true")
+    )
+}
+
+fn sbpl_quote(path: &Path) -> String {
+    let real = fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
+    format!(
+        "\"{}\"",
+        real.to_string_lossy().replace('\\', "\\\\").replace('"', "\\\"")
+    )
+}
+
+#[cfg(target_os = "macos")]
+fn apply_lockdown(request: &RunRequest, run_dir: &Path) -> Result<()> {
+    use std::ffi::{CStr, CString};
+    use std::os::raw::{c_char, c_int};
+    unsafe extern "C" {
+        fn sandbox_init(profile: *const c_char, flags: u64, errorbuf: *mut *mut c_char) -> c_int;
+    }
+    static APPLIED: OnceLock<()> = OnceLock::new();
+    if APPLIED.get().is_some() {
+        return Ok(());
+    }
+    fs::create_dir_all(run_dir)
+        .with_context(|| format!("failed to create run directory {}", run_dir.display()))?;
+    let mut readable: Vec<PathBuf> = Vec::new();
+    if let Ok(home) = std::env::var("PYTHONHOME") {
+        readable.push(PathBuf::from(home));
+    }
+    if let Ok(paths) = std::env::var("PYTHONPATH") {
+        readable.extend(std::env::split_paths(&paths).filter(|p| !p.as_os_str().is_empty()));
+    }
+    if let Ok(exe) = std::env::current_exe() {
+        if let Some(dir) = exe.parent() {
+            readable.push(dir.to_path_buf());
+        }
+    }
+    let trader_dir = request
+        .trader_file
+        .parent()
+        .map(Path::to_path_buf)
+        .unwrap_or_else(|| PathBuf::from("."));
+    readable.push(trader_dir);
+    readable.push(run_dir.to_path_buf());
+    let allow_read: String = readable
+        .iter()
+        .map(|p| {
+            // both the path as given and what it resolves to: PYTHONHOME is often a symlink
+            let raw = p.to_string_lossy().replace('\\', "\\\\").replace('"', "\\\"");
+            format!(" (subpath \"{raw}\") (subpath {})", sbpl_quote(p))
+        })
+        .collect();
+    let dataset_dir = if request.dataset_file.is_dir() {
+        request.dataset_file.clone()
+    } else {
+        request
+            .dataset_file
+            .parent()
+            .map(Path::to_path_buf)
+            .unwrap_or_else(|| request.dataset_file.clone())
+    };
+    let profile = format!(
+        "(version 1)\n(allow default)\n(deny network*)\n(deny process-fork)\n(deny process-exec*)\n\
+         (deny file-read* (subpath \"/Users\") (subpath \"/Volumes\") (subpath \"/private/tmp\") \
+         (subpath \"/private/var/folders\") (subpath \"/private/var/tmp\") (subpath \"/Library\") \
+         (subpath \"/private/etc\") (subpath \"/opt\") (subpath \"/usr/local\"))\n\
+         (allow file-read*{allow_read})\n\
+         (deny file-read* (subpath {dataset}))\n\
+         (deny file-write*)\n\
+         (allow file-write* (subpath {out}) (literal \"/dev/null\") (literal \"/dev/stdout\") (literal \"/dev/stderr\"))\n",
+        dataset = sbpl_quote(&dataset_dir),
+        out = sbpl_quote(run_dir),
+    );
+    let profile_c = CString::new(profile)?;
+    let mut err: *mut c_char = std::ptr::null_mut();
+    let rc = unsafe { sandbox_init(profile_c.as_ptr(), 0, &mut err) };
+    if rc != 0 {
+        let msg = if err.is_null() {
+            "unknown error".to_string()
+        } else {
+            unsafe { CStr::from_ptr(err) }.to_string_lossy().into_owned()
+        };
+        bail!("QUANTBENCH_LOCKDOWN was requested but the sandbox could not be applied: {msg}");
+    }
+    let _ = APPLIED.set(());
+    Ok(())
+}
+
+#[cfg(not(target_os = "macos"))]
+fn apply_lockdown(_request: &RunRequest, _run_dir: &Path) -> Result<()> {
+    bail!("QUANTBENCH_LOCKDOWN is only implemented on macOS; refusing to grade without it")
+}
+
 fn truncate_trader_data(value: String) -> (String, bool) {
     match value.char_indices().nth(TRADER_DATA_CHAR_LIMIT) {
         Some((byte_idx, _)) => (value[..byte_idx].to_string(), true),
@@ -182,9 +286,14 @@ pub fn run_backtest(request: &RunRequest) -> Result<RunOutput> {
         bail!("No ticks available for selected dataset/day");
     }
 
-    let mut trader = PythonTrader::new(&workspace_root(), &request.trader_file)?;
+    // Read before any trader code runs, so the trader cannot change them through os.environ.
+    let tick_limit_ms = tick_time_limit_ms();
     let run_id = resolve_run_id(request)?;
     let run_dir = request.output_root.join(&run_id);
+    if lockdown_requested() {
+        apply_lockdown(request, &run_dir)?;
+    }
+    let mut trader = PythonTrader::new(&workspace_root(), &request.trader_file)?;
     let need_submission_log = request.persist || request.write_submission_log;
     let write_bundle = request.persist || request.write_bundle || request.materialize_artifacts;
     let full_artifacts = request.persist || request.materialize_artifacts;
@@ -239,7 +348,6 @@ pub fn run_backtest(request: &RunRequest) -> Result<RunOutput> {
     let mut pnl_series: Vec<Value> = Vec::new();
 
     let tick_count = ticks.len();
-    let tick_limit_ms = tick_time_limit_ms();
     let mut tick_timeout_count = 0usize;
     let mut max_tick_ms = 0.0f64;
     let mut trader_data_truncated_count = 0usize;

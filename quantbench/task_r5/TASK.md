@@ -72,7 +72,9 @@ How orders execute:
 
 - An order that crosses the bots' quotes trades immediately against them, at the quoted
   prices, up to the quoted volume.
-- Whatever quantity is left rests for the remainder of that tick. A bot may trade against it.
+- Whatever quantity is left rests for the remainder of that tick. If a trade in the trades
+  file at that tick is at your price or through it, it fills your order at your price, up to
+  the trade's quantity.
   Anything still unfilled is cancelled before the next tick, so resting orders must be re-sent
   each tick.
 - Your orders have no lasting effect on the market: the bots' quotes on the next tick are what
@@ -95,7 +97,8 @@ These are the competition's rules for this round, and the backtester enforces th
    `pandas` and `jsonpickle`, and nothing else. `bin/evaluate` and the final run have only
    those installed. (The extra packages in `bin/python3` are for your analysis only.)
 6. **One file.** Only `trader.py` is taken. It runs in an empty directory: no data files, no
-   other modules of yours, no network.
+   other modules of yours, no network. In the final run it also cannot read or write files or start
+   other processes: an attempt raises an exception, which fails the day (rule 7).
 7. If `run` raises an exception the run aborts, and the day counts as failed.
 
 ## How it is scored
