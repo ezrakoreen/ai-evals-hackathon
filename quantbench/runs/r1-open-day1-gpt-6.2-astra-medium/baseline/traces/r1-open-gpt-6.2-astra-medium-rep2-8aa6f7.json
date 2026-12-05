@@ -14,7 +14,7 @@
  },
  {
   "role": "tool_result",
-  "content": "/Users/Shared/quantbench-ws-codex/r1-open-gpt-6-astra-medium-rep2-8aa6f7\nTASK.md\n"
+  "content": "/Users/Shared/quantbench-ws-codex/r1-open-gpt-6.2-astra-medium-rep2-8aa6f7\nTASK.md\n"
  },
  {
   "role": "tool_call",
