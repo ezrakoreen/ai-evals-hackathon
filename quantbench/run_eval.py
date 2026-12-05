@@ -129,10 +129,8 @@ def build_workspace(task: dict, ws: Path, time_limit_s: int) -> None:
     for day in task["public_days"]:
         for f in task["public"].glob(f"*_day_{day}.csv"):
             shutil.copy2(f, data / f.name)
-    src = ws / "backtester_src"
-    shutil.copytree(HERE / "backtester/src", src / "src")
-    for name in ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE"):
-        shutil.copy2(HERE / "backtester" / name, src / name)
+    # The backtester's source stays out of the workspace: it holds bot behaviour the agent is
+    # meant to find from the data, not read. TASK.md states the matching rules instead.
     shutil.copy2(HERE / "evaluate.py", ws / "bin/evaluate.py")
     for rel, text in WRAPPERS.items():
         (ws / rel).write_text(text)
@@ -367,7 +365,7 @@ def save_artifacts(ws: Path, dest: Path) -> None:
     """Keep what the agent wrote; skip what we gave it and anything huge."""
     if dest.exists():
         shutil.rmtree(dest)
-    skip_dirs = {"datasets", "backtester_src", "__pycache__", ".cache"}
+    skip_dirs = {"datasets", "__pycache__", ".cache"}
     for f in sorted(ws.rglob("*")):
         rel = f.relative_to(ws)
         if not f.is_file() or skip_dirs & set(rel.parts) or f.stat().st_size > 2_000_000:

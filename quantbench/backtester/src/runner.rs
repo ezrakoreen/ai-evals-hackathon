@@ -36,16 +36,6 @@ fn tick_time_limit_ms() -> f64 {
 }
 
 
-// Hidden takers (see hidden.rs): orders of the original exchange's bots that the recorded tape
-// cannot show. On by default; QUANTBENCH_HIDDEN_TAKERS=0 replays the tape alone. Read before
-// the trader is loaded, so a trader cannot change it.
-fn hidden_takers_requested() -> bool {
-    !matches!(
-        std::env::var("QUANTBENCH_HIDDEN_TAKERS").ok().as_deref().map(str::trim),
-        Some("0") | Some("false") | Some("off")
-    )
-}
-
 // Fair value as the exchange's takers see it: midway between the deepest bot quotes on each
 // side. None while either side is empty; the caller keeps the last known value.
 fn wall_mid(bids: &[BookLevel], asks: &[BookLevel]) -> Option<f64> {
@@ -308,9 +298,8 @@ pub fn run_backtest(request: &RunRequest) -> Result<RunOutput> {
         bail!("No ticks available for selected dataset/day");
     }
 
-    // Read before any trader code runs, so the trader cannot change them through os.environ.
+    // Read before any trader code runs, so the trader cannot change it through os.environ.
     let tick_limit_ms = tick_time_limit_ms();
-    let hidden_takers = hidden_takers_requested();
     let mut last_fair: HashMap<String, f64> = HashMap::new();
     let run_id = resolve_run_id(request)?;
     let run_dir = request.output_root.join(&run_id);
@@ -426,13 +415,11 @@ pub fn run_backtest(request: &RunRequest) -> Result<RunOutput> {
             if let Some(fair) = wall_mid(&bids, &asks) {
                 last_fair.insert(product.clone(), fair);
             }
-            let hidden_tick = if hidden_takers {
-                last_fair.get(product).and_then(|&fair| {
-                    HiddenTick::new(product, fair, tick.day.unwrap_or(0))
-                })
-            } else {
-                None
-            };
+            // Always on, with no switch: a run with and without it would show a trader exactly
+            // which of its fills the model produced.
+            let hidden_tick = last_fair
+                .get(product)
+                .and_then(|&fair| HiddenTick::new(product, fair, tick.day.unwrap_or(0)));
 
             let (symbol_own_trades, remaining_market, symbol_orders) = match replay_mode {
                 MarketReplayMode::RawCsvTape => match_orders_with_hidden_takers(

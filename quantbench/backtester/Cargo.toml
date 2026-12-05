@@ -59,4 +59,5 @@ time = { version = "0.3", features = ["formatting"] }
 lto = false
 codegen-units = 8
 panic = "abort"
-strip = "none"
+# Function names would tell anyone holding the binary what the matcher models.
+strip = "symbols"
