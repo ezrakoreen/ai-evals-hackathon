@@ -1,4 +1,0 @@
-#!/bin/sh
-HERE=$(cd "$(dirname "$0")/.." && pwd)
-export QUANTBENCH_EVALUATION_LOG="$HERE/development_evaluations.jsonl"
-exec "/Users/Shared/quantbench-runtime/venv/bin/python" -I "$(dirname "$0")/evaluate.py" "$@"

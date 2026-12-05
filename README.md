@@ -15,13 +15,13 @@ Profit on the held-out day, as a share of the best published human score for tha
 
 | Round | Best human score | Fable 5.2 | Opus 5.5 | GPT-6 Sol | GPT-6 Astra |
 |---|---|---|---|---|---|
-| 1 | 125,850 | 104,762 (83%) | 100,554 (80%) | 97,546 (78%) | 98,028 (78%) |
-| 2 | 202,083 | 90,921 (45%) | 90,028 (45%) | 90,803 (45%) | 90,239 (45%) |
+| 1 | 125,850 | 104,762 (83%) | 100,758 (80%) | 101,156 (80%) | 98,028 (78%) |
+| 2 | 202,083 | 90,921 (45%) | 91,282 (45%) | 90,023 (45%) | 90,239 (45%) |
 | 3 | 345,941 | 114,931 (33%) | 17,710 (5%) | 42,634 (12%) | not run |
 | 4 | 270,887 | 139,913 (52%) | 17,406 (6%) | 41,865 (15%) | not run |
 | 5 | 783,593 | 688,530 (88%) | 64,403 (8%) | 35,672 (5%) | not run |
 
-All models ran at medium reasoning effort. Most cells are one run. Opus 5.5 has two runs on rounds 1 and 2, and GPT-6 Sol has three on each; those cells are means.
+All models ran at medium reasoning effort. Every cell is one run.
 
 On round 5, Fable 5.2 found the one pattern that carries over to the held-out day and made 688,530. GPT-6 Sol's strategy made about 200,000 on each of the three days it could see, forecast 170,000 for the fourth day, and made 35,672.
 
@@ -91,7 +91,7 @@ the market and still trade it badly.
 
 ## Limits
 
-- One held-out day per round, and one or two runs per cell.
+- One held-out day per round, and one run per cell.
 - The markets are simulated. They come from IMC's Prosperity trading competition, with products renamed.
 - The data for rounds 1 to 4 is public, and models recall the well-known strategies for rounds 1 and 2.
 - The human scores come from a live competition and are not directly comparable to a 15 to 30 minute run.
