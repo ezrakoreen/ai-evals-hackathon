@@ -104,7 +104,7 @@ impl Default for MatchingConfig {
             trade_match_mode: "all".to_string(),
             queue_penetration: 1.0,
             price_slippage_bps: 0.0,
-            raw_csv_market_trades: "residual".to_string(),
+            raw_csv_market_trades: "exchange".to_string(),
         }
     }
 }

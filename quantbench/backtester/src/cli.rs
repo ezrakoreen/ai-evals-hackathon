@@ -38,7 +38,7 @@ struct Args {
     queue_penetration: f64,
     #[arg(long = "price-slippage-bps", default_value_t = 0.0)]
     price_slippage_bps: f64,
-    #[arg(long = "raw-csv-market-trades", default_value = "residual")]
+    #[arg(long = "raw-csv-market-trades", default_value = "exchange")]
     raw_csv_market_trades: String,
     #[arg(long = "output-root")]
     output_root: Option<PathBuf>,
