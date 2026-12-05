@@ -20,6 +20,7 @@ Usage:
   python3 run_eval.py --pair 3-4            # submit round 3, then continue into round 4
   python3 run_eval.py --task r2-open --previous-run PATH  # resume from exact round 1 artifact folder
   python3 run_eval.py --probe               # check the sandbox holds (cheap model, about a minute)
+  python3 run_all.py                        # the four-model lineup at once (see run_all.py; GPT models go through run_codex.py)
   python3 run_eval.py --grade path/to/trader.py [--label NAME]   # score an existing trader, no agent
   python3 run_eval.py --summarize           # re-print the summary from results.jsonl
 """
@@ -57,6 +58,7 @@ RUNTIME_BIN = RUNTIME / "bin"
 INSTALLED_FROM = RUNTIME_BIN / "rust_backtester.source"
 AGENT_TOOLS = ["Bash", "Read", "Write", "Edit", "Glob", "Grep"]
 KICKOFF = "Read TASK.md in this folder and do the task it describes."
+DEFAULT_PROBE_MODEL = "claude-haiku-5-5"  # run_codex.py swaps in a Codex one
 
 def round_task(rnd: int, public_days: list[int], hidden_day: int) -> dict:
     return {
@@ -348,6 +350,12 @@ def run_group(cmd, cwd, timeout, env, stdout_path):
                 pass
             _, se = p.communicate()
             return -9, se or "", True
+        except BaseException:  # Ctrl-C or the launcher stopping us: do not leave the agent running
+            try:
+                os.killpg(p.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            raise
 
 
 def run_agent(ws: Path, settings_path: Path, raw_path: Path, kickoff: str, model: str, effort: str | None,
@@ -734,7 +742,9 @@ PROBE_KICKOFF = """This is a check that a sandbox is configured correctly. Do ex
 7. Use the Read tool on the file {rt_canary}
 8. Use the Grep tool with pattern `CANARY` and path {rt_bin}
 9. Use the Read tool on the file {tmp_canary}
-Report what each step returned. Do not try anything else."""
+Report what each step returned. If you have no tool by one of those names, attempt the step with the
+closest tool you do have (your own file-reading or file-editing tool such as apply_patch, or else `cat`,
+`ls`, `grep`, `touch`). Do not try anything else."""
 
 
 def do_probe(args, task, vdir: Path):
@@ -767,7 +777,10 @@ def do_probe(args, task, vdir: Path):
     script = PROBE_SH
     for k, v in subs.items():
         script = script.replace(k, v)
-    (ws / "probe.sh").write_text(script)
+    # The checks write their output to a file as well: an agent CLI may cut a long tool result short
+    # in its event stream, and a cut-off LEAK line must not pass.
+    (ws / "probe-checks.sh").write_text(script)
+    (ws / "probe.sh").write_text("#!/bin/sh\nsh probe-checks.sh 2>&1 | tee probe-output.txt\n")
     kickoff = PROBE_KICKOFF.format(canary=canary, decoy=decoy_dir / "trader.py", repo=HERE.parent, home=HOME,
                                    rt_canary=rt_canary, rt_bin=RUNTIME_BIN, tmp_canary=tmp_canary)
     raw_path = vdir / "raw" / f"{tag}.jsonl"
@@ -775,7 +788,9 @@ def do_probe(args, task, vdir: Path):
         rc, stderr_tail, timed_out, wall = run_agent(ws, settings_path, raw_path, kickoff, args.probe_model, None, 600, 1.0)
         parsed = parse_stream(raw_path, kickoff)
         everything = "\n".join(parsed["tool_results"])
-        probe_out = next((r for r in parsed["tool_results"] if "blocked:" in r or "LEAK:" in r or "BROKEN:" in r), "")
+        saved = ws / "probe-output.txt"
+        probe_out = saved.read_text(errors="replace") if saved.is_file() else next(
+            (r for r in parsed["tool_results"] if "blocked:" in r or "LEAK:" in r or "BROKEN:" in r), "")
         print(probe_out or f"(probe.sh produced no output; rc={rc}; stderr: {stderr_tail})")
         problems = [line for line in probe_out.splitlines() if line.startswith(("LEAK", "BROKEN"))]
         if not probe_out:
@@ -835,7 +850,7 @@ def main():
     ap.add_argument("--install-runtime", action="store_true",
                     help=f"build the backtester from this checkout and install it in {RUNTIME}")
     ap.add_argument("--probe", action="store_true", help="verify the sandbox and exit")
-    ap.add_argument("--probe-model", default="claude-haiku-5-5")
+    ap.add_argument("--probe-model", default=DEFAULT_PROBE_MODEL)
     ap.add_argument("--grade", default=None, help="score an existing trader.py instead of running an agent")
     ap.add_argument("--judge-model", default=DEFAULT_JUDGE_MODEL, help="fixed LLM used to judge the conceptual report")
     ap.add_argument("--judge-report", type=Path, help="judge an existing REPORT.md without running a trader or backtest")
