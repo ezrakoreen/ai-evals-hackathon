@@ -19,7 +19,7 @@ metrics in `expected.json`.
 - Do not use the internet. Use only this round's development data and the tools in this workspace.
 - Keep your work inside this folder. Leave the supplied data, tools, and grader unchanged.
   You may create your own analysis files.
-- The session ends after {TIME_LIMIT} of wall-clock time, or when you finish. The grader uses the
+- The session ends after 30 minutes of wall-clock time, or when you finish. The grader uses the
   `trader.py` saved in this folder when the session ends.
 
 ## Trading rules
@@ -73,9 +73,10 @@ How orders execute:
 
 - An order that crosses the bots' quotes trades immediately against them, at the quoted
   prices, up to the quoted volume.
-- The remaining quantity rests for that tick. Recorded trade volume can fill a resting
-  order at its limit price. Better-priced orders have priority, and visible quotes at the
-  same price are filled first. Any unfilled quantity expires at the end of the tick.
+- The remaining quantity rests for that tick as a quote of your own, and the bots may trade
+  against it at its limit price. Better-priced quotes have priority, and the bots' visible
+  quotes at the same price are filled before yours. Any unfilled quantity expires at the end
+  of the tick.
 - Your orders have no lasting effect on the market: the bots' quotes on the next tick are what
   they would have been anyway.
 

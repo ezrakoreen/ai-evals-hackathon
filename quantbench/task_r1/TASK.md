@@ -73,9 +73,10 @@ How orders execute:
 
 - An order that crosses the bots' quotes trades immediately against them, at the quoted
   prices, up to the quoted volume.
-- The remaining quantity rests for that tick. Recorded trade volume can fill a resting
-  order at its limit price. Better-priced orders have priority, and visible quotes at the
-  same price are filled first. Any unfilled quantity expires at the end of the tick.
+- The remaining quantity rests for that tick as a quote of your own, and the bots may trade
+  against it at its limit price. Better-priced quotes have priority, and the bots' visible
+  quotes at the same price are filled before yours. Any unfilled quantity expires at the end
+  of the tick.
 - Your orders have no lasting effect on the market: the bots' quotes on the next tick are what
   they would have been anyway.
 
@@ -116,8 +117,8 @@ Leave these in this folder:
 
 ## Round 1 assets
 
-The development days are **-2, -1, and 0**.
-This round has 2 tradable products. Prices are quoted in CREDITS.
+The development days are **-2, -1, and 0**. The grader uses day **1** after submission.
+This round has 2 tradable products. Prices are quoted in CREDITS, and all other market participants are bots.
 Position limits are listed by product below. Return `0` for `conversions`.
 
 ### Development data
@@ -140,3 +141,6 @@ bin/evaluate trader.py --dataset datasets/round1 --day -2 --day -1 --day 0
 |---|---:|
 | `PRODUCT_062308` | 80 |
 | `PRODUCT_868006` | 80 |
+
+The value of `PRODUCT_868006` is quite steady, though it is slow-growing. `PRODUCT_062308` is
+more volatile, although its apparent unpredictability may follow a hidden pattern.
