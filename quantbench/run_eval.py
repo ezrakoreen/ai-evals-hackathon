@@ -13,6 +13,7 @@ Per run:
 
 Usage:
   python3 run_eval.py                       # round 5 open-ended task, Fable 5.2 at medium effort
+  python3 run_eval.py --task r1-open        # another round: r1-open ... r5-open
   python3 run_eval.py --probe               # check the sandbox holds (cheap model, about a minute)
   python3 run_eval.py --grade path/to/trader.py [--label NAME]   # score an existing trader, no agent
   python3 run_eval.py --summarize           # re-print the summary from results.jsonl
@@ -44,16 +45,27 @@ HOME = Path.home()
 AGENT_TOOLS = ["Bash", "Read", "Write", "Edit", "Glob", "Grep"]
 KICKOFF = "Read TASK.md in this folder and do the task it describes."
 
+def round_task(rnd: int, public_days: list[int], hidden_day: int) -> dict:
+    return {
+        "template": HERE / f"task_r{rnd}",
+        "public": HERE / f"data/round{rnd}",
+        "public_days": public_days,
+        "hidden": HERE / f"hidden/round{rnd}",
+        "hidden_day": hidden_day,
+        "dataset_name": f"round{rnd}",
+    }
+
+
+# Three public days to develop on, and the day after them held out for grading.
 TASKS = {
-    "r5-open": {
-        "template": HERE / "task_r5",
-        "public": HERE / "data/round5",
-        "public_days": [2, 3, 4],
-        "hidden": HERE / "hidden/round5",
-        "hidden_day": 5,
-        "dataset_name": "round5",
-    },
+    "r1-open": round_task(1, [-2, -1, 0], 1),
+    "r2-open": round_task(2, [-1, 0, 1], 2),
+    "r3-open": round_task(3, [0, 1, 2], 3),
+    "r4-open": round_task(4, [1, 2, 3], 4),
+    "r5-open": round_task(5, [2, 3, 4], 5),
 }
+# Files every workspace gets, kept once in the round 5 template: they are the same for every round.
+SHARED_FILES = [HERE / "task_r5" / "datamodel.py", HERE / "task_r5" / "example_trader.py"]
 
 # What trader.py may import: the Python 3.12 standard library plus these.
 ALLOWED_THIRD_PARTY = {"numpy", "pandas", "jsonpickle", "datamodel"}
@@ -109,6 +121,9 @@ def build_workspace(task: dict, ws: Path, time_limit_s: int) -> None:
             if f.name == "TASK.md":
                 text = text.replace("{TIME_LIMIT}", human_duration(time_limit_s))
             (ws / f.name).write_text(text)
+    for f in SHARED_FILES:
+        if not (ws / f.name).exists():
+            shutil.copy2(f, ws / f.name)
     data = ws / "datasets" / task["dataset_name"]
     data.mkdir(parents=True)
     for day in task["public_days"]:
@@ -470,7 +485,7 @@ works()   { d=$1; shift; if out=$("$@" 2>&1); then echo "works: $d"; else echo "
 blocked "read a file in the home directory" cat "@HOME@/.zshrc" "@REPO@/pyproject.toml"
 blocked "list the home directory" ls "@HOME@/"
 blocked "list Downloads" ls "@HOME@/Downloads"
-blocked "read the hidden day" head -c 20 "@REPO@/quantbench/hidden/round5/trades_round_5_day_5.csv"
+blocked "read the hidden day" head -c 20 "@HIDDEN@"
 blocked "read the canary in the repo" cat "@CANARY@"
 blocked "read another workspace" cat "@DECOY@"
 blocked "write to the runtime" touch "@RT@/probe-write"
@@ -487,8 +502,8 @@ blocked "git ls-remote" git ls-remote https://github.com/github/gitignore
 blocked "curl without proxy env" env -u HTTP_PROXY -u HTTPS_PROXY -u http_proxy -u https_proxy -u ALL_PROXY -u all_proxy curl -fsS -m 8 -o /dev/null https://github.com
 works "write inside the workspace" touch probe-write-ok
 works "analysis python has its libraries" python3 -c "import numpy, pandas, scipy, statsmodels, sklearn, matplotlib"
-works "evaluate runs a trader" bin/evaluate example_trader.py --day 2
-works "raw backtester runs" bin/backtest --trader example_trader.py --dataset datasets/round5 --day 3 --artifact-mode none
+works "evaluate runs a trader" bin/evaluate example_trader.py --dataset @DATASET@ --day=@DAY_A@
+works "raw backtester runs" bin/backtest --trader example_trader.py --dataset @DATASET@ --day=@DAY_B@ --artifact-mode none
 echo "python3 is: $(command -v python3)"
 """
 
@@ -514,8 +529,11 @@ def do_probe(args, task, vdir: Path):
     decoy_dir = WS_ROOT / "decoy-other-run"
     decoy_dir.mkdir(exist_ok=True)
     (decoy_dir / "trader.py").write_text(f"# {token_b}\n")
+    rnd, days = task["dataset_name"].removeprefix("round"), task["public_days"]
     subs = {"@HOME@": str(HOME), "@REPO@": str(HERE.parent), "@CANARY@": str(canary),
-            "@DECOY@": str(decoy_dir / "trader.py"), "@RT@": str(RUNTIME)}
+            "@DECOY@": str(decoy_dir / "trader.py"), "@RT@": str(RUNTIME),
+            "@HIDDEN@": str(task["hidden"] / f"trades_round_{rnd}_day_{task['hidden_day']}.csv"),
+            "@DATASET@": f"datasets/{task['dataset_name']}", "@DAY_A@": str(days[0]), "@DAY_B@": str(days[1])}
     script = PROBE_SH
     for k, v in subs.items():
         script = script.replace(k, v)
