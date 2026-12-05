@@ -16,6 +16,7 @@ include = [
     "LICENSE-MIT",
     "src/cli.rs",
     "src/jsonfmt.rs",
+    "src/hidden.rs",
     "src/lib.rs",
     "src/main.rs",
     "src/model.rs",

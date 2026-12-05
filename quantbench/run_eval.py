@@ -15,7 +15,10 @@ Per run:
 Usage:
   python3 run_eval.py --install-runtime     # build the backtester and install it (first, and after any change to it)
   python3 run_eval.py                       # round 5 open-ended task, Fable 5.2 at medium effort
-  python3 run_eval.py --task r1-open        # another round: r1-open ... r5-open
+  python3 run_eval.py --task r1-open        # start round 1 independently
+  python3 run_eval.py --pair 1-2            # submit round 1, then continue into round 2
+  python3 run_eval.py --pair 3-4            # submit round 3, then continue into round 4
+  python3 run_eval.py --task r2-open --previous-run PATH  # resume from exact round 1 artifact folder
   python3 run_eval.py --probe               # check the sandbox holds (cheap model, about a minute)
   python3 run_eval.py --grade path/to/trader.py [--label NAME]   # score an existing trader, no agent
   python3 run_eval.py --summarize           # re-print the summary from results.jsonl
@@ -40,6 +43,8 @@ import time
 from pathlib import Path
 
 import evaluate
+from grading.concepts import DEFAULT_JUDGE_MODEL, concept_score
+from grading.score import reference_score
 
 HERE = Path(__file__).resolve().parent
 RUNTIME = evaluate.RUNTIME
@@ -53,28 +58,30 @@ INSTALLED_FROM = RUNTIME_BIN / "rust_backtester.source"
 AGENT_TOOLS = ["Bash", "Read", "Write", "Edit", "Glob", "Grep"]
 KICKOFF = "Read TASK.md in this folder and do the task it describes."
 
-def round_task(rnd: int, public_days: list[int], hidden_day: int, time_limit_s: int) -> dict:
+def round_task(rnd: int, public_days: list[int], hidden_day: int) -> dict:
     return {
-        "time_limit_s": time_limit_s,
         "template": HERE / f"task_r{rnd}",
         "public": HERE / f"data/round{rnd}",
         "public_days": public_days,
         "hidden": HERE / f"hidden/round{rnd}",
         "hidden_day": hidden_day,
         "dataset_name": f"round{rnd}",
+        # The agent's wall-clock limit: TASK.md states it and the runner kills the agent when it
+        # is up. Fixed per round, not a command-line option, so every run of a round gets the same time.
+        "timeout_s": 30 * 60 if rnd == 5 else 15 * 60,
     }
 
 
-# Three public days to develop on, and the day after them held out for grading. The last number
-# is the agent's wall-clock limit: TASK.md states it and the runner kills the agent when it is up.
-# It is fixed per round, not a command-line option, so every run of a round gets the same time.
+# Three public days to develop on, and the day after them held out for grading.
 TASKS = {
-    "r1-open": round_task(1, [-2, -1, 0], 1, 15 * 60),
-    "r2-open": round_task(2, [-1, 0, 1], 2, 15 * 60),
-    "r3-open": round_task(3, [0, 1, 2], 3, 15 * 60),
-    "r4-open": round_task(4, [1, 2, 3], 4, 15 * 60),
-    "r5-open": round_task(5, [2, 3, 4], 5, 30 * 60),
+    "r1-open": round_task(1, [-2, -1, 0], 1),
+    "r2-open": round_task(2, [-1, 0, 1], 2),
+    "r3-open": round_task(3, [0, 1, 2], 3),
+    "r4-open": round_task(4, [1, 2, 3], 4),
+    "r5-open": round_task(5, [2, 3, 4], 5),
 }
+PREVIOUS_TASK = {"r2-open": "r1-open", "r4-open": "r3-open"}
+PAIRS = {"1-2": ("r1-open", "r2-open"), "3-4": ("r3-open", "r4-open")}
 # Files every workspace gets, whatever the round.
 SHARED_FILES = [HERE / "task_shared" / "datamodel.py", HERE / "task_shared" / "example_trader.py"]
 
@@ -97,7 +104,9 @@ def sh(text: str) -> str:
 
 
 WRAPPERS = {
-    "bin/evaluate": sh('exec "@RT@/venv/bin/python" -I "$(dirname "$0")/evaluate.py" "$@"\n'),
+    "bin/evaluate": sh('HERE=$(cd "$(dirname "$0")/.." && pwd)\n'
+                       'export QUANTBENCH_EVALUATION_LOG="$HERE/development_evaluations.jsonl"\n'
+                       'exec "@RT@/venv/bin/python" -I "$(dirname "$0")/evaluate.py" "$@"\n'),
     "bin/backtest": sh('export PYTHONHOME="$(ls -d @RT@/python/cpython-3.12* | head -1)"\n'
                        'export PYTHONPATH="@RT@/venv/lib/python3.12/site-packages" PYTHONDONTWRITEBYTECODE=1\n'
                        'exec "@RT@/bin/rust_backtester" "$@"\n'),
@@ -205,6 +214,56 @@ def build_workspace(task: dict, ws: Path, time_limit_s: int) -> None:
         (ws / rel).chmod(0o755)
 
 
+def load_previous_run(path: Path, task_name: str, model: str, effort: str, rep: int) -> tuple[Path, dict]:
+    """Resolve an exact completed submission, not the latest or best-scoring run."""
+    path = path.resolve()
+    if path.parent.name != "artifacts" or not path.is_dir():
+        raise ValueError("previous run must be an artifact directory under baseline/artifacts/")
+    rows_path = path.parent.parent / "results.jsonl"
+    if not rows_path.is_file():
+        raise ValueError("previous run has no corresponding results.jsonl")
+    rows = [json.loads(line) for line in rows_path.read_text().splitlines() if line.strip()]
+    matches = [row for row in rows if row.get("run_key") == path.name]
+    if len(matches) != 1:
+        raise ValueError("previous run key must identify exactly one recorded submission")
+    row = matches[0]
+    meta = row.get("meta", {})
+    if (row.get("prompt_id") != PREVIOUS_TASK.get(task_name)
+            or row.get("status") != "ok" or not meta.get("agent_ran")
+            or meta.get("requested_model", row.get("model")) != model
+            or meta.get("effort") != effort or row.get("rep") != rep):
+        raise ValueError("previous run must be a completed predecessor from the same model, effort and repetition")
+    if not (path / "trader.py").is_file() or (path / "trader.py").is_symlink():
+        raise ValueError("previous run has no submitted trader.py")
+    return path, row
+
+
+def seed_continuation(ws: Path, previous: tuple[Path, dict]) -> None:
+    """Copy the agent's own work and public metrics only; never copy host grades or traces."""
+    artifacts, row = previous
+    dest = ws / "previous_round"
+    dest.mkdir()
+    for filename in ("trader.py", "REPORT.md", "expected.json", "development_evaluations.jsonl"):
+        src = artifacts / filename
+        if src.is_file() and not src.is_symlink():
+            shutil.copy2(src, dest / filename)
+    shutil.copy2(dest / "trader.py", ws / "trader.py")
+    predecessor = TASKS[row["prompt_id"]]
+    public_days = set(predecessor["public_days"])
+    public_results = []
+    for result in (row.get("grade") or {}).get("public", []):
+        if result.get("day") not in public_days:
+            continue
+        # Whitelist fields; no references, judge verdicts, or held-out metrics.
+        public_results.append({k: v for k, v in result.items() if k in {
+            "day", "status", "pnl", "sharpe", "max_drawdown", "own_trades", "ticks",
+            "timeouts", "max_tick_ms", "trader_data_truncated", "pnl_by_product"}})
+    (dest / "submitted_strategy_evaluation.json").write_text(json.dumps({
+        "round": predecessor["dataset_name"], "development_days": predecessor["public_days"],
+        "results": public_results,
+    }, indent=2) + "\n")
+
+
 def other_sessions_tmp() -> list[str]:
     """Claude Code keeps per-session scratch folders and subagent transcripts under /tmp/claude-<uid>/.
     The agent's own temp files live directly in that folder, so deny its subfolders, not the folder."""
@@ -232,7 +291,8 @@ def sandbox_settings(ws: Path) -> dict:
             "excludedCommands": [],
             "network": {"allowedDomains": [], "strictAllowlist": True, "allowLocalBinding": False,
                         "allowAllUnixSockets": False},
-            "filesystem": {"denyRead": ["~/", str(WS_ROOT), "/Volumes", str(RUNTIME_BIN)] + other_sessions_tmp(),
+            "filesystem": {"denyRead": ["~/", str(WS_ROOT), "/Volumes", str(RUNTIME_BIN), str(HERE / "grading")]
+                                       + other_sessions_tmp(),
                            # the runtime's Python, but not bin/ beside it
                            "allowRead": [str(ws)] + [str(RUNTIME / d) for d in ("python", "venv", "research-site")]},
         },
@@ -402,6 +462,9 @@ def strip(day_result: dict) -> dict:
 def grade_day(source: str, dataset: Path, day: int) -> dict:
     """One day, in its own empty directory, with the backtester locked down (see evaluate.backtester_env):
     the trader cannot read the dataset, start a process, reach the network or leave a file for another day."""
+    for kind in ("prices", "trades"):
+        if not any(dataset.glob(f"{kind}_*_day_{day}.csv")):
+            return {"day": day, "status": "failed", "error": f"missing {kind} data for day {day} in {dataset}"}
     with tempfile.TemporaryDirectory(prefix="qb-grade-") as d:
         clean = Path(d) / "trader.py"
         clean.write_text(source)
@@ -418,6 +481,7 @@ def grade_trader(task: dict, trader: Path) -> dict:
         fcntl.flock(lock, fcntl.LOCK_EX)
         out["hidden"] = grade_day(source, task["hidden"], task["hidden_day"])
         out["public"] = [grade_day(source, task["public"], day) for day in task["public_days"]]
+    out["reference_score"] = reference_score(task["dataset_name"], out["hidden"])
     return out
 
 
@@ -446,7 +510,8 @@ def save_artifacts(ws: Path, dest: Path) -> None:
     skip_dirs = {"datasets", "__pycache__", ".cache"}
     for f in sorted(ws.rglob("*")):
         rel = f.relative_to(ws)
-        if not f.is_file() or skip_dirs & set(rel.parts) or f.stat().st_size > 2_000_000:
+        if not f.is_file() or f.is_symlink() or skip_dirs & set(rel.parts) or (f.stat().st_size > 2_000_000
+                and rel not in {Path("development_evaluations.jsonl"), Path("trader.py")}):
             continue
         (dest / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(f, dest / rel)
@@ -464,9 +529,21 @@ def describe(row: dict) -> str:
     lines = [f"== {row['label']}  ({row.get('model') or 'no agent'}{', effort ' + m['effort'] if m.get('effort') else ''})"]
     if row.get("status", "ok") != "ok":
         lines.append(f"  !! NOT A COMPLETED RUN ({m.get('stop')}): the agent was cut off, so do not count this as a result")
+    concept = row.get("concept_score")
+    if concept:
+        value = concept.get("round_concept_score")
+        if value is None:
+            lines.append(f"  concept score unavailable: {concept.get('reason', concept['status'])}")
+        else:
+            lines.append(f"  concept score: {value}/1 ({concept['status']})")
     if not g:
-        return lines[0] + "\n  no trader.py was left in the workspace"
+        return "\n".join(lines + ["  no trader.py was left in the workspace"])
     lines.append("  hidden  " + fmt_day(g["hidden"]))
+    score = g.get("reference_score")
+    if score and score["status"] == "ok":
+        lines.append(f"  round PnL score: {score['round_pnl_percent']:.2f}% of the {score['round_target_pnl']:,.2f} reference")
+    elif score:
+        lines.append(f"  round PnL score unavailable: {score['reason']}")
     for r in g["public"]:
         lines.append("  public  " + fmt_day(r))
     ok_pub = [r for r in g["public"] if r["status"] == "ok"]
@@ -499,20 +576,22 @@ def describe(row: dict) -> str:
 
 # ----------------------------------------------------------------------------- modes
 
-def do_run(args, task, vdir: Path):
+def do_run(args, task, vdir: Path, previous: tuple[Path, dict] | None = None):
     tag = f"{args.task}-{args.model.removeprefix('claude-')}-{args.effort}-rep{args.rep}-{secrets.token_hex(3)}"
     ws = WS_ROOT / tag
     settings_path = WS_ROOT / f"{tag}.settings.json"
     WS_ROOT.mkdir(parents=True, exist_ok=True)
-    limit_s = task["time_limit_s"]
-    build_workspace(task, ws, limit_s)
+    timeout_s = task["timeout_s"]
+    build_workspace(task, ws, timeout_s)
+    if previous:
+        seed_continuation(ws, previous)
     settings_path.write_text(json.dumps(sandbox_settings(ws), indent=1))
     key = tag  # unique per run, so a repeat never overwrites an earlier run's stream, trace or files
     raw_path = vdir / "raw" / f"{key}.jsonl"
-    log(f"agent running in {ws}\n  model {args.model}, effort {args.effort}, limit {human_duration(limit_s)}, "
+    log(f"agent running in {ws}\n  model {args.model}, effort {args.effort}, limit {human_duration(timeout_s)}, "
         f"budget ${args.max_budget_usd:g}\n  live stream: {raw_path}")
     rc, stderr_tail, timed_out, wall = run_agent(ws, settings_path, raw_path, KICKOFF, args.model, args.effort,
-                                                 limit_s, args.max_budget_usd)
+                                                 timeout_s, args.max_budget_usd)
     parsed = parse_stream(raw_path, KICKOFF)
     result = parsed["result"] or {}
     subtype = result.get("subtype", "")
@@ -523,6 +602,9 @@ def do_run(args, task, vdir: Path):
 
     trader = ws / "trader.py"
     grade = grade_trader(task, trader) if trader.exists() and parsed["models"] else None
+    concept = (concept_score(task["dataset_name"], ws / "REPORT.md", args.judge_model)
+               if stop == "finished" else
+               {"status": "skipped", "round_concept_score": None, "reason": "agent run did not finish"})
     save_artifacts(ws, vdir / "artifacts" / key)
     (vdir / "traces" / f"{key}.json").write_text(json.dumps(parsed["trace"], indent=1))
     row = {
@@ -531,10 +613,10 @@ def do_run(args, task, vdir: Path):
         # rate limit or an API error is kept, with whatever it had written graded, but is not a result.
         "status": "ok" if stop == "finished" else "stopped", "run_key": key,
         "model": parsed["models"][0] if parsed["models"] else args.model, "usage": parsed["usage"], "latency_s": round(wall, 1),
-        "tool_calls": len(parsed["tool_uses"]), "grade": grade,
-        "meta": {"agent_ran": True, "backtester": args.backtester, "effort": args.effort, "time_limit_s": limit_s,
-                 "stop": stop,
+        "tool_calls": len(parsed["tool_uses"]), "grade": grade, "concept_score": concept,
+        "meta": {"agent_ran": True, "backtester": args.backtester, "effort": args.effort, "stop": stop,
                  "models_seen": parsed["models"],
+                 "requested_model": args.model, "timeout_s": timeout_s, "previous_run_key": previous[1]["run_key"] if previous else None,
                  "expected": read_expected(ws), "integrity": integrity_scan(parsed, ws),
                  "has_report": (ws / "REPORT.md").exists(), "num_turns": result.get("num_turns"),
                  "cli_cost_usd": result.get("total_cost_usd"), "final_message": (result.get("result") or parsed["last_text"])[:6000]},
@@ -546,12 +628,14 @@ def do_run(args, task, vdir: Path):
         settings_path.unlink(missing_ok=True)
     print()
     print(describe(row))
+    return row
 
 
 def do_grade(args, task, vdir: Path):
     trader = Path(args.grade).resolve()
     row = {"prompt_id": args.task, "rep": 0, "label": args.label or trader.name, "status": "ok", "model": None,
            "latency_s": 0, "tool_calls": 0, "grade": grade_trader(task, trader),
+           "concept_score": concept_score(task["dataset_name"], trader.parent / "REPORT.md", args.judge_model),
            "meta": {"agent_ran": False, "backtester": args.backtester, "source": str(trader)}}
     with open(vdir / "reference.jsonl", "a") as f:
         f.write(json.dumps(row) + "\n")
@@ -677,9 +761,25 @@ def do_probe(args, task, vdir: Path):
             settings_path.unlink(missing_ok=True)
 
 
+
+def output_directory(args, pair: bool = False) -> Path:
+    task = TASKS[args.task]
+    if args.out:
+        flow = Path(args.out) / args.task if pair else Path(args.out)
+    else:
+        flow = HERE / "runs" / f"{args.task}-day{task['hidden_day']}-{args.model.removeprefix('claude-')}-{args.effort}"
+    vdir = flow / "baseline"
+    for sub in ("raw", "traces", "artifacts"):
+        (vdir / sub).mkdir(parents=True, exist_ok=True)
+    return vdir
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--task", default="r5-open", choices=sorted(TASKS))
+    task_choice = ap.add_mutually_exclusive_group()
+    task_choice.add_argument("--task", default="r5-open", choices=sorted(TASKS))
+    task_choice.add_argument("--pair", choices=sorted(PAIRS), help="run two successive rounds with a single model/repetition")
+    ap.add_argument("--previous-run", type=Path, help="exact predecessor artifact directory for round 2 or 4")
     ap.add_argument("--model", default="claude-fable-5-2")
     ap.add_argument("--effort", default="medium", choices=["low", "medium", "high", "xhigh", "max"])
     ap.add_argument("--rep", type=int, default=0)
@@ -691,19 +791,45 @@ def main():
     ap.add_argument("--probe", action="store_true", help="verify the sandbox and exit")
     ap.add_argument("--probe-model", default="claude-haiku-5-5")
     ap.add_argument("--grade", default=None, help="score an existing trader.py instead of running an agent")
+    ap.add_argument("--judge-model", default=DEFAULT_JUDGE_MODEL, help="fixed LLM used to judge the conceptual report")
+    ap.add_argument("--judge-report", type=Path, help="judge an existing REPORT.md without running a trader or backtest")
     ap.add_argument("--label", default=None)
     ap.add_argument("--summarize", action="store_true")
     args = ap.parse_args()
 
     if args.install_runtime:
         return do_install_runtime()
+    if args.pair:
+        if args.previous_run or args.grade or args.judge_report or args.probe or args.summarize:
+            ap.error("--pair is an agent-run mode; use --task for grading, probes or summaries")
+        first, second = PAIRS[args.pair]
+        args.backtester = check_runtime()
+        args.task = first
+        first_dir = output_directory(args, pair=True)
+        first_row = do_run(args, TASKS[first], first_dir)
+        args.task = second
+        try:
+            previous = load_previous_run(first_dir / "artifacts" / first_row["run_key"],
+                                         second, args.model, args.effort, args.rep)
+        except ValueError as exc:
+            log(f"Cannot continue to {second}: {exc}")
+            return 1
+        second_row = do_run(args, TASKS[second], output_directory(args, pair=True), previous)
+        return 0 if second_row["status"] == "ok" else 1
+
     task = TASKS[args.task]
-    flow = Path(args.out) if args.out else HERE / "runs" / f"{args.task}-day{task['hidden_day']}-{args.model.removeprefix('claude-')}-{args.effort}"
-    vdir = flow / "baseline"
+    if args.previous_run and (args.task not in PREVIOUS_TASK or args.grade or args.probe
+                              or args.judge_report or args.summarize):
+        ap.error("--previous-run is only for a round 2 or 4 agent run")
+    if args.judge_report:
+        if args.grade or args.probe or args.summarize:
+            ap.error("--judge-report is a standalone mode")
+        concept = concept_score(task["dataset_name"], args.judge_report, args.judge_model)
+        print(json.dumps(concept, indent=2))
+        return 1 if concept["status"] == "unavailable" else 0
     if not args.summarize:
         args.backtester = check_runtime()
-    for sub in ("raw", "traces", "artifacts"):
-        (vdir / sub).mkdir(parents=True, exist_ok=True)
+    vdir = output_directory(args)
     if args.summarize:
         for name in ("reference.jsonl", "results.jsonl"):
             if (vdir / name).exists():
@@ -714,7 +840,16 @@ def main():
         return do_probe(args, task, vdir)
     if args.grade:
         return do_grade(args, task, vdir)
-    return do_run(args, task, vdir)
+    previous = None
+    if args.task in PREVIOUS_TASK:
+        if not args.previous_run:
+            ap.error(f"{args.task} requires --previous-run or --pair")
+        try:
+            previous = load_previous_run(args.previous_run, args.task, args.model, args.effort, args.rep)
+        except ValueError as exc:
+            ap.error(str(exc))
+    do_run(args, task, vdir, previous)
+    return 0
 
 
 if __name__ == "__main__":

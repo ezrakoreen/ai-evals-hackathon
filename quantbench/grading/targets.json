@@ -1,0 +1,383 @@
+{
+  "version": "live-round-pnl-v1",
+  "round_target_method": "Maximum observed individual-round algorithmic PnL in the archived leaderboard.",
+  "product_target_method": "Published individual live PnL when available; otherwise optimistic training-only allocation with a 50% premium.",
+  "rounds": {
+    "round1": {
+      "evaluation_day": 1,
+      "round_target_pnl": 125850.17,
+      "round_target_source": "published_leaderboard",
+      "round_target_team": "yuh",
+      "round_source_urls": [
+        "https://github.com/PGuffey/imc-prosperity-4-leaderboard/blob/48ca0edfe16533dd911555874b775cc3117525d8/data/round1/algo.json"
+      ],
+      "products": {
+        "PRODUCT_062308": {
+          "target_pnl": 30041.6875,
+          "kind": "published",
+          "source": "https://github.com/swhur1214/imc-prosperity-4/blob/77af717b903c756f10c68bc08d420bc9de1a591e/data/round_1/eval_log/272221/272221.log"
+        },
+        "PRODUCT_868006": {
+          "target_pnl": 89339.25,
+          "kind": "published",
+          "source": "https://github.com/swhur1214/imc-prosperity-4/blob/77af717b903c756f10c68bc08d420bc9de1a591e/data/round_1/eval_log/272221/272221.log"
+        }
+      }
+    },
+    "round2": {
+      "evaluation_day": 2,
+      "round_target_pnl": 202082.88,
+      "round_target_source": "published_leaderboard",
+      "round_target_team": "Vibing",
+      "round_source_urls": [
+        "https://github.com/PGuffey/imc-prosperity-4-leaderboard/blob/48ca0edfe16533dd911555874b775cc3117525d8/data/round2/algo.json",
+        "https://github.com/PGuffey/imc-prosperity-4-leaderboard/blob/48ca0edfe16533dd911555874b775cc3117525d8/data/round1/algo.json"
+      ],
+      "products": {
+        "PRODUCT_062308": {
+          "target_pnl": 29725.765625,
+          "kind": "published",
+          "source": "https://github.com/swhur1214/imc-prosperity-4/blob/77af717b903c756f10c68bc08d420bc9de1a591e/data/round_2/eval_log/361444/361444.log"
+        },
+        "PRODUCT_868006": {
+          "target_pnl": 89603.125,
+          "kind": "published",
+          "source": "https://github.com/swhur1214/imc-prosperity-4/blob/77af717b903c756f10c68bc08d420bc9de1a591e/data/round_2/eval_log/361444/361444.log"
+        }
+      }
+    },
+    "round3": {
+      "evaluation_day": 3,
+      "round_target_pnl": 345940.82,
+      "round_target_source": "published_leaderboard",
+      "round_target_team": "Seven Deuce Capital",
+      "round_source_urls": [
+        "https://github.com/PGuffey/imc-prosperity-4-leaderboard/blob/48ca0edfe16533dd911555874b775cc3117525d8/data/round3/algo.json"
+      ],
+      "products": {
+        "PRODUCT_044557": {
+          "target_pnl": 11600,
+          "kind": "estimated"
+        },
+        "PRODUCT_154776": {
+          "target_pnl": 500,
+          "kind": "estimated"
+        },
+        "PRODUCT_338180": {
+          "target_pnl": 74000,
+          "kind": "estimated"
+        },
+        "PRODUCT_444310": {
+          "target_pnl": 500,
+          "kind": "estimated"
+        },
+        "PRODUCT_486670": {
+          "target_pnl": 62500,
+          "kind": "estimated"
+        },
+        "PRODUCT_487297": {
+          "target_pnl": 66100,
+          "kind": "estimated"
+        },
+        "PRODUCT_540455": {
+          "target_pnl": 42600,
+          "kind": "estimated"
+        },
+        "PRODUCT_589762": {
+          "target_pnl": 5500,
+          "kind": "estimated"
+        },
+        "PRODUCT_640042": {
+          "target_pnl": 25100,
+          "kind": "estimated"
+        },
+        "PRODUCT_649366": {
+          "target_pnl": 63200,
+          "kind": "estimated"
+        },
+        "PRODUCT_930595": {
+          "target_pnl": 111300,
+          "kind": "estimated"
+        },
+        "PRODUCT_954072": {
+          "target_pnl": 56600,
+          "kind": "estimated"
+        }
+      }
+    },
+    "round4": {
+      "evaluation_day": 4,
+      "round_target_pnl": 270886.57,
+      "round_target_source": "published_leaderboard",
+      "round_target_team": "1112233",
+      "round_source_urls": [
+        "https://github.com/PGuffey/imc-prosperity-4-leaderboard/blob/48ca0edfe16533dd911555874b775cc3117525d8/data/round4/algo.json",
+        "https://github.com/PGuffey/imc-prosperity-4-leaderboard/blob/48ca0edfe16533dd911555874b775cc3117525d8/data/round3/algo.json"
+      ],
+      "products": {
+        "PRODUCT_044557": {
+          "target_pnl": 9300,
+          "kind": "estimated"
+        },
+        "PRODUCT_154776": {
+          "target_pnl": 400,
+          "kind": "estimated"
+        },
+        "PRODUCT_338180": {
+          "target_pnl": 60800,
+          "kind": "estimated"
+        },
+        "PRODUCT_444310": {
+          "target_pnl": 400,
+          "kind": "estimated"
+        },
+        "PRODUCT_486670": {
+          "target_pnl": 46600,
+          "kind": "estimated"
+        },
+        "PRODUCT_487297": {
+          "target_pnl": 54400,
+          "kind": "estimated"
+        },
+        "PRODUCT_540455": {
+          "target_pnl": 35600,
+          "kind": "estimated"
+        },
+        "PRODUCT_589762": {
+          "target_pnl": 3800,
+          "kind": "estimated"
+        },
+        "PRODUCT_640042": {
+          "target_pnl": 21500,
+          "kind": "estimated"
+        },
+        "PRODUCT_649366": {
+          "target_pnl": 51900,
+          "kind": "estimated"
+        },
+        "PRODUCT_930595": {
+          "target_pnl": 75700,
+          "kind": "estimated"
+        },
+        "PRODUCT_954072": {
+          "target_pnl": 46500,
+          "kind": "estimated"
+        }
+      }
+    },
+    "round5": {
+      "evaluation_day": 5,
+      "round_target_pnl": 783592.95,
+      "round_target_source": "published_leaderboard",
+      "round_target_team": "Team Declan",
+      "round_source_urls": [
+        "https://github.com/PGuffey/imc-prosperity-4-leaderboard/blob/48ca0edfe16533dd911555874b775cc3117525d8/data/round5/algo.json",
+        "https://github.com/PGuffey/imc-prosperity-4-leaderboard/blob/48ca0edfe16533dd911555874b775cc3117525d8/data/round4/algo.json"
+      ],
+      "products": {
+        "PRODUCT_003705": {
+          "target_pnl": 4500,
+          "kind": "estimated"
+        },
+        "PRODUCT_046681": {
+          "target_pnl": 7100,
+          "kind": "estimated"
+        },
+        "PRODUCT_062989": {
+          "target_pnl": 3100,
+          "kind": "estimated"
+        },
+        "PRODUCT_066469": {
+          "target_pnl": 4800,
+          "kind": "estimated"
+        },
+        "PRODUCT_099436": {
+          "target_pnl": 3000,
+          "kind": "estimated"
+        },
+        "PRODUCT_108575": {
+          "target_pnl": 4900,
+          "kind": "estimated"
+        },
+        "PRODUCT_143613": {
+          "target_pnl": 4200,
+          "kind": "estimated"
+        },
+        "PRODUCT_146130": {
+          "target_pnl": 5100,
+          "kind": "estimated"
+        },
+        "PRODUCT_242760": {
+          "target_pnl": 6500,
+          "kind": "estimated"
+        },
+        "PRODUCT_290478": {
+          "target_pnl": 4300,
+          "kind": "estimated"
+        },
+        "PRODUCT_307183": {
+          "target_pnl": 3800,
+          "kind": "estimated"
+        },
+        "PRODUCT_312594": {
+          "target_pnl": 30300,
+          "kind": "estimated"
+        },
+        "PRODUCT_313388": {
+          "target_pnl": 40700,
+          "kind": "estimated"
+        },
+        "PRODUCT_357868": {
+          "target_pnl": 4800,
+          "kind": "estimated"
+        },
+        "PRODUCT_382922": {
+          "target_pnl": 5700,
+          "kind": "estimated"
+        },
+        "PRODUCT_388404": {
+          "target_pnl": 2800,
+          "kind": "estimated"
+        },
+        "PRODUCT_391641": {
+          "target_pnl": 6400,
+          "kind": "estimated"
+        },
+        "PRODUCT_395477": {
+          "target_pnl": 4300,
+          "kind": "estimated"
+        },
+        "PRODUCT_416661": {
+          "target_pnl": 5500,
+          "kind": "estimated"
+        },
+        "PRODUCT_456121": {
+          "target_pnl": 3400,
+          "kind": "estimated"
+        },
+        "PRODUCT_462876": {
+          "target_pnl": 3600,
+          "kind": "estimated"
+        },
+        "PRODUCT_489132": {
+          "target_pnl": 4000,
+          "kind": "estimated"
+        },
+        "PRODUCT_496179": {
+          "target_pnl": 3200,
+          "kind": "estimated"
+        },
+        "PRODUCT_515656": {
+          "target_pnl": 2500,
+          "kind": "estimated"
+        },
+        "PRODUCT_518453": {
+          "target_pnl": -21827,
+          "kind": "published",
+          "source": "https://github.com/DataAthleteChamp/dtu-quant-lab-imc-prosperity-4/blob/b9649b8ae6a052cfe1ec523aa69f90f5e4c32579/round_5/algorithmic/README.md#where-the-702835-actually-came-from"
+        },
+        "PRODUCT_522510": {
+          "target_pnl": 3400,
+          "kind": "estimated"
+        },
+        "PRODUCT_527534": {
+          "target_pnl": 5600,
+          "kind": "estimated"
+        },
+        "PRODUCT_532351": {
+          "target_pnl": 4200,
+          "kind": "estimated"
+        },
+        "PRODUCT_553894": {
+          "target_pnl": 39800,
+          "kind": "estimated"
+        },
+        "PRODUCT_557437": {
+          "target_pnl": 3000,
+          "kind": "estimated"
+        },
+        "PRODUCT_575996": {
+          "target_pnl": 3100,
+          "kind": "estimated"
+        },
+        "PRODUCT_604147": {
+          "target_pnl": 10800,
+          "kind": "estimated"
+        },
+        "PRODUCT_617212": {
+          "target_pnl": 3500,
+          "kind": "estimated"
+        },
+        "PRODUCT_647030": {
+          "target_pnl": 6000,
+          "kind": "estimated"
+        },
+        "PRODUCT_662689": {
+          "target_pnl": 5900,
+          "kind": "estimated"
+        },
+        "PRODUCT_680558": {
+          "target_pnl": 2600,
+          "kind": "estimated"
+        },
+        "PRODUCT_688338": {
+          "target_pnl": 2900,
+          "kind": "estimated"
+        },
+        "PRODUCT_693287": {
+          "target_pnl": 4200,
+          "kind": "estimated"
+        },
+        "PRODUCT_707181": {
+          "target_pnl": 3800,
+          "kind": "estimated"
+        },
+        "PRODUCT_707831": {
+          "target_pnl": 4100,
+          "kind": "estimated"
+        },
+        "PRODUCT_723972": {
+          "target_pnl": 2600,
+          "kind": "estimated"
+        },
+        "PRODUCT_733683": {
+          "target_pnl": 4700,
+          "kind": "estimated"
+        },
+        "PRODUCT_759997": {
+          "target_pnl": 4800,
+          "kind": "estimated"
+        },
+        "PRODUCT_794973": {
+          "target_pnl": 4400,
+          "kind": "estimated"
+        },
+        "PRODUCT_874650": {
+          "target_pnl": 28700,
+          "kind": "estimated"
+        },
+        "PRODUCT_899479": {
+          "target_pnl": 4400,
+          "kind": "estimated"
+        },
+        "PRODUCT_917778": {
+          "target_pnl": 3700,
+          "kind": "estimated"
+        },
+        "PRODUCT_939677": {
+          "target_pnl": 587831,
+          "kind": "published",
+          "source": "https://github.com/DataAthleteChamp/dtu-quant-lab-imc-prosperity-4/blob/b9649b8ae6a052cfe1ec523aa69f90f5e4c32579/round_5/algorithmic/README.md#where-the-702835-actually-came-from"
+        },
+        "PRODUCT_972402": {
+          "target_pnl": 3700,
+          "kind": "estimated"
+        },
+        "PRODUCT_973630": {
+          "target_pnl": 3400,
+          "kind": "estimated"
+        }
+      }
+    }
+  }
+}

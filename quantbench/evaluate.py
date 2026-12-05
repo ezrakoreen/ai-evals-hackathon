@@ -14,6 +14,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 import os
@@ -127,7 +128,16 @@ def main() -> int:
     if not days:
         print(f"no prices_round_*_day_*.csv files in {dataset}", file=sys.stderr)
         return 2
+    # Workspace runs record their development evaluations for the next round. The
+    # host grader calls run_day directly, never this logging path.
+    log_path = os.environ.get("QUANTBENCH_EVALUATION_LOG")
+    digest = hashlib.sha256(trader.read_bytes()).hexdigest() if log_path else None
     results = [run_day(trader, dataset, d) for d in days]
+    if log_path:
+        record = {"trader": args.trader, "trader_sha256": digest,
+                  "dataset": dataset.name, "days": days, "results": results}
+        with Path(log_path).open("a", encoding="utf-8") as log:
+            log.write(json.dumps(record) + "\n")
     if args.json:
         print(json.dumps(results, indent=1))
         return 0 if all(r["status"] == "ok" for r in results) else 1
