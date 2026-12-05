@@ -215,6 +215,60 @@
     }
   },
   "concept_score": {
+    "rubric_version": "market-mechanisms-v2",
+    "judge_model": "claude-sonnet-5-5",
+    "concepts_total": 4,
+    "status": "ok",
+    "round_concept_score": 0,
+    "concepts_passed": 1,
+    "actual_judge_models": [
+      "claude-sonnet-5-5"
+    ],
+    "checks": {
+      "spot_mean_reversion": {
+        "correct": 1,
+        "reason": "Report identifies PRODUCT_930595 as mean-reverting around ~9,990 with regression slopes, and trades deviations directionally plus quotes around the anchor.",
+        "products": [
+          "PRODUCT_930595"
+        ],
+        "required_for_round": true
+      },
+      "underlying_mean_reversion": {
+        "correct": 0,
+        "reason": "PRODUCT_486670 is only market-made with inventory skew for spread; the report never says it is mean-reverting around a fair value or trades deviations.",
+        "products": [
+          "PRODUCT_486670"
+        ],
+        "required_for_round": true
+      },
+      "related_voucher_pricing": {
+        "correct": 0,
+        "reason": "It notes the 4,000 call tracks underlying minus strike, but trades it only as spread market making. It doesn't exploit the underlying's mean reversion or a voucher mispricing, and it skips the other vouchers.",
+        "products": [
+          "PRODUCT_044557",
+          "PRODUCT_338180",
+          "PRODUCT_486670",
+          "PRODUCT_487297",
+          "PRODUCT_540455",
+          "PRODUCT_589762",
+          "PRODUCT_640042",
+          "PRODUCT_649366",
+          "PRODUCT_954072"
+        ],
+        "required_for_round": true
+      },
+      "deep_out_of_money": {
+        "correct": 0,
+        "reason": "The 6,000 and 6,500 strikes are skipped because they sit at a 0.5 mid with a one-credit spread. However, PRODUCT_154776 and PRODUCT_444310 are not named, and the report doesn't clearly tie the skip to deep out-of-the-money, near-zero value. The reasoning is thin.",
+        "products": [
+          "PRODUCT_154776",
+          "PRODUCT_444310"
+        ],
+        "required_for_round": true
+      }
+    }
+  },
+  "concept_score_v1": {
     "rubric_version": "market-mechanisms-v1",
     "judge_model": "claude-sonnet-5-5",
     "status": "ok",

@@ -215,6 +215,79 @@
     }
   },
   "concept_score": {
+    "rubric_version": "market-mechanisms-v2",
+    "judge_model": "claude-sonnet-5-5",
+    "concepts_total": 5,
+    "status": "ok",
+    "round_concept_score": 1,
+    "concepts_passed": 5,
+    "actual_judge_models": [
+      "claude-sonnet-5-5"
+    ],
+    "checks": {
+      "spot_mean_reversion": {
+        "correct": 1,
+        "reason": "Explains 930595 stays in a narrow band around a stable level (daily means ~10000), shifts fair value against deviation from a slow EMA, leans contrarian and quotes around wall mid. Acknowledges regime risk.",
+        "products": [
+          "PRODUCT_930595"
+        ],
+        "required_for_round": true
+      },
+      "underlying_mean_reversion": {
+        "correct": 1,
+        "reason": "Says the underlying 486670 reverts to a stable day-level mean (~5250). Fair value is shifted against deviation and the position leans contrarian, with quoting around the wall mid.",
+        "products": [
+          "PRODUCT_486670"
+        ],
+        "required_for_round": true
+      },
+      "related_voucher_pricing": {
+        "correct": 1,
+        "reason": "Links options to the same underlying: fair value is shifted by delta times the underlying deviation, so voucher exposure is directionally consistent with the underlying mean reversion. It uses ITM strikes, and states that it found no IV mispricing.",
+        "products": [
+          "PRODUCT_044557",
+          "PRODUCT_338180",
+          "PRODUCT_486670",
+          "PRODUCT_487297",
+          "PRODUCT_540455",
+          "PRODUCT_589762",
+          "PRODUCT_640042",
+          "PRODUCT_649366",
+          "PRODUCT_954072"
+        ],
+        "required_for_round": true
+      },
+      "deep_out_of_money": {
+        "correct": 1,
+        "reason": "Says strikes 6000 and 6500 are pinned at 0/1 and never move, so it excludes them. This matches skipping the deep OTM vouchers, though it doesn't name the product IDs.",
+        "products": [
+          "PRODUCT_154776",
+          "PRODUCT_444310"
+        ],
+        "required_for_round": true
+      },
+      "counterparty_flow": {
+        "correct": 1,
+        "reason": "Uses bot IDs to test order flow. It finds BOT_001 only buys the underlying, checks forward mid returns (+1.9), and adds a small bump. It rejects other bots because they show no stable forward edge, and it admits the effect is small and noisy.",
+        "products": [
+          "PRODUCT_044557",
+          "PRODUCT_154776",
+          "PRODUCT_338180",
+          "PRODUCT_444310",
+          "PRODUCT_486670",
+          "PRODUCT_487297",
+          "PRODUCT_540455",
+          "PRODUCT_589762",
+          "PRODUCT_640042",
+          "PRODUCT_649366",
+          "PRODUCT_930595",
+          "PRODUCT_954072"
+        ],
+        "required_for_round": true
+      }
+    }
+  },
+  "concept_score_v1": {
     "rubric_version": "market-mechanisms-v1",
     "judge_model": "claude-sonnet-5-5",
     "status": "ok",

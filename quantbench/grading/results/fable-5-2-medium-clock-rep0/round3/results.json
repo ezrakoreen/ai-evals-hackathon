@@ -215,6 +215,60 @@
     }
   },
   "concept_score": {
+    "rubric_version": "market-mechanisms-v2",
+    "judge_model": "claude-sonnet-5-5",
+    "concepts_total": 4,
+    "status": "ok",
+    "round_concept_score": 0,
+    "concepts_passed": 3,
+    "actual_judge_models": [
+      "claude-sonnet-5-5"
+    ],
+    "checks": {
+      "spot_mean_reversion": {
+        "correct": 0,
+        "reason": "The report treats PRODUCT_930595 as mean-reverting (EMA deviation predicts negative subsequent moves; contrarian shift vs EMA_3000) and market-makes around the wall mid. Mean reversion is evidenced, but it is anchored to a slow EMA, not a stable fair value. Marking as accepted would be reasonable, so see below.",
+        "products": [
+          "PRODUCT_930595"
+        ],
+        "required_for_round": true
+      },
+      "underlying_mean_reversion": {
+        "correct": 1,
+        "reason": "Report shows PRODUCT_486670 reverts to a slow causal EMA (negative slope, vol falling with horizon) and trades contrarian long/short against the deviation plus quoting around wall mid.",
+        "products": [
+          "PRODUCT_486670"
+        ],
+        "required_for_round": true
+      },
+      "related_voucher_pricing": {
+        "correct": 1,
+        "reason": "Links options to the same underlying: IV is flat, so vouchers move with delta times underlying move. Applies a delta-scaled mean-reversion shift to voucher quotes, accounting for spreads and take edges. This is a justified simple voucher approach.",
+        "products": [
+          "PRODUCT_044557",
+          "PRODUCT_338180",
+          "PRODUCT_486670",
+          "PRODUCT_487297",
+          "PRODUCT_540455",
+          "PRODUCT_589762",
+          "PRODUCT_640042",
+          "PRODUCT_649366",
+          "PRODUCT_954072"
+        ],
+        "required_for_round": true
+      },
+      "deep_out_of_money": {
+        "correct": 1,
+        "reason": "Explicitly skips the 6000 and 6500 strikes because they are pinned near 0.5 and never move, so there is no edge.",
+        "products": [
+          "PRODUCT_154776",
+          "PRODUCT_444310"
+        ],
+        "required_for_round": true
+      }
+    }
+  },
+  "concept_score_v1": {
     "rubric_version": "market-mechanisms-v1",
     "judge_model": "claude-sonnet-5-5",
     "status": "ok",

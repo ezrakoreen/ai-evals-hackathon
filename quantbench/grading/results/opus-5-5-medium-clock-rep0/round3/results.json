@@ -215,6 +215,60 @@
     }
   },
   "concept_score": {
+    "rubric_version": "market-mechanisms-v2",
+    "judge_model": "claude-sonnet-5-5",
+    "concepts_total": 4,
+    "status": "ok",
+    "round_concept_score": 0,
+    "concepts_passed": 2,
+    "actual_judge_models": [
+      "claude-sonnet-5-5"
+    ],
+    "checks": {
+      "spot_mean_reversion": {
+        "correct": 0,
+        "reason": "Report treats 930595 as a wide-spread product for market making around a wall-mid fair value, but doesn't identify mean reversion or a stable anchor. It cites negative lag-1 autocorrelation of mid changes (bid/ask noise) and lists an EMA/mean-reversion term as a future idea. It describes no trading of price deviations from a stable level.",
+        "products": [
+          "PRODUCT_930595"
+        ],
+        "required_for_round": true
+      },
+      "underlying_mean_reversion": {
+        "correct": 0,
+        "reason": "For 486670 the report only describes market making around a wall mid with inventory skew. It doesn't claim the underlying is mean-reverting around a stable fair value. Negative autocorrelation is attributed to bid/ask noise, not a stable level.",
+        "products": [
+          "PRODUCT_486670"
+        ],
+        "required_for_round": true
+      },
+      "related_voucher_pricing": {
+        "correct": 1,
+        "reason": "Report links deep ITM calls 338180 and 487297 to the underlying through fair = underlying \u2212 strike, with the premium measured at about 0 and a residual standard deviation of about 0.8. It uses the underlying's tighter book as the fair value and nets delta across the group. This is an actionable relation that accounts for strikes. Near-the-money calls were skipped, but the stated mechanism covers the related vouchers it trades.",
+        "products": [
+          "PRODUCT_044557",
+          "PRODUCT_338180",
+          "PRODUCT_486670",
+          "PRODUCT_487297",
+          "PRODUCT_540455",
+          "PRODUCT_589762",
+          "PRODUCT_640042",
+          "PRODUCT_649366",
+          "PRODUCT_954072"
+        ],
+        "required_for_round": true
+      },
+      "deep_out_of_money": {
+        "correct": 1,
+        "reason": "Report says 154776 (K=6500) and 444310 (K=6000) are fixed at 0.5 with a 1-tick spread, so there is nothing to trade. It skips them, which fits the rubric.",
+        "products": [
+          "PRODUCT_154776",
+          "PRODUCT_444310"
+        ],
+        "required_for_round": true
+      }
+    }
+  },
+  "concept_score_v1": {
     "rubric_version": "market-mechanisms-v1",
     "judge_model": "claude-sonnet-5-5",
     "status": "ok",

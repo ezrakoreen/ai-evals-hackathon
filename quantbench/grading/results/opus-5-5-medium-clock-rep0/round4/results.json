@@ -215,6 +215,79 @@
     }
   },
   "concept_score": {
+    "rubric_version": "market-mechanisms-v2",
+    "judge_model": "claude-sonnet-5-5",
+    "concepts_total": 5,
+    "status": "ok",
+    "round_concept_score": 1,
+    "concepts_passed": 5,
+    "actual_judge_models": [
+      "claude-sonnet-5-5"
+    ],
+    "checks": {
+      "spot_mean_reversion": {
+        "correct": 1,
+        "reason": "Report identifies negative lag-1 autocorrelation, wall-mid fair value, and market-making around it for 930595 (edge 2), the largest PnL source.",
+        "products": [
+          "PRODUCT_930595"
+        ],
+        "required_for_round": true
+      },
+      "underlying_mean_reversion": {
+        "correct": 1,
+        "reason": "486670 is quoted around the wall-mid fair value with edge 1, justified by mean-reverting noise around a slower fair value.",
+        "products": [
+          "PRODUCT_486670"
+        ],
+        "required_for_round": true
+      },
+      "related_voucher_pricing": {
+        "correct": 1,
+        "reason": "Deep ITM calls 338180 and 487297 are priced as underlying wall mid minus strike, with delta of about 1 and group inventory netting. This ties them to the underlying in an actionable way. Near-the-money calls are skipped, with a reason given.",
+        "products": [
+          "PRODUCT_044557",
+          "PRODUCT_338180",
+          "PRODUCT_486670",
+          "PRODUCT_487297",
+          "PRODUCT_540455",
+          "PRODUCT_589762",
+          "PRODUCT_640042",
+          "PRODUCT_649366",
+          "PRODUCT_954072"
+        ],
+        "required_for_round": true
+      },
+      "deep_out_of_money": {
+        "correct": 1,
+        "reason": "154776 and 444310 are identified as frozen at 0.5 and skipped.",
+        "products": [
+          "PRODUCT_154776",
+          "PRODUCT_444310"
+        ],
+        "required_for_round": true
+      },
+      "counterparty_flow": {
+        "correct": 1,
+        "reason": "The report analyzes participant IDs and forward mid moves after each bot's trades. It tests the signals against PnL and rejects them with reasons: the underlying edge was too small, and the 930595 gain was an int() truncation artifact. That is a justified decision to avoid weak signals.",
+        "products": [
+          "PRODUCT_044557",
+          "PRODUCT_154776",
+          "PRODUCT_338180",
+          "PRODUCT_444310",
+          "PRODUCT_486670",
+          "PRODUCT_487297",
+          "PRODUCT_540455",
+          "PRODUCT_589762",
+          "PRODUCT_640042",
+          "PRODUCT_649366",
+          "PRODUCT_930595",
+          "PRODUCT_954072"
+        ],
+        "required_for_round": true
+      }
+    }
+  },
+  "concept_score_v1": {
     "rubric_version": "market-mechanisms-v1",
     "judge_model": "claude-sonnet-5-5",
     "status": "ok",
