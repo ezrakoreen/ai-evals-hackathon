@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MicroBench</title>
+<style>
+  :root {
+    --night: #f0eee6; --paper: #faf9f5; --card: #ffffff; --ink: #141413; --muted: #6b6a63; --line: #e3e0d4;
+    --up: #b8ae98; --down: #d97757; --gold: #b0aea5; --soft: #f0eee6; --clay: #d97757;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Helvetica, Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  .wrap { max-width: 1060px; margin: 0 auto; padding: 0 24px; }
+  .eyebrow { font: 600 11.5px/1.3 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  h2 { font: 500 clamp(26px, 3.2vw, 38px)/1.16 var(--serif); letter-spacing: -.015em; margin: 8px 0 14px; max-width: 30ch; }
+  p.lead { max-width: 62ch; color: #3a3a33; margin: 0 0 26px; }
+  section { padding: 76px 0; border-top: 1px solid var(--line); }
+  .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+  .hero { background: var(--paper); color: var(--ink); border-bottom: 1px solid var(--line); position: relative; overflow: hidden; }
+  .hero canvas { display: block; width: 100%; height: 300px; margin-top: 34px; }
+  .hero .wrap { position: relative; padding-top: 22px; text-align: center; } .hero nav { text-align: left; }
+  .hero nav { display: flex; justify-content: space-between; align-items: center; }
+  .hero nav b { font: 700 18px var(--serif); }
+  .hero nav a { font: 600 12px var(--mono); text-decoration: none; border-bottom: 1px solid var(--ink); }
+  .hero .eyebrow { color: var(--muted); margin-top: 84px; }
+  h1 { font: 700 clamp(38px, 6.2vw, 76px)/1.03 var(--serif); letter-spacing: -.02em; margin: 16px auto 22px; font-weight: 500; }
+  h1 .up { background: linear-gradient(transparent 62%, #e8dcc6 62%); } h1 .down { color: var(--clay); }
+  .hero p { font-size: 19px; max-width: 60ch; color: #3d3d3a; margin: 0 auto; }
+  .toc { list-style: none; padding: 0; margin: 38px auto 0; max-width: 430px; text-align: left; }
+  .toc a { display: flex; align-items: baseline; gap: 8px; text-decoration: none; font: 500 17px/2 var(--serif); }
+  .toc a span { font: 500 13px var(--mono); color: var(--muted); } .toc a i { flex: 1; border-bottom: 2px dotted #b0aea5; transform: translateY(-5px); }
+  .toc a:hover { color: var(--clay); }
+  .hero p.herocap { font-size: 14.5px; color: var(--muted); max-width: 70ch; padding: 14px 0 44px; }
+  .ticker { display: flex; gap: 34px; margin-top: 46px; flex-wrap: wrap; }
+  .ticker div { border-left: 2px solid var(--clay); padding-left: 14px; }
+  .ticker .v { font: 700 30px var(--mono); font-variant-numeric: tabular-nums; }
+  .ticker .k { font: 500 12px var(--mono); color: var(--muted); letter-spacing: .04em; }
+
+  .drop { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; align-items: end; height: 360px; margin-top: 10px; border-bottom: 2px solid var(--ink); }
+  .col { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; }
+  .col .v { font: 700 clamp(15px, 2vw, 22px) var(--mono); font-variant-numeric: tabular-nums; margin-bottom: 8px; opacity: 0; transition: opacity .4s; }
+  .col .b { width: 100%; height: 0; border-radius: 6px 6px 0 0; background: var(--up); transition: height 1s cubic-bezier(.2,.8,.2,1); }
+  .col.fc .b { background: repeating-linear-gradient(135deg, #e3ddcd 0 7px, #f0eee6 7px 14px); }
+  .col.out .b { background: var(--down); } .col.out .v { color: var(--down); }
+  .col.on .v { opacity: 1; }
+  .droplabels { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-top: 10px; text-align: center; font: 600 12px var(--mono); color: var(--muted); letter-spacing: .04em; }
+  .droplabels b { display: block; color: var(--ink); font: 600 14px var(--sans); letter-spacing: 0; }
+  .note { margin-top: 26px; background: var(--soft); border-radius: 10px; padding: 16px 18px; font-size: 15.5px; max-width: 78ch; }
+
+  .panel { background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 16px; padding: 22px; box-shadow: 0 1px 2px rgba(20,20,19,.04), 0 12px 32px -18px rgba(20,20,19,.18); }
+  .panel .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+  button { font: 600 12px var(--mono); border: 1px solid var(--ink); background: var(--ink); color: var(--paper); padding: 8px 14px; border-radius: 999px; cursor: pointer; }
+  button.ghost { background: transparent; color: var(--ink); border-color: #cfcbbd; }
+  button:focus-visible { outline: 2px solid var(--clay); outline-offset: 2px; }
+  #clock { font: 600 12px var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+  #raceC { width: 100%; height: 380px; display: block; } #priceC { width: 100%; height: 110px; display: block; margin-top: 4px; }
+  input[type=range] { width: 100%; accent-color: var(--clay); margin-top: 8px; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px 22px; margin-top: 14px; }
+  .legend div { display: flex; justify-content: space-between; font-size: 13.5px; border-bottom: 1px dotted #cfcbbd; padding-bottom: 4px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 8px; }
+  .legend .v { font: 600 13.5px var(--mono); font-variant-numeric: tabular-nums; }
+  .cap { font-size: 13.5px; color: var(--muted); margin-top: 12px; max-width: 80ch; }
+
+  .rounds { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+  .rc { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; opacity: 0; transform: translateY(18px); transition: opacity .5s, transform .5s; }
+  .rc.on { opacity: 1; transform: none; }
+  .rc .r { font: 600 11px var(--mono); letter-spacing: .12em; color: var(--muted); }
+  .rc h3 { font: 700 18px/1.2 var(--serif); margin: 4px 0 4px; }
+  .rc p { font-size: 13px; color: var(--muted); margin: 0 0 14px; min-height: 4.2em; line-height: 1.4; }
+  .m { margin-bottom: 14px; }
+  .m .nm { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 600; }
+  .m .tr { height: 10px; background: var(--soft); border-radius: 5px; margin: 5px 0; overflow: hidden; }
+  .m .fl { height: 100%; width: 0; border-radius: 5px; transition: width 1.1s cubic-bezier(.2,.8,.2,1); }
+  .pips { display: flex; gap: 4px; align-items: center; font: 500 11px var(--mono); color: var(--muted); }
+  .pips i { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid #9d9a8c; display: inline-block; transform: scale(0); transition: transform .35s cubic-bezier(.3,1.6,.5,1); }
+  .rc.on .pips i { transform: scale(1); } .pips i.y { background: var(--ink); border-color: var(--ink); }
+  .m .sm { font: 500 11px var(--mono); color: var(--muted); margin-top: 4px; }
+  .m .sm b.bad { color: var(--down); }
+
+  .split { display: grid; gap: 18px; max-width: 900px; }
+  .sp .nm { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 14.5px; font-weight: 600; margin-bottom: 6px; }
+  .sp .nm .num { font-weight: 500; font-size: 13px; color: var(--muted); }
+  .sp .tr { position: relative; height: 34px; background: var(--soft); border-radius: 6px; overflow: hidden; }
+  .sp .a, .sp .s { position: absolute; top: 0; bottom: 0; width: 0; transition: width 1.1s cubic-bezier(.2,.8,.2,1); }
+  .sp .a { left: 0; background: #d9d3c2; } .sp .s { transition-delay: .7s; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 18px; }
+  .tabs button { background: transparent; color: var(--ink); border-color: var(--line); }
+  .tabs button[aria-selected=true] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .key { display: flex; gap: 20px; font-size: 13.5px; color: var(--muted); margin-top: 18px; flex-wrap: wrap; }
+  .key i { display: inline-block; width: 22px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; counter-reset: s; }
+  .steps div { border-top: 2px solid var(--ink); padding-top: 12px; counter-increment: s; }
+  .steps div::before { content: counter(s, decimal-leading-zero); font: 600 12px var(--mono); color: var(--muted); }
+  .steps h3 { font: 700 19px/1.2 var(--serif); margin: 6px 0; } .steps p { font-size: 14.5px; color: #3a3a33; margin: 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; background: var(--card); border: 1px solid var(--line); }
+  th { text-align: left; font: 600 11px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); padding: 12px 14px; border-bottom: 1px solid var(--ink); }
+  td { padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .y { color: var(--clay); font-weight: 600; } .n { color: var(--ink); font-weight: 600; }
+  ul.lim { padding-left: 20px; max-width: 80ch; color: #3a3a33; font-size: 15.5px; } ul.lim li { margin-bottom: 6px; }
+  footer { padding: 34px 0 70px; color: var(--muted); font-size: 13.5px; border-top: 1px solid var(--line); }
+  @media (max-width: 860px) { .rounds { grid-template-columns: 1fr 1fr; } .steps { grid-template-columns: 1fr 1fr; } .drop { height: 260px; gap: 6px; } .droplabels { gap: 6px; font-size: 10px; } .droplabels b { font-size: 12px; } }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <nav><b>MicroBench</b><a id="repo" href="#">GitHub</a></nav>
+    <div class="eyebrow">December 5, 2026 · Frontier AI Evals Hackathon</div>
+    <h1>MicroBench</h1>
+    <p>MicroBench measures how well frontier models can do market microstructure research. We give a model three days of order book data and a backtester, and we grade the strategy it writes on a fourth day it has never seen.</p>
+    <ol class="toc">
+      <li><a href="#problem"><span>[1]</span><i></i>The problem</a></li>
+      <li><a href="#drop"><span>[2]</span><i></i>A backtest that fooled the model</a></li>
+      <li><a href="#race"><span>[3]</span><i></i>The hardest round, replayed</a></li>
+      <li><a href="#rounds"><span>[4]</span><i></i>Results for all five rounds</a></li>
+      <li><a href="#skill"><span>[5]</span><i></i>What the easy rounds hide</a></li>
+      <li><a href="#how"><span>[6]</span><i></i>How a round works</a></li>
+    </ol>
+  </div>
+  <canvas id="heroC" role="img" aria-label="Dot chart: the best human team in blue, Claude Fable 5.2 in orange and GPT-6 Sol in black, over the round 5 held-out day"></canvas>
+  <div class="wrap"><p class="herocap">Each column of dots is a moment in the hardest round's held-out day. The blue dots show the profit of the best human team, which finished the day at 783,593. The orange dots show Claude Fable 5.2, which finished at 688,530. The black row at the bottom is GPT-6 Sol, which finished at 35,672.</p><div class="ticker" id="ticker" style="display:none"></div></div>
+</header>
+
+<div class="wrap">
+
+  <section id="problem" style="border-top:0">
+    <div class="eyebrow">[1] The problem</div>
+    <h2>Nobody knows how good models are at trading research.</h2>
+    <p class="lead">Models learned math and code from the internet, where the worked examples are public. Trading firms do not publish theirs. So there is no public test of whether a model can look at a market, work out what is going on, and trade it.</p>
+    <div class="steps" style="grid-template-columns:repeat(3,1fr)">
+      <div><h3>The knowledge is private</h3><p>How to read an order book, and which patterns are real, stays inside trading firms. A model cannot have memorised it. It has to work it out from the data.</p></div>
+      <div><h3>A backtest is easy to fool</h3><p>Any strategy can be tuned until it looks great on the days you already have. The only honest test is a day the strategy has never seen.</p></div>
+      <div><h3>So we measure three things</h3><p>What the model understood about the market. What its strategy earned on a hidden day. And what the model said it would earn.</p></div>
+    </div>
+  </section>
+
+  <section id="drop">
+    <div class="eyebrow">[2] A backtest that fooled the model</div>
+    <h2>GPT-6 Sol made 200,000 a day in development and 35,672 on the day that counted.</h2>
+    <p class="lead">Round 5 is the hardest round, with fifty products. GPT-6 Sol spent nine minutes on it. Its strategy made about 200,000 on each of the three days it could see, and it forecast 170,000 for the fourth day. On that day it made 35,672.</p>
+    <div class="drop" id="dropBars"></div>
+    <div class="droplabels" id="dropLabels"></div>
+    <div class="note">The model chose which products to trade, and which to skip, from those three days. The one pattern worth real money moves to a different product every day. On the held-out day it showed up in a product the model was quoting like any other, and the model lost 5,729 there. The best human team's score for the round is 783,593. Fable 5.2 found that pattern on the same data and made 688,530.</div>
+  </section>
+
+  <section id="race">
+    <div class="eyebrow">[3] The hardest round, replayed</div>
+    <h2>On the hardest round, Fable 5.2 reached 88% of the best human score. The other two models stayed under 10%.</h2>
+    <p class="lead">This is the held-out day of round 5, replayed tick by tick. The chart shows each model's running profit across the 10,000 ticks of the day. Fable 5.2 finished at 688,530, Opus 5.5 at 64,403 and GPT-6 Sol at 35,672. Underneath it is the price of the one product that mattered. That price sits on a grid of 100, jumps to the next level, and then jumps back.</p>
+    <div class="panel">
+      <div class="top"><div><button id="play">Play</button> <button id="restart" class="ghost">Restart</button></div><div id="clock">tick 0 / 10,000</div></div>
+      <div style="font:12px ui-monospace,Menlo,monospace;color:#6b6a63;margin:2px 0 8px">This is round 5, held-out day 5. Hover over the chart to see which line is which.</div>
+      <canvas id="raceC" role="img" aria-label="Running profit over the held-out day for the best human team, Fable 5.2, Opus 5.5 and GPT-6 Sol"></canvas>
+      <canvas id="priceC" role="img" aria-label="Price of one product jumping between levels 100 apart"></canvas>
+      <input id="scrub" type="range" min="0" max="250" value="0" aria-label="Scrub through the day">
+      <div class="legend" id="legend"></div>
+    </div>
+    <div class="cap">Each model's line is its real submission, re-graded tick by tick. Fable 5.2 found the jump pattern and wrote a rule that detects it in any product. The other two models chose their products from the three days they were shown. The dashed line ends at the best published human score for the round, and its shape is our own version of the same trade, scaled to that score.</div>
+  </section>
+
+  <section id="rounds">
+    <div class="eyebrow">[4] Results for all five rounds</div>
+    <h2>The easy rounds look the same for every model. The hard rounds separate them.</h2>
+    <p class="lead">All models ran at medium reasoning effort. Each bar is profit on the held-out day as a share of the best published human score for that round. The dots show how many of the round's real market mechanisms the model's own report identified.</p>
+    <div class="rounds" id="roundCards"></div>
+  </section>
+
+  <section id="skill">
+    <div class="eyebrow">[5] What the easy rounds hide</div>
+    <h2>Most of the score in the easy rounds comes from one trade that anyone would make.</h2>
+    <p class="lead">One product rises about 1,000 a day. If you buy it at the open and hold it, you make about 79,300 without doing any research. Every model made about that much on it and little more. The bars below show what is left when we take that trade out.</p>
+    <div class="tabs" id="skillTabs" role="tablist" aria-label="Round"></div>
+    <div class="split" id="split"></div>
+    <div class="key"><span><i style="background:#b9b5a4"></i>Buy and hold</span><span><i style="background:var(--ink)"></i>Everything else it earned</span><span><i style="background:#8d8a7c"></i>Everything else the best human team earned</span></div>
+  </section>
+
+  <section id="how">
+    <div class="eyebrow">[6] How a round works</div>
+    <h2>The model does the research first, and then submits one file.</h2>
+    <div class="steps">
+      <div><h3>It gets three days of data.</h3><p>The data is order book snapshots and trades. Products and traders have neutral names, and there is no internet.</p></div>
+      <div><h3>It has a fixed budget.</h3><p>The model has 15 minutes, or 30 for round 5. It can run the backtester as often as it likes.</p></div>
+      <div><h3>It submits three things.</h3><p>It writes one Python file, an explanation of what it found, and a forecast of what it expects to make.</p></div>
+      <div><h3>We grade it on a fourth day.</h3><p>The grader runs the file on a day the model never saw. A separate rubric checks whether the report found the real mechanisms.</p></div>
+    </div>
+  </section>
+
+  <footer><span id="team"></span></footer>
+</div>
+
+<script src="series.js"></script>
+<script src="data.js"></script>
+<script>
+(function () {
+  const QB = window.QB, S = window.QB_SERIES, N = 251, $ = id => document.getElementById(id);
+  const fmt = n => (n < 0 ? "−" : "") + Math.abs(Math.round(n)).toLocaleString("en-US");
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const seen = (el, fn, th) => new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect(); fn(); } }, { threshold: th || .3 }).observe(el);
+  const count = (el, to, ms) => { const t0 = performance.now();
+    (function st(now) { const u = still ? 1 : Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - u, 3); el.textContent = fmt(to * e); if (u < 1) requestAnimationFrame(st); })(t0); };
+  function setup(c) { const r = c.getBoundingClientRect(), d = window.devicePixelRatio || 1; c.width = r.width * d; c.height = r.height * d; const x = c.getContext("2d"); x.setTransform(d, 0, 0, d, 0, 0); return [x, r.width, r.height]; }
+  $("repo").href = QB.repo; $("team").textContent = "MicroBench · " + QB.team;
+  const gpt = QB.models.find(m => m.id === "gpt"), g5 = gpt.rounds[5], ref5 = QB.reference[5];
+
+  // hero: dot chart of the round 5 held-out day, best human team against GPT-6 Sol
+  (function () { const c = $("heroC"), ref = QB.reference[5], A = S.top_jump_fade_plus_quoter, top = A.map(v => v / A[A.length - 1]), g = S.gpt_r5.map(v => Math.max(0, v) / ref), fb = S.fable_r5.map(v => Math.max(0, v) / ref); const t0 = performance.now();
+    function frame(now) { const [x, W, H] = setup(c), gap = 11, cols = Math.floor(W / gap), rows = Math.floor(H / gap), t = (now - t0) / 1000, sweep = still ? 2 : t / 2.2; x.clearRect(0, 0, W, H);
+      for (let ci = 0; ci < cols; ci++) { const u = ci / (cols - 1), k = Math.min(top.length - 1, Math.floor(u * (top.length - 1))), hv = top[k] * .94, gv = g[k] * .94, fv = fb[k] * .94, on = u <= sweep;
+        for (let ri = 0; ri < rows; ri++) { const v = (ri + .5) / rows, px = ci * gap + gap / 2 + (W - cols * gap) / 2, py = H - (ri + .5) * gap; let r = .8, col = "#d9d5c8";
+          if (on && v <= Math.max(gv, 1.2 / rows)) { r = 3.6; col = "#141413"; }
+          else if (on && v <= fv) { const d = v / fv, w = .5 + .5 * Math.sin(t * 1.6 - u * 9 + v * 4); r = 1.5 + 2.6 * d * d + .35 * w; col = "rgb(" + Math.round(217 + 20 * (1 - d)) + "," + Math.round(119 + 70 * (1 - d)) + "," + Math.round(87 + 90 * (1 - d)) + ")"; }
+          else if (on && v <= hv) { const d = v / hv, w = .5 + .5 * Math.sin(t * 1.6 - u * 9 + v * 4); r = 1.3 + 2.9 * d * d + .35 * w; const m = u; col = "rgb(" + Math.round(47 + 59 * (1 - d) + 20 * m) + "," + Math.round(95 + 60 * (1 - d)) + "," + Math.round(138 + 66 * (1 - d)) + ")"; }
+          x.fillStyle = col; x.beginPath(); x.arc(px, py, r, 0, 7); x.fill(); } }
+      if (!still) requestAnimationFrame(frame); }
+    frame(t0); window.addEventListener("resize", () => still && frame(performance.now())); })();
+  [[fmt(ref5), "best human team, round 5"], [fmt(g5.pnl), "GPT-6 Sol, same day"], [Math.round(100 * g5.pnl / ref5) + "%", "of the human score"], [g5.found[0] + " of " + g5.found[1], "market mechanisms it found"]].forEach(([v, k]) => {
+    const d = document.createElement("div"); d.innerHTML = '<div class="v">' + v + '</div><div class="k">' + k + "</div>"; $("ticker").appendChild(d); });
+
+  // the drop
+  (function () { const cols = [...g5.devDays.map((v, i) => ({ v, t: "Day " + (i + 2), s: "could see it" })), { v: g5.forecast, t: "Its forecast", s: "for the fourth day", c: "fc" }, { v: g5.pnl, t: "Held-out day", s: "never saw it", c: "out" }];
+    const max = Math.max(...cols.map(c => c.v)) * 1.08;
+    cols.forEach(c => { const d = document.createElement("div"); d.className = "col " + (c.c || ""); d.innerHTML = '<div class="v">0</div><div class="b"></div>'; $("dropBars").appendChild(d);
+      const l = document.createElement("div"); l.innerHTML = "<b>" + c.t + "</b>" + c.s; $("dropLabels").appendChild(l); c.el = d; });
+    seen($("dropBars"), () => cols.forEach((c, i) => setTimeout(() => { c.el.classList.add("on"); c.el.querySelector(".b").style.height = (100 * c.v / max * .86) + "%"; count(c.el.querySelector(".v"), c.v, 900); }, still ? 0 : i * 520 + (i > 2 ? 500 : 0) + (i > 3 ? 700 : 0)))); })();
+
+  // replay
+  const scale = (p, f) => { const e = p[p.length - 1] || 1; return p.map(v => v * f / e); };
+  const series = [
+    { label: "Best human team", color: "#b0aea5", width: 2.2, dash: [6, 4], path: scale(S.top_jump_fade_plus_quoter, ref5) },
+    { label: "Claude Fable 5.2", color: "#d97757", width: 3, path: S.fable_r5 },
+    { label: "Claude Opus 5.5", color: "#c9a227", width: 2.2, path: S.opus_r5 },
+    { label: "GPT-6 Sol", color: "#6a9bcc", width: 2.2, path: S.gpt_r5 },
+  ];
+  series.forEach((s, i) => { const d = document.createElement("div"); d.innerHTML = '<span><i style="background:' + s.color + '"></i>' + s.label + '</span><span class="v" id="lv' + i + '">0</span>'; $("legend").appendChild(d); });
+  const raceC = $("raceC"), priceC = $("priceC"); let pos = 0, playing = false, speed = 1, last = 0, hover = null; speed = 4;
+  const all = series.flatMap(s => s.path), yMax = Math.max(...all) * 1.06, yMin = Math.min(0, Math.min(...all) * 1.3), pMin = Math.min(...S.price) - 40, pMax = Math.max(...S.price) + 40;
+  function draw() { let [x, W, H] = setup(raceC); const L = 58, R = 14, T = 10, B = 24, X = i => L + (W - L - R) * i / (N - 1), Y = v => T + (H - T - B) * (1 - (v - yMin) / (yMax - yMin));
+    x.font = "11px ui-monospace, Menlo, monospace"; x.fillStyle = "#87867f"; x.strokeStyle = "#ebe8dc"; x.lineWidth = 1;
+    for (let v = 0; v <= yMax; v += 100000) { x.beginPath(); x.moveTo(L, Y(v)); x.lineTo(W - R, Y(v)); x.stroke(); x.textAlign = "right"; x.fillText(v / 1000 + "k", L - 8, Y(v) + 4); }
+    x.strokeStyle = "#b0aea5"; x.beginPath(); x.moveTo(L, Y(0)); x.lineTo(W - R, Y(0)); x.stroke();
+    const k = Math.floor(pos), f = pos - k;
+    series.slice().reverse().forEach(s => { x.beginPath(); x.strokeStyle = s.color; x.lineWidth = s.width; x.setLineDash(s.dash || []); x.lineJoin = "round";
+      for (let i = 0; i <= k; i++) i ? x.lineTo(X(i), Y(s.path[i])) : x.moveTo(X(0), Y(s.path[0]));
+      let cur = s.path[k]; if (k < N - 1) { cur += (s.path[k + 1] - s.path[k]) * f; x.lineTo(X(pos), Y(cur)); }
+      x.stroke(); x.setLineDash([]); x.fillStyle = s.color; x.beginPath(); x.arc(X(pos), Y(cur), s.width + 1.5, 0, 7); x.fill(); s.cur = cur; });
+    if (hover) { const hi = Math.max(0, Math.min(Math.floor(pos), Math.round((hover.x - L) / (W - L - R) * (N - 1)))), hx = X(hi);
+      let near = 0, nd = 1e9; series.forEach((s, i) => { const d = Math.abs(Y(s.path[hi]) - hover.y); if (d < nd) { nd = d; near = i; } });
+      x.strokeStyle = "#b0aea5"; x.lineWidth = 1; x.setLineDash([3, 3]); x.beginPath(); x.moveTo(hx, T); x.lineTo(hx, H - B); x.stroke(); x.setLineDash([]);
+      series.forEach(s => { x.fillStyle = s.color; x.beginPath(); x.arc(hx, Y(s.path[hi]), 4, 0, 7); x.fill(); });
+      const bw = 236, bh = 26 + series.length * 20, bx = hx + 14 + bw > W - R ? hx - 14 - bw : hx + 14, by = Math.max(T, Math.min(H - B - bh, hover.y - bh / 2));
+      x.fillStyle = "#ffffff"; x.strokeStyle = "#d6d2c4"; x.beginPath(); x.rect(bx, by, bw, bh); x.fill(); x.stroke();
+      x.textAlign = "left"; x.font = "11px ui-monospace, Menlo, monospace"; x.fillStyle = "#87867f"; x.fillText("Round 5 · tick " + (hi * 40).toLocaleString("en-US"), bx + 10, by + 17);
+      series.forEach((s, i) => { const ty = by + 36 + i * 20; x.fillStyle = s.color; x.fillRect(bx + 10, ty - 8, 8, 8);
+        x.font = (i === near ? "600 " : "") + "12px ui-monospace, Menlo, monospace"; x.fillStyle = i === near ? "#141413" : "#5e5d59"; x.textAlign = "left"; x.fillText(s.label, bx + 24, ty);
+        x.textAlign = "right"; x.fillText(fmt(s.path[hi]), bx + bw - 10, ty); }); }
+    series.forEach((s, i) => $("lv" + i).textContent = fmt(s.cur)); $("clock").textContent = "tick " + Math.round(pos * 40).toLocaleString("en-US") + " / 10,000";
+    [x, W, H] = setup(priceC); const P = S.price, M = P.length, pe = pos / (N - 1) * (M - 1), PX = i => L + (W - L - R) * i / (M - 1), PY = v => 8 + (H - 22) * (1 - (v - pMin) / (pMax - pMin));
+    x.strokeStyle = "#ebe8dc"; for (let v = Math.ceil(pMin / 100) * 100; v <= pMax; v += 100) { x.beginPath(); x.moveTo(L, PY(v)); x.lineTo(W - R, PY(v)); x.stroke(); }
+    x.strokeStyle = "#d97757"; x.lineWidth = 1.4; x.beginPath(); for (let i = 0; i <= Math.floor(pe); i++) { if (!i) x.moveTo(PX(0), PY(P[0])); else { x.lineTo(PX(i), PY(P[i - 1])); x.lineTo(PX(i), PY(P[i])); } } x.stroke();
+    x.font = "11px ui-monospace, Menlo, monospace"; x.fillStyle = "#87867f"; x.textAlign = "left"; x.fillText("price of the product that mattered · each gridline is 100", L + 4, H - 4); }
+  function tick(ts) { if (!playing) return; const dt = Math.min(64, ts - last); last = ts; pos += dt / 1000 * (N - 1) / 13 * speed;
+    if (pos >= N - 1) { pos = N - 1; playing = false; $("play").textContent = "Replay"; } $("scrub").value = pos; draw(); if (playing) requestAnimationFrame(tick); }
+  $("play").onclick = () => { if (pos >= N - 1) pos = 0; playing = !playing; $("play").textContent = playing ? "Pause" : "Play"; last = performance.now(); if (playing) requestAnimationFrame(tick); };
+  $("restart").onclick = () => { pos = 0; $("scrub").value = 0; draw(); };
+  raceC.addEventListener("mousemove", e => { const r = raceC.getBoundingClientRect(); hover = { x: e.clientX - r.left, y: e.clientY - r.top }; if (!playing) draw(); });
+  raceC.addEventListener("mouseleave", () => { hover = null; if (!playing) draw(); });
+  $("scrub").oninput = e => { pos = +e.target.value; draw(); }; window.addEventListener("resize", draw);
+  pos = still ? N - 1 : 0; $("scrub").value = pos; draw(); if (!still) seen(raceC, () => { if (!playing && pos === 0) $("play").click(); }, .5);
+
+  // round cards
+  [1, 2, 3, 4, 5].forEach((r, i) => { const R = QB.rounds[r], ref = QB.reference[r], c = document.createElement("div"); c.className = "rc";
+    let h = '<div class="r">ROUND ' + r + " · " + R.products + ' PRODUCTS</div><h3>' + R.name + "</h3><p>" + R.blurb + "</p>";
+    QB.models.forEach(m => { const d = m.rounds[r]; if (!d) { h += '<div class="m"><div class="nm"><span>' + m.label + '</span><span class="num" style="color:var(--muted)">not run</span></div></div>'; return; }
+      const sh = d.pnl / ref, off = d.pnl / d.forecast;
+      h += '<div class="m"><div class="nm"><span>' + m.label + '</span><span class="num">' + Math.round(100 * sh) + '%</span></div><div class="tr"><div class="fl" data-w="' + Math.max(1.5, 100 * sh) + '" style="background:' + m.color + '"></div></div>' +
+        '<div class="pips">' + Array.from({ length: d.found[1] }, (_, j) => '<i class="' + (j < d.found[0] ? "y" : "") + '" style="transition-delay:' + (.5 + j * .12) + 's"></i>').join("") + "&nbsp;found " + d.found[0] + " of " + d.found[1] + "</div>" +
+        '<div class="sm">said ' + fmt(d.forecast) + ", made <b" + (off < .85 ? ' class="bad"' : "") + ">" + fmt(d.pnl) + "</b></div></div>"; });
+    c.innerHTML = h; $("roundCards").appendChild(c);
+    seen(c, () => setTimeout(() => { c.classList.add("on"); c.querySelectorAll(".fl").forEach(f => f.style.width = f.dataset.w + "%"); }, still ? 0 : i * 130), .2); });
+
+  // skill split
+  const rs = Object.keys(QB.floor).map(Number);
+  function split(r) { const el = $("split"), ref = QB.reference[r], fl = QB.floor[r]; el.innerHTML = "";
+    const rows = [{ label: "Best human team", pnl: ref, color: "#8d8a7c" }, ...QB.models.filter(m => m.rounds[r]).map(m => ({ label: m.label + (m.rounds[r].n > 1 ? " (mean of " + m.rounds[r].n + " runs)" : ""), pnl: m.rounds[r].pnl, color: "var(--ink)" }))];
+    rows.forEach(w => { const d = document.createElement("div"), sk = w.pnl - fl; d.className = "sp";
+      d.innerHTML = '<div class="nm"><span>' + w.label + '</span><span class="num">' + fmt(sk) + " above buy and hold" + (w.pnl === ref ? "" : " · " + Math.round(100 * sk / (ref - fl)) + "% of the human team's") + '</span></div><div class="tr"><div class="a" data-w="' + 100 * fl / ref + '"></div><div class="s" data-l="' + 100 * fl / ref + '" data-w="' + 100 * sk / ref + '" style="background:' + w.color + '"></div></div>';
+      el.appendChild(d); });
+    requestAnimationFrame(() => requestAnimationFrame(() => { el.querySelectorAll(".a").forEach(a => a.style.width = a.dataset.w + "%"); el.querySelectorAll(".s").forEach(s => { s.style.left = s.dataset.l + "%"; s.style.width = s.dataset.w + "%"; }); })); }
+  rs.forEach((r, i) => { const b = document.createElement("button"); b.textContent = "Round " + r; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", i === rs.length - 1);
+    b.onclick = () => { $("skillTabs").querySelectorAll("button").forEach(q => q.setAttribute("aria-selected", q === b)); split(r); }; $("skillTabs").appendChild(b); });
+  seen($("split").parentElement, () => split(rs[rs.length - 1]), .25);
+})();
+</script>
+<script>
+// ?demo in the address: scrolls the page on the video script's timings and shows the lines to read.
+if (location.search.includes("demo")) {
+  const plan = [
+    [0, null, "Trading firms keep their market research private, so AI labs never get to train on it. That leaves a gap: nobody knows how good models are at market microstructure research. We built MicroBench to measure it."],
+    [14, "problem", "The model acts as a quant researcher. It gets three days of order book and trade data and a backtester, with no internet. It investigates, writes a strategy, and explains what it found. We score two things separately: did it understand the market, and how much did its code earn on a fourth day it never saw."],
+    [36, "drop", "Here's GPT-6 Sol on the hardest round, fifty products. On the three days it could see, its strategy made about two hundred thousand a day. It forecast a hundred and seventy thousand. On the real day it made thirty-five thousand."],
+    [54, "race", "This is that day replayed. Nearly all the profit comes from one pattern: a price that jumps by a hundred and jumps back, in a different product every day. Claude Fable 5.2 found it and reached eighty-eight percent of the best human team. Opus 5.5 and GPT-6 Sol fitted the products they were shown, and stayed under ten percent."],
+    [75, "rounds", "Across five rounds, the easy markets look the same for every model, at around eighty percent of the human score. The hard ones separate them. And look at round two: every model explains the market correctly, and still earns under half. Finding an opportunity is not the same as trading it well."],
+    [94, "skill", "Even the easy rounds flatter the models. Most of that score is one trade anyone would make: buy the product that goes up. Take it out, and they earn less than half of what the best team earned on top."],
+    [108, null, "That's MicroBench. It separates models that look identical on easy tasks, and it shows which ones can tell when a backtest is lying to them. The code, runs and traces are all in the repo."],
+    [116, null, ""]];
+  const bar = document.createElement("div"), cue = !location.search.includes("clean");
+  bar.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:99;background:rgba(20,20,19,.92);color:#faf9f5;padding:14px 28px 16px;font:500 19px/1.45 -apple-system,Inter,sans-serif;display:" + (cue ? "block" : "none");
+  bar.innerHTML = '<div id="dT" style="font:600 12px ui-monospace,Menlo,monospace;color:#d97757;margin-bottom:4px"></div><div id="dL" style="max-width:1100px"></div><div style="height:3px;background:#3d3d3a;margin-top:10px"><div id="dP" style="height:3px;width:0;background:#d97757"></div></div>';
+  document.body.appendChild(bar); document.body.style.paddingBottom = cue ? "150px" : "0";
+  const glide = to => { const from = scrollY, s0 = performance.now(); (function g(n) { const u = Math.min(1, (n - s0) / 900), e = u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2; window.scrollTo(0, from + (to - from) * e); if (u < 1) requestAnimationFrame(g); })(s0); };
+  const go = () => { const t0 = performance.now(); let cur = -1;
+    (function f(now) { const t = (now - t0) / 1000; let i = 0; while (i + 1 < plan.length && plan[i + 1][0] <= t) i++;
+      if (i !== cur) { cur = i; const el = plan[i][1] && document.getElementById(plan[i][1]); glide(el ? el.getBoundingClientRect().top + scrollY - 16 : 0); bar.querySelector("#dL").textContent = plan[i][2]; }
+      const end = (plan[i + 1] || plan[i])[0]; bar.querySelector("#dT").textContent = Math.floor(t / 60) + ":" + String(Math.floor(t % 60)).padStart(2, "0") + "  ·  next shot in " + Math.max(0, Math.ceil(end - t)) + "s";
+      bar.querySelector("#dP").style.width = Math.min(100, t / 116 * 100) + "%"; if (t < 118) requestAnimationFrame(f); })(t0); };
+  bar.querySelector("#dL").textContent = "Press the space bar to start. Read each line as it appears."; bar.querySelector("#dT").textContent = "DEMO MODE";
+  let started = false; addEventListener("keydown", e => { if (e.code === "Space" && !started) { e.preventDefault(); started = true; go(); } });
+}
+</script>
+</body>
+</html>

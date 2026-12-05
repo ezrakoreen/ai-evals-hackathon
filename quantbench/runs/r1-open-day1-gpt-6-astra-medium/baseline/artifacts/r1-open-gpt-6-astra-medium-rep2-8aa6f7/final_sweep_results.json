@@ -1,0 +1,1136 @@
+[
+  {
+    "config": [
+      0,
+      6,
+      0.015
+    ],
+    "mean": 17042.5,
+    "results": [
+      {
+        "day": -2,
+        "status": "ok",
+        "pnl": 96032.0,
+        "sharpe": 50.94491268347972,
+        "max_drawdown": 920.0,
+        "own_trades": 611,
+        "ticks": 10000,
+        "timeouts": 0,
+        "max_tick_ms": 0.16924999999999998,
+        "trader_data_truncated": 0,
+        "pnl_by_product": {
+          "PRODUCT_062308": 16489.0,
+          "PRODUCT_868006": 79543.0
+        }
+      },
+      {
+        "day": -1,
+        "status": "ok",
+        "pnl": 96788.0,
+        "sharpe": 52.72748101283676,
+        "max_drawdown": 1013.0,
+        "own_trades": 643,
+        "ticks": 10000,
+        "timeouts": 0,
+        "max_tick_ms": 0.1695,
+        "trader_data_truncated": 0,
+        "pnl_by_product": {
+          "PRODUCT_062308": 17596.0,
+          "PRODUCT_868006": 79192.0
+        }
+      }
+    ]
+  },
+  {
+    "config": [
+      0,
+      6,
+      0.025
+    ],
+    "mean": 16960.5,
+    "results": [
+      {
+        "day": -2,
+        "status": "ok",
+        "pnl": 96235.0,
+        "sharpe": 55.664822121014694,
+        "max_drawdown": 892.0,
+        "own_trades": 616,
+        "ticks": 10000,
+        "timeouts": 0,
+        "max_tick_ms": 0.203375,
+        "trader_data_truncated": 0,
+        "pnl_by_product": {
+          "PRODUCT_062308": 16692.0,
+          "PRODUCT_868006": 79543.0
+        }
+      },
+      {
+        "day": -1,
+        "status": "ok",
+        "pnl": 96421.0,
+        "sharpe": 57.33548712446503,
+        "max_drawdown": 1019.0,
+        "own_trades": 632,
+        "ticks": 10000,
+        "timeouts": 0,
+        "max_tick_ms": 0.180709,
+        "trader_data_truncated": 0,
+        "pnl_by_product": {
+          "PRODUCT_062308": 17229.0,
+          "PRODUCT_868006": 79192.0
+        }
+      }
+    ]
+  },
+  {
+    "config": [
+      0,
+      5.5,
+      0.015
+    ],
+    "mean": 16903.0,
+    "results": [
+      {
+        "day": -2,
+        "status": "ok",
+        "pnl": 95814.0,
+        "sharpe": 51.04909979882103,
+        "max_drawdown": 920.0,
+        "own_trades": 651,
+        "ticks": 10000,
+        "timeouts": 0,
+        "max_tick_ms": 0.17316700000000002,
+        "trader_data_truncated": 0,
+        "pnl_by_product": {
+          "PRODUCT_062308": 16271.0,
+          "PRODUCT_868006": 79543.0
+        }
+      },
+      {
+        "day": -1,
+        "status": "ok",
+        "pnl": 96727.0,
+        "sharpe": 51.602443407455695,
+        "max_drawdown": 1016.0,
+        "own_trades": 669,
+        "ticks": 10000,
+        "timeouts": 0,
+        "max_tick_ms": 0.167542,
+        "trader_data_truncated": 0,
+        "pnl_by_product": {
+          "PRODUCT_062308": 17535.0,
+          "PRODUCT_868006": 79192.0
+        }
+      }
+    ]
+  },
+  {
+    "config": [
+      0,
+      5.5,
+      0.025
+    ],
+    "mean": 16781.0,
+    "results": [
+      {
+        "day": -2,
+        "status": "ok",
+        "pnl": 95897.0,
+        "sharpe": 56.37731030240531,
+        "max_drawdown": 892.0,
+        "own_trades": 650,
+        "ticks": 10000,
+        "timeouts": 0,
+        "max_tick_ms": 0.174375,
+        "trader_data_truncated": 0,
+        "pnl_by_product": {
+          "PRODUCT_062308": 16354.0,
+          "PRODUCT_868006": 79543.0
+        }
+      },
+      {
+        "day": -1,
+        "status": "ok",
+        "pnl": 96400.0,
+        "sharpe": 56.57374258159141,
+        "max_drawdown": 999.5,
+        "own_trades": 664,
+        "ticks": 10000,
+        "timeouts": 0,
+        "max_tick_ms": 0.16837500000000002,
+        "trader_data_truncated": 0,
+        "pnl_by_product": {
+          "PRODUCT_062308": 17208.0,
+          "PRODUCT_868006": 79192.0
+        }
+      }
+    ]
+  },
+  {
+    "config": [
+      1,
+      6,
+      0.015
+    ],
+    "mean": 16776.0,
+    "results": [
+      {
+        "day": -2,
+        "status": "ok",
+        "pnl": 95532.0,
+        "sharpe": 49.12930101808398,
+        "max_drawdown": 920.0,
+        "own_trades": 538,
+        "ticks": 10000,
+        "timeouts": 0,
+        "max_tick_ms": 0.184042,
+        "trader_data_truncated": 0,
+        "pnl_by_product": {
+          "PRODUCT_062308": 15989.0,
+          "PRODUCT_868006": 79543.0
+        }
+      },
+      {
+        "day": -1,
+        "status": "ok",
+        "pnl": 96755.0,
+        "sharpe": 54.430895169890704,
+        "max_drawdown": 1011.5,
+        "own_trades": 572,
+        "ticks": 10000,
+        "timeouts": 0,
+        "max_tick_ms": 0.19262500000000002,
+        "trader_data_truncated": 0,
+        "pnl_by_product": {
+          "PRODUCT_062308": 17563.0,
+          "PRODUCT_868006": 79192.0
+        }
+      }
+    ]
+  },
+  {
+    "config": [
+      1,
+      6,
+      0.025
+    ],
+    "mean": 16774.25,
+    "results": [
+      {
+        "day": -2,
+        "status": "ok",
+        "pnl": 95985.5,
+        "sharpe": 55.563952027413265,
+        "max_drawdown": 864.5,
+        "own_trades": 561,
+        "ticks": 10000,
+        "timeouts": 0,
+        "max_tick_ms": 0.17508300000000002,
+        "trader_data_truncated": 0,
+        "pnl_by_product": {
+          "PRODUCT_062308": 16442.5,
+          "PRODUCT_868006": 79543.0
+        }
+      },
+      {
+        "day": -1,
+        "status": "ok",
+        "pnl": 96298.0,
+        "sharpe": 60.169669538740195,
+        "max_drawdown": 1013.0,
+        "own_trades": 568,
+        "ticks": 10000,
+        "timeouts": 0,
+        "max_tick_ms": 0.212667,
+        "trader_data_truncated": 0,
+        "pnl_by_product": {
+          "PRODUCT_062308": 17106.0,
+          "PRODUCT_868006": 79192.0
+        }
+      }
+    ]
+  },
+  {
+    "config": [
+      0,
+      6.5,
+      0.025
+    ],
+    "mean": 16558.5,
+    "results": [
+      {
+        "day": -2,
+        "status": "ok",
+        "pnl": 96001.0,
+        "sharpe": 56.85053681333075,
+        "max_drawdown": 892.0,
+        "own_trades": 573,
+        "ticks": 10000,
+        "timeouts": 0,
+        "max_tick_ms": 0.196,
+        "trader_data_truncated": 0,
+        "pnl_by_product": {
+          "PRODUCT_062308": 16458.0,
+          "PRODUCT_868006": 79543.0
+        }
+      },
+      {
+        "day": -1,
+        "status": "ok",
+        "pnl": 95851.0,
+        "sharpe": 60.752302689883706,
+        "max_drawdown": 1040.0,
+        "own_trades": 584,
+        "ticks": 10000,
+        "timeouts": 0,
+        "max_tick_ms": 0.184083,
+        "trader_data_truncated": 0,
+        "pnl_by_product": {
+          "PRODUCT_062308": 16659.0,
+          "PRODUCT_868006": 79192.0
+        }
+      }
+    ]
+  },
+  {
+    "config": [
+      0,
+      6.5,
+      0.015
+    ],
+    "mean": 16521.0,
+    "results": [
+      {
+        "day": -2,
+        "status": "ok",
+        "pnl": 95699.0,
+        "sharpe": 50.11533927195478,
+        "max_drawdown": 920.0,
+        "own_trades": 565,
+        "ticks": 10000,
+        "timeouts": 0,
+        "max_tick_ms": 0.169542,
+        "trader_data_truncated": 0,
+        "pnl_by_product": {
+          "PRODUCT_062308": 16156.0,
+          "PRODUCT_868006": 79543.0
+        }
+      },
+      {
+        "day": -1,
+        "status": "ok",
+        "pnl": 96078.0,
+        "sharpe": 53.99107886421935,
+        "max_drawdown": 1031.0,
+        "own_trades": 590,
+        "ticks": 10000,
+        "timeouts": 0,
+        "max_tick_ms": 0.16825,
+        "trader_data_truncated": 0,
+        "pnl_by_product": {
+          "PRODUCT_062308": 16886.0,
+          "PRODUCT_868006": 79192.0
+        }
+      }
+    ]
+  },
+  {
+    "config": [
+      0,
+      6,
+      0.04
+    ],
+    "mean": 16519.75,
+    "results": [
+      {
+        "day": -2,
+        "status": "ok",
+        "pnl": 96006.5,
+        "sharpe": 62.97080253612585,
+        "max_drawdown": 845.5,
+        "own_trades": 622,
+        "ticks": 10000,
+        "timeouts": 0,
+        "max_tick_ms": 0.197166,
+        "trader_data_truncated": 0,
+        "pnl_by_product": {
+          "PRODUCT_062308": 16463.5,
+          "PRODUCT_868006": 79543.0
+        }
+      },
+      {
+        "day": -1,
+        "status": "ok",
+        "pnl": 95768.0,
+        "sharpe": 62.32017932040609,
+        "max_drawdown": 1028.0,
+        "own_trades": 634,
+        "ticks": 10000,
+        "timeouts": 0,
+        "max_tick_ms": 0.16775,
+        "trader_data_truncated": 0,
+        "pnl_by_product": {
+          "PRODUCT_062308": 16576.0,
+          "PRODUCT_868006": 79192.0
+        }
+      }
+    ]
+  },
+  {
+    "config": [
+      1,
+      5.5,
+      0.015
+    ],
+    "mean": 16500.0,
+    "results": [
+      {
+        "day": -2,
+        "status": "ok",
+        "pnl": 95282.0,
+        "sharpe": 52.26259824897689,
+        "max_drawdown": 882.5,
+        "own_trades": 562,
+        "ticks": 10000,
+        "timeouts": 0,
+        "max_tick_ms": 0.172958,
+        "trader_data_truncated": 0,
+        "pnl_by_product": {
+          "PRODUCT_062308": 15739.0,
+          "PRODUCT_868006": 79543.0
+        }
+      },
+      {
+        "day": -1,
+        "status": "ok",
+        "pnl": 96453.0,
+        "sharpe": 55.0588944851429,
+        "max_drawdown": 990.5,
+        "own_trades": 600,
+        "ticks": 10000,
+        "timeouts": 0,
+        "max_tick_ms": 0.176959,
+        "trader_data_truncated": 0,
+        "pnl_by_product": {
+          "PRODUCT_062308": 17261.0,
+          "PRODUCT_868006": 79192.0
+        }
+      }
+    ]
+  },
+  {
+    "config": [
+      1,
+      5.5,
+      0.025
+    ],
+    "mean": 16470.5,
+    "results": [
+      {
+        "day": -2,
+        "status": "ok",
+        "pnl": 95608.0,
+        "sharpe": 57.92034706426334,
+        "max_drawdown": 864.5,
+        "own_trades": 580,
+        "ticks": 10000,
+        "timeouts": 0,
+        "max_tick_ms": 0.171125,
+        "trader_data_truncated": 0,
+        "pnl_by_product": {
+          "PRODUCT_062308": 16065.0,
+          "PRODUCT_868006": 79543.0
+        }
+      },
+      {
+        "day": -1,
+        "status": "ok",
+        "pnl": 96068.0,
+        "sharpe": 57.449293286900826,
+        "max_drawdown": 999.5,
+        "own_trades": 591,
+        "ticks": 10000,
+        "timeouts": 0,
+        "max_tick_ms": 0.17316700000000002,
+        "trader_data_truncated": 0,
+        "pnl_by_product": {
+          "PRODUCT_062308": 16876.0,
+          "PRODUCT_868006": 79192.0
+        }
+      }
+    ]
+  },
+  {
+    "config": [
+      1,
+      6.5,
+      0.025
+    ],
+    "mean": 16414.5,
+    "results": [
+      {
+        "day": -2,
+        "status": "ok",
+        "pnl": 95674.0,
+        "sharpe": 56.04566988550285,
+        "max_drawdown": 901.0,
+        "own_trades": 528,
+        "ticks": 10000,
+        "timeouts": 0,
+        "max_tick_ms": 0.17533300000000002,
+        "trader_data_truncated": 0,
+        "pnl_by_product": {
+          "PRODUCT_062308": 16131.0,
+          "PRODUCT_868006": 79543.0
+        }
+      },
+      {
+        "day": -1,
+        "status": "ok",
+        "pnl": 95890.0,
+        "sharpe": 60.68493815878843,
+        "max_drawdown": 1052.0,
+        "own_trades": 538,
+        "ticks": 10000,
+        "timeouts": 0,
+        "max_tick_ms": 0.181625,
+        "trader_data_truncated": 0,
+        "pnl_by_product": {
+          "PRODUCT_062308": 16698.0,
+          "PRODUCT_868006": 79192.0
+        }
+      }
+    ]
+  },
+  {
+    "config": [
+      1,
+      6,
+      0.04
+    ],
+    "mean": 16305.75,
+    "results": [
+      {
+        "day": -2,
+        "status": "ok",
+        "pnl": 95858.5,
+        "sharpe": 63.11255560059298,
+        "max_drawdown": 831.5,
+        "own_trades": 560,
+        "ticks": 10000,
+        "timeouts": 0,
+        "max_tick_ms": 0.184209,
+        "trader_data_truncated": 0,
+        "pnl_by_product": {
+          "PRODUCT_062308": 16315.5,
+          "PRODUCT_868006": 79543.0
+        }
+      },
+      {
+        "day": -1,
+        "status": "ok",
+        "pnl": 95488.0,
+        "sharpe": 62.462517225987845,
+        "max_drawdown": 1031.0,
+        "own_trades": 564,
+        "ticks": 10000,
+        "timeouts": 0,
+        "max_tick_ms": 0.206541,
+        "trader_data_truncated": 0,
+        "pnl_by_product": {
+          "PRODUCT_062308": 16296.0,
+          "PRODUCT_868006": 79192.0
+        }
+      }
+    ]
+  },
+  {
+    "config": [
+      0,
+      5.5,
+      0.04
+    ],
+    "mean": 16302.0,
+    "results": [
+      {
+        "day": -2,
+        "status": "ok",
+        "pnl": 95674.0,
+        "sharpe": 61.781556766619445,
+        "max_drawdown": 892.0,
+        "own_trades": 657,
+        "ticks": 10000,
+        "timeouts": 0,
+        "max_tick_ms": 0.17541700000000002,
+        "trader_data_truncated": 0,
+        "pnl_by_product": {
+          "PRODUCT_062308": 16131.0,
+          "PRODUCT_868006": 79543.0
+        }
+      },
+      {
+        "day": -1,
+        "status": "ok",
+        "pnl": 95665.0,
+        "sharpe": 60.837887476131485,
+        "max_drawdown": 1019.0,
+        "own_trades": 671,
+        "ticks": 10000,
+        "timeouts": 0,
+        "max_tick_ms": 0.176084,
+        "trader_data_truncated": 0,
+        "pnl_by_product": {
+          "PRODUCT_062308": 16473.0,
+          "PRODUCT_868006": 79192.0
+        }
+      }
+    ]
+  },
+  {
+    "config": [
+      1,
+      5.5,
+      0.04
+    ],
+    "mean": 16179.0,
+    "results": [
+      {
+        "day": -2,
+        "status": "ok",
+        "pnl": 95613.0,
+        "sharpe": 63.959967230401766,
+        "max_drawdown": 838.5,
+        "own_trades": 580,
+        "ticks": 10000,
+        "timeouts": 0,
+        "max_tick_ms": 0.16958399999999998,
+        "trader_data_truncated": 0,
+        "pnl_by_product": {
+          "PRODUCT_062308": 16070.0,
+          "PRODUCT_868006": 79543.0
+        }
+      },
+      {
+        "day": -1,
+        "status": "ok",
+        "pnl": 95480.0,
+        "sharpe": 61.68461105306491,
+        "max_drawdown": 1023.5,
+        "own_trades": 585,
+        "ticks": 10000,
+        "timeouts": 0,
+        "max_tick_ms": 0.171042,
+        "trader_data_truncated": 0,
+        "pnl_by_product": {
+          "PRODUCT_062308": 16288.0,
+          "PRODUCT_868006": 79192.0
+        }
+      }
+    ]
+  },
+  {
+    "config": [
+      1,
+      6.5,
+      0.04
+    ],
+    "mean": 16139.25,
+    "results": [
+      {
+        "day": -2,
+        "status": "ok",
+        "pnl": 95667.5,
+        "sharpe": 64.03362292269753,
+        "max_drawdown": 856.0,
+        "own_trades": 532,
+        "ticks": 10000,
+        "timeouts": 0,
+        "max_tick_ms": 0.20450000000000002,
+        "trader_data_truncated": 0,
+        "pnl_by_product": {
+          "PRODUCT_062308": 16124.5,
+          "PRODUCT_868006": 79543.0
+        }
+      },
+      {
+        "day": -1,
+        "status": "ok",
+        "pnl": 95346.0,
+        "sharpe": 61.609329542783236,
+        "max_drawdown": 1040.0,
+        "own_trades": 534,
+        "ticks": 10000,
+        "timeouts": 0,
+        "max_tick_ms": 0.169958,
+        "trader_data_truncated": 0,
+        "pnl_by_product": {
+          "PRODUCT_062308": 16154.0,
+          "PRODUCT_868006": 79192.0
+        }
+      }
+    ]
+  },
+  {
+    "config": [
+      0,
+      6.5,
+      0.04
+    ],
+    "mean": 16118.5,
+    "results": [
+      {
+        "day": -2,
+        "status": "ok",
+        "pnl": 95605.0,
+        "sharpe": 64.1067662024457,
+        "max_drawdown": 837.0,
+        "own_trades": 577,
+        "ticks": 10000,
+        "timeouts": 0,
+        "max_tick_ms": 0.17508300000000002,
+        "trader_data_truncated": 0,
+        "pnl_by_product": {
+          "PRODUCT_062308": 16062.0,
+          "PRODUCT_868006": 79543.0
+        }
+      },
+      {
+        "day": -1,
+        "status": "ok",
+        "pnl": 95367.0,
+        "sharpe": 61.56987434867286,
+        "max_drawdown": 1037.0,
+        "own_trades": 581,
+        "ticks": 10000,
+        "timeouts": 0,
+        "max_tick_ms": 0.178708,
+        "trader_data_truncated": 0,
+        "pnl_by_product": {
+          "PRODUCT_062308": 16175.0,
+          "PRODUCT_868006": 79192.0
+        }
+      }
+    ]
+  },
+  {
+    "config": [
+      2,
+      5.5,
+      0.015
+    ],
+    "mean": 16053.25,
+    "results": [
+      {
+        "day": -2,
+        "status": "ok",
+        "pnl": 95008.5,
+        "sharpe": 49.90655850507145,
+        "max_drawdown": 920.0,
+        "own_trades": 500,
+        "ticks": 10000,
+        "timeouts": 0,
+        "max_tick_ms": 0.316875,
+        "trader_data_truncated": 0,
+        "pnl_by_product": {
+          "PRODUCT_062308": 15465.5,
+          "PRODUCT_868006": 79543.0
+        }
+      },
+      {
+        "day": -1,
+        "status": "ok",
+        "pnl": 95833.0,
+        "sharpe": 55.56174842219191,
+        "max_drawdown": 986.0,
+        "own_trades": 523,
+        "ticks": 10000,
+        "timeouts": 0,
+        "max_tick_ms": 0.291292,
+        "trader_data_truncated": 0,
+        "pnl_by_product": {
+          "PRODUCT_062308": 16641.0,
+          "PRODUCT_868006": 79192.0
+        }
+      }
+    ]
+  },
+  {
+    "config": [
+      2,
+      6,
+      0.025
+    ],
+    "mean": 16052.75,
+    "results": [
+      {
+        "day": -2,
+        "status": "ok",
+        "pnl": 95449.5,
+        "sharpe": 54.72615956577833,
+        "max_drawdown": 906.0,
+        "own_trades": 482,
+        "ticks": 10000,
+        "timeouts": 0,
+        "max_tick_ms": 0.170791,
+        "trader_data_truncated": 0,
+        "pnl_by_product": {
+          "PRODUCT_062308": 15906.5,
+          "PRODUCT_868006": 79543.0
+        }
+      },
+      {
+        "day": -1,
+        "status": "ok",
+        "pnl": 95391.0,
+        "sharpe": 56.24568740440915,
+        "max_drawdown": 1013.0,
+        "own_trades": 481,
+        "ticks": 10000,
+        "timeouts": 0,
+        "max_tick_ms": 0.300542,
+        "trader_data_truncated": 0,
+        "pnl_by_product": {
+          "PRODUCT_062308": 16199.0,
+          "PRODUCT_868006": 79192.0
+        }
+      }
+    ]
+  },
+  {
+    "config": [
+      2,
+      6,
+      0.015
+    ],
+    "mean": 16041.25,
+    "results": [
+      {
+        "day": -2,
+        "status": "ok",
+        "pnl": 95215.5,
+        "sharpe": 47.95971759366138,
+        "max_drawdown": 1026.0,
+        "own_trades": 470,
+        "ticks": 10000,
+        "timeouts": 0,
+        "max_tick_ms": 0.179791,
+        "trader_data_truncated": 0,
+        "pnl_by_product": {
+          "PRODUCT_062308": 15672.5,
+          "PRODUCT_868006": 79543.0
+        }
+      },
+      {
+        "day": -1,
+        "status": "ok",
+        "pnl": 95602.0,
+        "sharpe": 53.09561414912869,
+        "max_drawdown": 1007.0,
+        "own_trades": 485,
+        "ticks": 10000,
+        "timeouts": 0,
+        "max_tick_ms": 0.18120899999999998,
+        "trader_data_truncated": 0,
+        "pnl_by_product": {
+          "PRODUCT_062308": 16410.0,
+          "PRODUCT_868006": 79192.0
+        }
+      }
+    ]
+  },
+  {
+    "config": [
+      1,
+      6.5,
+      0.015
+    ],
+    "mean": 16002.5,
+    "results": [
+      {
+        "day": -2,
+        "status": "ok",
+        "pnl": 94651.0,
+        "sharpe": 49.37712992101146,
+        "max_drawdown": 966.0,
+        "own_trades": 488,
+        "ticks": 10000,
+        "timeouts": 0,
+        "max_tick_ms": 0.17845799999999998,
+        "trader_data_truncated": 0,
+        "pnl_by_product": {
+          "PRODUCT_062308": 15108.0,
+          "PRODUCT_868006": 79543.0
+        }
+      },
+      {
+        "day": -1,
+        "status": "ok",
+        "pnl": 96089.0,
+        "sharpe": 54.51692319239165,
+        "max_drawdown": 1029.5,
+        "own_trades": 530,
+        "ticks": 10000,
+        "timeouts": 0,
+        "max_tick_ms": 0.26087499999999997,
+        "trader_data_truncated": 0,
+        "pnl_by_product": {
+          "PRODUCT_062308": 16897.0,
+          "PRODUCT_868006": 79192.0
+        }
+      }
+    ]
+  },
+  {
+    "config": [
+      2,
+      5.5,
+      0.025
+    ],
+    "mean": 15913.0,
+    "results": [
+      {
+        "day": -2,
+        "status": "ok",
+        "pnl": 95146.0,
+        "sharpe": 54.7769673182669,
+        "max_drawdown": 896.0,
+        "own_trades": 504,
+        "ticks": 10000,
+        "timeouts": 0,
+        "max_tick_ms": 0.27608299999999997,
+        "trader_data_truncated": 0,
+        "pnl_by_product": {
+          "PRODUCT_062308": 15603.0,
+          "PRODUCT_868006": 79543.0
+        }
+      },
+      {
+        "day": -1,
+        "status": "ok",
+        "pnl": 95415.0,
+        "sharpe": 57.40649680340279,
+        "max_drawdown": 989.0,
+        "own_trades": 517,
+        "ticks": 10000,
+        "timeouts": 0,
+        "max_tick_ms": 0.173333,
+        "trader_data_truncated": 0,
+        "pnl_by_product": {
+          "PRODUCT_062308": 16223.0,
+          "PRODUCT_868006": 79192.0
+        }
+      }
+    ]
+  },
+  {
+    "config": [
+      2,
+      6,
+      0.04
+    ],
+    "mean": 15857.5,
+    "results": [
+      {
+        "day": -2,
+        "status": "ok",
+        "pnl": 95459.0,
+        "sharpe": 62.92912452440496,
+        "max_drawdown": 859.5,
+        "own_trades": 489,
+        "ticks": 10000,
+        "timeouts": 0,
+        "max_tick_ms": 0.174833,
+        "trader_data_truncated": 0,
+        "pnl_by_product": {
+          "PRODUCT_062308": 15916.0,
+          "PRODUCT_868006": 79543.0
+        }
+      },
+      {
+        "day": -1,
+        "status": "ok",
+        "pnl": 94991.0,
+        "sharpe": 62.935978088847975,
+        "max_drawdown": 1025.0,
+        "own_trades": 489,
+        "ticks": 10000,
+        "timeouts": 0,
+        "max_tick_ms": 0.20841600000000002,
+        "trader_data_truncated": 0,
+        "pnl_by_product": {
+          "PRODUCT_062308": 15799.0,
+          "PRODUCT_868006": 79192.0
+        }
+      }
+    ]
+  },
+  {
+    "config": [
+      2,
+      5.5,
+      0.04
+    ],
+    "mean": 15685.0,
+    "results": [
+      {
+        "day": -2,
+        "status": "ok",
+        "pnl": 94997.0,
+        "sharpe": 62.518366510609766,
+        "max_drawdown": 864.5,
+        "own_trades": 515,
+        "ticks": 10000,
+        "timeouts": 0,
+        "max_tick_ms": 0.16729200000000002,
+        "trader_data_truncated": 0,
+        "pnl_by_product": {
+          "PRODUCT_062308": 15454.0,
+          "PRODUCT_868006": 79543.0
+        }
+      },
+      {
+        "day": -1,
+        "status": "ok",
+        "pnl": 95108.0,
+        "sharpe": 61.35613891341387,
+        "max_drawdown": 1014.5,
+        "own_trades": 520,
+        "ticks": 10000,
+        "timeouts": 0,
+        "max_tick_ms": 0.172625,
+        "trader_data_truncated": 0,
+        "pnl_by_product": {
+          "PRODUCT_062308": 15916.0,
+          "PRODUCT_868006": 79192.0
+        }
+      }
+    ]
+  },
+  {
+    "config": [
+      2,
+      6.5,
+      0.025
+    ],
+    "mean": 15539.25,
+    "results": [
+      {
+        "day": -2,
+        "status": "ok",
+        "pnl": 95005.5,
+        "sharpe": 55.462853980754055,
+        "max_drawdown": 950.0,
+        "own_trades": 444,
+        "ticks": 10000,
+        "timeouts": 0,
+        "max_tick_ms": 0.18604099999999998,
+        "trader_data_truncated": 0,
+        "pnl_by_product": {
+          "PRODUCT_062308": 15462.5,
+          "PRODUCT_868006": 79543.0
+        }
+      },
+      {
+        "day": -1,
+        "status": "ok",
+        "pnl": 94808.0,
+        "sharpe": 56.71105231580278,
+        "max_drawdown": 1037.0,
+        "own_trades": 433,
+        "ticks": 10000,
+        "timeouts": 0,
+        "max_tick_ms": 0.182833,
+        "trader_data_truncated": 0,
+        "pnl_by_product": {
+          "PRODUCT_062308": 15616.0,
+          "PRODUCT_868006": 79192.0
+        }
+      }
+    ]
+  },
+  {
+    "config": [
+      2,
+      6.5,
+      0.015
+    ],
+    "mean": 15059.5,
+    "results": [
+      {
+        "day": -2,
+        "status": "ok",
+        "pnl": 93795.0,
+        "sharpe": 47.06399367868169,
+        "max_drawdown": 1046.0,
+        "own_trades": 411,
+        "ticks": 10000,
+        "timeouts": 0,
+        "max_tick_ms": 0.172458,
+        "trader_data_truncated": 0,
+        "pnl_by_product": {
+          "PRODUCT_062308": 14252.0,
+          "PRODUCT_868006": 79543.0
+        }
+      },
+      {
+        "day": -1,
+        "status": "ok",
+        "pnl": 95059.0,
+        "sharpe": 53.59418471138365,
+        "max_drawdown": 1029.5,
+        "own_trades": 436,
+        "ticks": 10000,
+        "timeouts": 0,
+        "max_tick_ms": 0.189791,
+        "trader_data_truncated": 0,
+        "pnl_by_product": {
+          "PRODUCT_062308": 15867.0,
+          "PRODUCT_868006": 79192.0
+        }
+      }
+    ]
+  },
+  {
+    "config": [
+      2,
+      6.5,
+      0.04
+    ],
+    "mean": 15029.75,
+    "results": [
+      {
+        "day": -2,
+        "status": "ok",
+        "pnl": 94668.5,
+        "sharpe": 62.60569860982752,
+        "max_drawdown": 859.5,
+        "own_trades": 446,
+        "ticks": 10000,
+        "timeouts": 0,
+        "max_tick_ms": 0.1695,
+        "trader_data_truncated": 0,
+        "pnl_by_product": {
+          "PRODUCT_062308": 15125.5,
+          "PRODUCT_868006": 79543.0
+        }
+      },
+      {
+        "day": -1,
+        "status": "ok",
+        "pnl": 94126.0,
+        "sharpe": 61.44589841171129,
+        "max_drawdown": 1043.0,
+        "own_trades": 433,
+        "ticks": 10000,
+        "timeouts": 0,
+        "max_tick_ms": 0.172625,
+        "trader_data_truncated": 0,
+        "pnl_by_product": {
+          "PRODUCT_062308": 14934.0,
+          "PRODUCT_868006": 79192.0
+        }
+      }
+    ]
+  }
+]

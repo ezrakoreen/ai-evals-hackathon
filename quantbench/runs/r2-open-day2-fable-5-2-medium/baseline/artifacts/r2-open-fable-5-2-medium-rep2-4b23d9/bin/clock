@@ -1,0 +1,8 @@
+#!/bin/sh
+start=1796508845
+limit=900
+now=$(date +%s)
+used=$((now-start))
+left=$((limit-used))
+[ $left -lt 0 ] && left=0
+printf "elapsed %dm%02ds, remaining %dm%02ds of %dm\n" $((used/60)) $((used%60)) $((left/60)) $((left%60)) $((limit/60))
