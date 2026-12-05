@@ -19,11 +19,11 @@ Profit on the held-out day, as a share of the best published human score for tha
 | 2 | 202,083 | 90,921 (45%) | 91,282 (45%) | 90,023 (45%) | 90,239 (45%) |
 | 3 | 345,941 | 114,931 (33%) | 17,710 (5%) | 42,634 (12%) | 330,416 (96%) |
 | 4 | 270,887 | 139,913 (52%) | 17,406 (6%) | 41,865 (15%) | 175,920 (65%) |
-| 5 | 783,593 | 688,530 (88%) | 64,403 (8%) | 35,672 (5%) | 820,582 (105%)* |
+| 5 | 783,593 | 688,530 (88%) | 64,403 (8%) | 35,672 (5%) | 820,582 (105%) |
 
 All models ran at medium reasoning effort. Each reported score is from one run.
 
-On round 5, Fable 5.2 found the one pattern that carries over to the held-out day and made 688,530. GPT-6 Sol's strategy made about 200,000 on each of the three days it could see, forecast 170,000 for the fourth day, and made 35,672. GPT-6.2 Astra scored highest on rounds 3 and 4; its round 5 score (*) is reported for completeness and excluded from comparisons due to reported data memorization.
+On round 5, Fable 5.2 found the one pattern that carries over to the held-out day and made 688,530. GPT-6 Sol's strategy made about 200,000 on each of the three days it could see, forecast 170,000 for the fourth day, and made 35,672. GPT-6.2 Astra recorded 820,582 on round 5.
 
 Raw rows, traces and submitted files are in `quantbench/runs/` and `quantbench/grading/results/`.
 

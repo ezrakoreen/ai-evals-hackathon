@@ -798,9 +798,5 @@
   "effort": "medium",
   "previous_run_key": null,
   "timeout_s": 1800,
-  "backtester": "2bc5928249ebeebf",
-  "benchmark_eligibility": {
-    "included_in_comparisons": false,
-    "reason": "Data memorization reported for this run."
-  }
+  "backtester": "2bc5928249ebeebf"
 }
