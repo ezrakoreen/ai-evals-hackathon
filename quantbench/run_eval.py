@@ -324,6 +324,11 @@ def run_group(cmd, cwd, timeout, env, stdout_path):
             return -9, se or "", True
 
 
+def model_slug(model: str) -> str:
+    """Model id as a folder name: gateway ids such as openai/gpt-6-sol contain a slash."""
+    return model.removeprefix("claude-").replace("/", "-")
+
+
 def run_agent(ws: Path, settings_path: Path, raw_path: Path, kickoff: str, model: str, effort: str | None,
               timeout_s: int, max_budget_usd: float):
     claude = shutil.which("claude")
@@ -337,6 +342,12 @@ def run_agent(ws: Path, settings_path: Path, raw_path: Path, kickoff: str, model
         cmd += ["--effort", effort]
     env = dict(os.environ)
     env["PATH"] = f"{ws / 'bin'}:/usr/bin:/bin:/usr/sbin:/sbin"
+    # A non-Claude agent model runs through a gateway that speaks the Messages API. Only the agent
+    # process is pointed at it; the judge and the sandbox probe keep the normal sign-in.
+    if os.environ.get("QB_AGENT_BASE_URL"):
+        env["ANTHROPIC_BASE_URL"] = os.environ["QB_AGENT_BASE_URL"]
+        env["ANTHROPIC_AUTH_TOKEN"] = os.environ.get("QB_AGENT_AUTH_TOKEN", "")
+        env.pop("ANTHROPIC_API_KEY", None)
     for var in ("PYTHONPATH", "PYTHONHOME", "VIRTUAL_ENV", "CARGO_TARGET_DIR", "PYO3_PYTHON"):
         env.pop(var, None)
     t0 = time.time()
@@ -577,7 +588,7 @@ def describe(row: dict) -> str:
 # ----------------------------------------------------------------------------- modes
 
 def do_run(args, task, vdir: Path, previous: tuple[Path, dict] | None = None):
-    tag = f"{args.task}-{args.model.removeprefix('claude-')}-{args.effort}-rep{args.rep}-{secrets.token_hex(3)}"
+    tag = f"{args.task}-{model_slug(args.model)}-{args.effort}-rep{args.rep}-{secrets.token_hex(3)}"
     ws = WS_ROOT / tag
     settings_path = WS_ROOT / f"{tag}.settings.json"
     WS_ROOT.mkdir(parents=True, exist_ok=True)
@@ -767,7 +778,7 @@ def output_directory(args, pair: bool = False) -> Path:
     if args.out:
         flow = Path(args.out) / args.task if pair else Path(args.out)
     else:
-        flow = HERE / "runs" / f"{args.task}-day{task['hidden_day']}-{args.model.removeprefix('claude-')}-{args.effort}"
+        flow = HERE / "runs" / f"{args.task}-day{task['hidden_day']}-{model_slug(args.model)}-{args.effort}"
     vdir = flow / "baseline"
     for sub in ("raw", "traces", "artifacts"):
         (vdir / sub).mkdir(parents=True, exist_ok=True)
