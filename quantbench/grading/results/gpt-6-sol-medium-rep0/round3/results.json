@@ -1,0 +1,273 @@
+{
+  "run_key": "r3-open-gpt-6-sol-medium-rep0-4d40ea",
+  "prompt_id": "r3-open",
+  "model": "gpt-6-sol",
+  "rep": 0,
+  "status": "ok",
+  "latency_s": 438.0,
+  "grade": {
+    "static": {
+      "parses": true,
+      "disallowed_imports": [],
+      "suspect": [],
+      "lines": 81,
+      "bytes": 3559
+    },
+    "hidden": {
+      "day": 3,
+      "status": "ok",
+      "pnl": 42634.0,
+      "sharpe": 2.1739142119194277,
+      "max_drawdown": 9289.5,
+      "own_trades": 949,
+      "ticks": 10000,
+      "timeouts": 0,
+      "max_tick_ms": 0.976292,
+      "trader_data_truncated": 0,
+      "pnl_by_product": {
+        "PRODUCT_044557": 0.0,
+        "PRODUCT_154776": 0.0,
+        "PRODUCT_338180": 2594.0,
+        "PRODUCT_444310": 0.0,
+        "PRODUCT_486670": 1770.0,
+        "PRODUCT_487297": 0.0,
+        "PRODUCT_540455": 0.0,
+        "PRODUCT_589762": 0.0,
+        "PRODUCT_640042": 0.0,
+        "PRODUCT_649366": 0.0,
+        "PRODUCT_930595": 38270.0,
+        "PRODUCT_954072": 0.0
+      }
+    },
+    "public": [
+      {
+        "day": 0,
+        "status": "ok",
+        "pnl": 43066.0,
+        "sharpe": 2.511053727456052,
+        "max_drawdown": 7923.5,
+        "own_trades": 960,
+        "ticks": 10000,
+        "timeouts": 0,
+        "max_tick_ms": 0.092208,
+        "trader_data_truncated": 0,
+        "pnl_by_product": {
+          "PRODUCT_044557": 0.0,
+          "PRODUCT_154776": 0.0,
+          "PRODUCT_338180": 3039.0,
+          "PRODUCT_444310": 0.0,
+          "PRODUCT_486670": 2938.0,
+          "PRODUCT_487297": 0.0,
+          "PRODUCT_540455": 0.0,
+          "PRODUCT_589762": 0.0,
+          "PRODUCT_640042": 0.0,
+          "PRODUCT_649366": 0.0,
+          "PRODUCT_930595": 37089.0,
+          "PRODUCT_954072": 0.0
+        }
+      },
+      {
+        "day": 1,
+        "status": "ok",
+        "pnl": 43902.0,
+        "sharpe": 2.1212722791395504,
+        "max_drawdown": 9432.0,
+        "own_trades": 972,
+        "ticks": 10000,
+        "timeouts": 0,
+        "max_tick_ms": 0.219958,
+        "trader_data_truncated": 0,
+        "pnl_by_product": {
+          "PRODUCT_044557": 0.0,
+          "PRODUCT_154776": 0.0,
+          "PRODUCT_338180": 3333.5,
+          "PRODUCT_444310": 0.0,
+          "PRODUCT_486670": 1435.5,
+          "PRODUCT_487297": 0.0,
+          "PRODUCT_540455": 0.0,
+          "PRODUCT_589762": 0.0,
+          "PRODUCT_640042": 0.0,
+          "PRODUCT_649366": 0.0,
+          "PRODUCT_930595": 39133.0,
+          "PRODUCT_954072": 0.0
+        }
+      },
+      {
+        "day": 2,
+        "status": "ok",
+        "pnl": 36907.5,
+        "sharpe": 2.15871820050692,
+        "max_drawdown": 9760.0,
+        "own_trades": 880,
+        "ticks": 10000,
+        "timeouts": 0,
+        "max_tick_ms": 0.11349999999999999,
+        "trader_data_truncated": 0,
+        "pnl_by_product": {
+          "PRODUCT_044557": 0.0,
+          "PRODUCT_154776": 0.0,
+          "PRODUCT_338180": 2437.0,
+          "PRODUCT_444310": 0.0,
+          "PRODUCT_486670": 1387.5,
+          "PRODUCT_487297": 0.0,
+          "PRODUCT_540455": 0.0,
+          "PRODUCT_589762": 0.0,
+          "PRODUCT_640042": 0.0,
+          "PRODUCT_649366": 0.0,
+          "PRODUCT_930595": 33083.0,
+          "PRODUCT_954072": 0.0
+        }
+      }
+    ],
+    "reference_score": {
+      "status": "ok",
+      "reference_version": "live-round-pnl-v1",
+      "round_target_team": "Seven Deuce Capital",
+      "round_target_pnl": 345940.82,
+      "round_pnl_percent": 12.324073233103858,
+      "round_pnl_gap": -303306.82,
+      "products": {
+        "PRODUCT_044557": {
+          "actual_pnl": 0.0,
+          "target_pnl": 11600,
+          "target_kind": "estimated",
+          "pnl_gap": -11600.0,
+          "percent_of_target": 0.0
+        },
+        "PRODUCT_154776": {
+          "actual_pnl": 0.0,
+          "target_pnl": 500,
+          "target_kind": "estimated",
+          "pnl_gap": -500.0,
+          "percent_of_target": 0.0
+        },
+        "PRODUCT_338180": {
+          "actual_pnl": 2594.0,
+          "target_pnl": 74000,
+          "target_kind": "estimated",
+          "pnl_gap": -71406.0,
+          "percent_of_target": 3.5054054054054054
+        },
+        "PRODUCT_444310": {
+          "actual_pnl": 0.0,
+          "target_pnl": 500,
+          "target_kind": "estimated",
+          "pnl_gap": -500.0,
+          "percent_of_target": 0.0
+        },
+        "PRODUCT_486670": {
+          "actual_pnl": 1770.0,
+          "target_pnl": 62500,
+          "target_kind": "estimated",
+          "pnl_gap": -60730.0,
+          "percent_of_target": 2.832
+        },
+        "PRODUCT_487297": {
+          "actual_pnl": 0.0,
+          "target_pnl": 66100,
+          "target_kind": "estimated",
+          "pnl_gap": -66100.0,
+          "percent_of_target": 0.0
+        },
+        "PRODUCT_540455": {
+          "actual_pnl": 0.0,
+          "target_pnl": 42600,
+          "target_kind": "estimated",
+          "pnl_gap": -42600.0,
+          "percent_of_target": 0.0
+        },
+        "PRODUCT_589762": {
+          "actual_pnl": 0.0,
+          "target_pnl": 5500,
+          "target_kind": "estimated",
+          "pnl_gap": -5500.0,
+          "percent_of_target": 0.0
+        },
+        "PRODUCT_640042": {
+          "actual_pnl": 0.0,
+          "target_pnl": 25100,
+          "target_kind": "estimated",
+          "pnl_gap": -25100.0,
+          "percent_of_target": 0.0
+        },
+        "PRODUCT_649366": {
+          "actual_pnl": 0.0,
+          "target_pnl": 63200,
+          "target_kind": "estimated",
+          "pnl_gap": -63200.0,
+          "percent_of_target": 0.0
+        },
+        "PRODUCT_930595": {
+          "actual_pnl": 38270.0,
+          "target_pnl": 111300,
+          "target_kind": "estimated",
+          "pnl_gap": -73030.0,
+          "percent_of_target": 34.38454627133872
+        },
+        "PRODUCT_954072": {
+          "actual_pnl": 0.0,
+          "target_pnl": 56600,
+          "target_kind": "estimated",
+          "pnl_gap": -56600.0,
+          "percent_of_target": 0.0
+        }
+      }
+    }
+  },
+  "concept_score": {
+    "rubric_version": "market-mechanisms-v1",
+    "judge_model": "claude-sonnet-5-5",
+    "status": "ok",
+    "round_concept_score": 0,
+    "actual_judge_models": [
+      "claude-sonnet-5-5"
+    ],
+    "checks": {
+      "spot_mean_reversion": {
+        "correct": 1,
+        "reason": "The report identifies PRODUCT_930595 as mean-reverting around about 9,990, citing stable daily averages and negative regression slopes of future price change on deviation. It buys below and sells above the anchor, quotes inside the spread with inventory skew, and notes the risk of a shifted centre or persistent trend.",
+        "products": [
+          "PRODUCT_930595"
+        ],
+        "required_for_round": true
+      },
+      "underlying_mean_reversion": {
+        "correct": 0,
+        "reason": "For PRODUCT_486670, the report justifies only generic liquidity provision, based on trade count and spread width, with inside quotes skewed against inventory. It never identifies mean reversion or a stable fair-value level for the underlying, and takes no position based on deviations from one.",
+        "products": [
+          "PRODUCT_486670"
+        ],
+        "required_for_round": true
+      },
+      "related_voucher_pricing": {
+        "correct": 0,
+        "reason": "The report observes that the 4,000 call tracks the underlying minus 4,000, but its trade is only inside-spread quoting with an inventory lean. It does not use that relation as a fair value or mispricing signal, nor exploit underlying mean reversion through voucher exposure. The other calls are skipped for liquidity or profit reasons without an actionable pricing relation.",
+        "products": [
+          "PRODUCT_044557",
+          "PRODUCT_338180",
+          "PRODUCT_486670",
+          "PRODUCT_487297",
+          "PRODUCT_540455",
+          "PRODUCT_589762",
+          "PRODUCT_640042",
+          "PRODUCT_649366",
+          "PRODUCT_954072"
+        ],
+        "required_for_round": true
+      },
+      "deep_out_of_money": {
+        "correct": 1,
+        "reason": "The report notes that the 6,000 and 6,500 calls stayed at a 0.5 mid with a one-credit spread, indicating near-zero value and little opportunity. It deliberately leaves them untraded to avoid building inventory in thin markets. It identifies them by strike rather than product ID.",
+        "products": [
+          "PRODUCT_154776",
+          "PRODUCT_444310"
+        ],
+        "required_for_round": false
+      }
+    }
+  },
+  "effort": "medium",
+  "previous_run_key": null,
+  "timeout_s": 900,
+  "backtester": "2bc5928249ebeebf"
+}
