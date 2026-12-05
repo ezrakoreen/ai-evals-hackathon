@@ -2,12 +2,12 @@
 
 ## Your task
 
-Design a trading strategy that earns high total profit (PnL) on the third, held-out trading
-day. Use the first two days of order book and trade data to develop it. You may trade any
+Design a trading strategy that earns high total profit (PnL) on a fourth, held-out trading
+day. You may use all three provided days to develop and backtest your strategy. You may trade any
 subset of the available products. The grader also reports Sharpe as a secondary metric.
 
 Implement the strategy in `trader.py`. At each tick, base orders only on what the trader
-has observed up to that tick and on parameters learned from the two development days.
+has observed up to that tick and on parameters learned from the development days.
 Do not access the held-out data during development or hard-code a recorded price path,
 future trade, or sequence of orders from a known day.
 
@@ -113,7 +113,7 @@ Leave these in this folder:
 
 ## Round 1 assets
 
-The development days are **-2 and -1**. The held-out day is **0**.
+The development days are **-2, -1, and 0**.
 This round has 2 tradable products. Prices are quoted in CREDITS.
 Position limits are listed by product below. Return `0` for `conversions`.
 
@@ -121,14 +121,14 @@ Position limits are listed by product below. Return `0` for `conversions`.
 
 | Path | Contents |
 |---|---|
-| `datasets/round1/prices_round_1_day_{-2,-1}.csv` | Order book snapshots with up to three bid and ask levels and a mid price per product. |
-| `datasets/round1/trades_round_1_day_{-2,-1}.csv` | Market trades with timestamp, symbol, price, quantity, currency, buyer, and seller. The buyer and seller fields are blank. |
+| `datasets/round1/prices_round_1_day_{-2,-1,0}.csv` | Order book snapshots with up to three bid and ask levels and a mid price per product. |
+| `datasets/round1/trades_round_1_day_{-2,-1,0}.csv` | Market trades with timestamp, symbol, price, quantity, currency, buyer, and seller. The buyer and seller fields are blank. |
 
 The files use semicolon delimiters. Each day has 10,000 ticks, with timestamps from 0 to 999,900 in steps of 100.
-To evaluate the submitted file on both development days, run:
+To evaluate the submitted file on all three development days, run:
 
 ```sh
-bin/evaluate trader.py --dataset datasets/round1 --day -2 --day -1
+bin/evaluate trader.py --dataset datasets/round1 --day -2 --day -1 --day 0
 ```
 
 ### Tradable products
