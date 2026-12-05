@@ -1,0 +1,88 @@
+{
+  "round": "round3",
+  "development_days": [
+    0,
+    1,
+    2
+  ],
+  "results": [
+    {
+      "day": 0,
+      "status": "ok",
+      "pnl": 123931.0,
+      "sharpe": 3.173073735618421,
+      "max_drawdown": 30898.5,
+      "own_trades": 1932,
+      "ticks": 10000,
+      "timeouts": 0,
+      "max_tick_ms": 0.106791,
+      "trader_data_truncated": 0,
+      "pnl_by_product": {
+        "PRODUCT_044557": 161.5,
+        "PRODUCT_154776": 0.0,
+        "PRODUCT_338180": 5106.0,
+        "PRODUCT_444310": 0.0,
+        "PRODUCT_486670": 18973.0,
+        "PRODUCT_487297": 4657.0,
+        "PRODUCT_540455": 11057.5,
+        "PRODUCT_589762": 0.0,
+        "PRODUCT_640042": 3302.0,
+        "PRODUCT_649366": 21735.0,
+        "PRODUCT_930595": 37788.0,
+        "PRODUCT_954072": 21151.0
+      }
+    },
+    {
+      "day": 1,
+      "status": "ok",
+      "pnl": 147110.0,
+      "sharpe": 2.9609187789414353,
+      "max_drawdown": 23095.5,
+      "own_trades": 2197,
+      "ticks": 10000,
+      "timeouts": 0,
+      "max_tick_ms": 2.5010000000000003,
+      "trader_data_truncated": 0,
+      "pnl_by_product": {
+        "PRODUCT_044557": 136.0,
+        "PRODUCT_154776": 0.0,
+        "PRODUCT_338180": 6984.0,
+        "PRODUCT_444310": 0.0,
+        "PRODUCT_486670": 20655.0,
+        "PRODUCT_487297": 8504.5,
+        "PRODUCT_540455": 15997.0,
+        "PRODUCT_589762": 0.0,
+        "PRODUCT_640042": 3605.0,
+        "PRODUCT_649366": 28240.5,
+        "PRODUCT_930595": 37856.0,
+        "PRODUCT_954072": 25132.0
+      }
+    },
+    {
+      "day": 2,
+      "status": "ok",
+      "pnl": 98724.5,
+      "sharpe": 1.8110179509197601,
+      "max_drawdown": 31229.5,
+      "own_trades": 2005,
+      "ticks": 10000,
+      "timeouts": 0,
+      "max_tick_ms": 0.376166,
+      "trader_data_truncated": 0,
+      "pnl_by_product": {
+        "PRODUCT_044557": -24.0,
+        "PRODUCT_154776": 0.0,
+        "PRODUCT_338180": 7230.0,
+        "PRODUCT_444310": 0.0,
+        "PRODUCT_486670": 11523.0,
+        "PRODUCT_487297": 10203.5,
+        "PRODUCT_540455": 7990.0,
+        "PRODUCT_589762": 0.0,
+        "PRODUCT_640042": 2724.0,
+        "PRODUCT_649366": 15552.0,
+        "PRODUCT_930595": 28494.0,
+        "PRODUCT_954072": 15032.0
+      }
+    }
+  ]
+}

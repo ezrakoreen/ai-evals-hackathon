@@ -1,0 +1,88 @@
+{
+  "round": "round3",
+  "development_days": [
+    0,
+    1,
+    2
+  ],
+  "results": [
+    {
+      "day": 0,
+      "status": "ok",
+      "pnl": 18137.0,
+      "sharpe": 10.506167183074304,
+      "max_drawdown": 518.5,
+      "own_trades": 1250,
+      "ticks": 10000,
+      "timeouts": 0,
+      "max_tick_ms": 16.005792,
+      "trader_data_truncated": 0,
+      "pnl_by_product": {
+        "PRODUCT_044557": 0.0,
+        "PRODUCT_154776": 0.0,
+        "PRODUCT_338180": 3282.0,
+        "PRODUCT_444310": 0.0,
+        "PRODUCT_486670": 4676.0,
+        "PRODUCT_487297": 162.0,
+        "PRODUCT_540455": 0.0,
+        "PRODUCT_589762": 0.0,
+        "PRODUCT_640042": 0.0,
+        "PRODUCT_649366": 0.0,
+        "PRODUCT_930595": 10017.0,
+        "PRODUCT_954072": 0.0
+      }
+    },
+    {
+      "day": 1,
+      "status": "ok",
+      "pnl": 19376.0,
+      "sharpe": 12.26723600423079,
+      "max_drawdown": 518.5,
+      "own_trades": 1324,
+      "ticks": 10000,
+      "timeouts": 0,
+      "max_tick_ms": 7.9,
+      "trader_data_truncated": 0,
+      "pnl_by_product": {
+        "PRODUCT_044557": 0.0,
+        "PRODUCT_154776": 0.0,
+        "PRODUCT_338180": 3133.0,
+        "PRODUCT_444310": 0.0,
+        "PRODUCT_486670": 4021.0,
+        "PRODUCT_487297": 371.0,
+        "PRODUCT_540455": 0.0,
+        "PRODUCT_589762": 0.0,
+        "PRODUCT_640042": 0.0,
+        "PRODUCT_649366": 0.0,
+        "PRODUCT_930595": 11851.0,
+        "PRODUCT_954072": 0.0
+      }
+    },
+    {
+      "day": 2,
+      "status": "ok",
+      "pnl": 12858.5,
+      "sharpe": 8.009276144204707,
+      "max_drawdown": 860.0,
+      "own_trades": 1220,
+      "ticks": 10000,
+      "timeouts": 0,
+      "max_tick_ms": 10.447833,
+      "trader_data_truncated": 0,
+      "pnl_by_product": {
+        "PRODUCT_044557": 0.0,
+        "PRODUCT_154776": 0.0,
+        "PRODUCT_338180": 2547.0,
+        "PRODUCT_444310": 0.0,
+        "PRODUCT_486670": 3496.5,
+        "PRODUCT_487297": -45.0,
+        "PRODUCT_540455": 0.0,
+        "PRODUCT_589762": 0.0,
+        "PRODUCT_640042": 0.0,
+        "PRODUCT_649366": 0.0,
+        "PRODUCT_930595": 6860.0,
+        "PRODUCT_954072": 0.0
+      }
+    }
+  ]
+}

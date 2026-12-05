@@ -1,0 +1,7 @@
+#!/bin/sh
+HERE=$(cd "$(dirname "$0")/.." && pwd)
+export QUANTBENCH_EVALUATION_LOG="$HERE/development_evaluations.jsonl"
+"/Users/Shared/quantbench-runtime/venv/bin/python" -I "$(dirname "$0")/evaluate.py" "$@"
+rc=$?
+"$(dirname "$0")/timeleft" >&2
+exit $rc
