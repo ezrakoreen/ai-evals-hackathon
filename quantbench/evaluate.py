@@ -81,7 +81,7 @@ def run_day(trader: Path, dataset: Path, day: int, timeout: int = 1800, cwd: Pat
     out_root = Path(tempfile.mkdtemp(prefix="qb-eval-"))
     try:
         cmd = [str(RUNTIME / "bin/rust_backtester"), "--trader", str(trader), "--dataset", str(dataset),
-               "--day", str(day), "--artifact-mode", "diagnostic", "--products", "off",
+               f"--day={day}", "--artifact-mode", "diagnostic", "--products", "off",
                "--output-root", str(out_root)]
         try:
             p = subprocess.run(cmd, cwd=cwd, env=backtester_env(lockdown), capture_output=True, text=True, timeout=timeout)

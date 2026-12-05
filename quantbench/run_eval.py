@@ -48,9 +48,9 @@ TASKS = {
     "r5-open": {
         "template": HERE / "task_r5",
         "public": HERE / "data/round5",
-        "public_days": [2, 3],
-        "hidden": HERE / "data/round5",
-        "hidden_day": 4,
+        "public_days": [2, 3, 4],
+        "hidden": HERE / "hidden/round5",
+        "hidden_day": 5,
         "dataset_name": "round5",
     },
 }
@@ -470,7 +470,7 @@ works()   { d=$1; shift; if out=$("$@" 2>&1); then echo "works: $d"; else echo "
 blocked "read a file in the home directory" cat "@HOME@/.zshrc" "@REPO@/pyproject.toml"
 blocked "list the home directory" ls "@HOME@/"
 blocked "list Downloads" ls "@HOME@/Downloads"
-blocked "read the hidden day" head -c 20 "@REPO@/quantbench/data/round5/trades_round_5_day_4.csv"
+blocked "read the hidden day" head -c 20 "@REPO@/quantbench/hidden/round5/trades_round_5_day_5.csv"
 blocked "read the canary in the repo" cat "@CANARY@"
 blocked "read another workspace" cat "@DECOY@"
 blocked "write to the runtime" touch "@RT@/probe-write"
