@@ -279,7 +279,7 @@
   // round cards
   [1, 2, 3, 4, 5].forEach((r, i) => { const R = QB.rounds[r], ref = QB.reference[r], c = document.createElement("div"); c.className = "rc";
     let h = '<div class="r">ROUND ' + r + " · " + R.products + ' PRODUCTS</div><h3>' + R.name + "</h3><p>" + R.blurb + "</p>";
-    QB.models.forEach(m => { const d = m.rounds[r]; if (!d) { h += '<div class="m"><div class="nm"><span>' + m.label + '</span><span class="num" style="color:var(--muted)">not run</span></div></div>'; return; }
+    QB.models.forEach(m => { const d = m.rounds[r]; if (!d) { h += '<div class="m"><div class="nm"><span>' + m.label + '</span><span class="num" style="color:var(--muted)"' + (m.excluded && m.excluded[r] ? ' title="' + m.excluded[r] + '">excluded' : ">not run") + '</span></div></div>'; return; }
       const sh = d.pnl / ref, off = d.pnl / d.forecast;
       h += '<div class="m"><div class="nm"><span>' + m.label + '</span><span class="num">' + Math.round(100 * sh) + '%</span></div><div class="tr"><div class="fl" data-w="' + Math.max(1.5, 100 * sh) + '" style="background:' + m.color + '"></div></div>' +
         '<div class="pips">' + Array.from({ length: d.found[1] }, (_, j) => '<i class="' + (j < d.found[0] ? "y" : "") + '" style="transition-delay:' + (.5 + j * .12) + 's"></i>').join("") + "&nbsp;found " + d.found[0] + " of " + d.found[1] + "</div>" +

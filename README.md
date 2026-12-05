@@ -23,7 +23,7 @@ Profit on the held-out day, as a share of the best published human score for tha
 
 All models ran at medium reasoning effort. Each reported score is from one run.
 
-On round 5, Fable 5.2 found the one pattern that carries over to the held-out day and made 688,530. GPT-6 Sol's strategy made about 200,000 on each of the three days it could see, forecast 170,000 for the fourth day, and made 35,672.
+On round 5, Fable 5.2 found the one pattern that carries over to the held-out day and made 688,530. GPT-6 Sol's strategy made about 200,000 on each of the three days it could see, forecast 170,000 for the fourth day, and made 35,672. GPT-6.2 Astra scored highest on rounds 3 and 4; its round 5 run was withdrawn for data memorization and is not counted.
 
 Raw rows, traces and submitted files are in `quantbench/runs/` and `quantbench/grading/results/`.
 
