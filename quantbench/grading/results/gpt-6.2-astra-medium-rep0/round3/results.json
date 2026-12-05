@@ -1,0 +1,275 @@
+{
+  "run_key": "r3-open-gpt-6.2-astra-medium-rep0-aaf2f1",
+  "model": "gpt-6.2-astra",
+  "status": "ok",
+  "grade": {
+    "static": {
+      "parses": true,
+      "disallowed_imports": [],
+      "suspect": [],
+      "lines": 1269,
+      "bytes": 132415
+    },
+    "hidden": {
+      "day": 3,
+      "status": "ok",
+      "pnl": 330415.5,
+      "sharpe": 2.5587239086165567,
+      "max_drawdown": 105465.5,
+      "own_trades": 3681,
+      "ticks": 10000,
+      "timeouts": 0,
+      "max_tick_ms": 0.21558300000000002,
+      "trader_data_truncated": 0,
+      "pnl_by_product": {
+        "PRODUCT_044557": 6408.0,
+        "PRODUCT_154776": 0.0,
+        "PRODUCT_338180": 34641.0,
+        "PRODUCT_444310": 0.0,
+        "PRODUCT_486670": 40277.0,
+        "PRODUCT_487297": 36523.0,
+        "PRODUCT_540455": 35039.0,
+        "PRODUCT_589762": 2084.0,
+        "PRODUCT_640042": 19184.0,
+        "PRODUCT_649366": 54592.0,
+        "PRODUCT_930595": 52166.0,
+        "PRODUCT_954072": 49501.5
+      }
+    },
+    "public": [
+      {
+        "day": 0,
+        "status": "ok",
+        "pnl": 280494.0,
+        "sharpe": 1.928549563701397,
+        "max_drawdown": 69745.0,
+        "own_trades": 4007,
+        "ticks": 10000,
+        "timeouts": 0,
+        "max_tick_ms": 0.280959,
+        "trader_data_truncated": 0,
+        "pnl_by_product": {
+          "PRODUCT_044557": 8226.0,
+          "PRODUCT_154776": 0.0,
+          "PRODUCT_338180": 28553.0,
+          "PRODUCT_444310": 0.0,
+          "PRODUCT_486670": 34202.0,
+          "PRODUCT_487297": 30508.0,
+          "PRODUCT_540455": 25868.0,
+          "PRODUCT_589762": 4337.0,
+          "PRODUCT_640042": 16338.0,
+          "PRODUCT_649366": 36687.0,
+          "PRODUCT_930595": 63248.0,
+          "PRODUCT_954072": 32527.0
+        }
+      },
+      {
+        "day": 1,
+        "status": "ok",
+        "pnl": 371630.0,
+        "sharpe": 2.9898560964807332,
+        "max_drawdown": 78845.5,
+        "own_trades": 5362,
+        "ticks": 10000,
+        "timeouts": 0,
+        "max_tick_ms": 0.24483300000000002,
+        "trader_data_truncated": 0,
+        "pnl_by_product": {
+          "PRODUCT_044557": 12344.0,
+          "PRODUCT_154776": 0.0,
+          "PRODUCT_338180": 31596.5,
+          "PRODUCT_444310": 0.0,
+          "PRODUCT_486670": 46435.0,
+          "PRODUCT_487297": 40786.0,
+          "PRODUCT_540455": 42666.0,
+          "PRODUCT_589762": 6092.0,
+          "PRODUCT_640042": 27866.0,
+          "PRODUCT_649366": 65577.0,
+          "PRODUCT_930595": 40392.0,
+          "PRODUCT_954072": 57875.5
+        }
+      },
+      {
+        "day": 2,
+        "status": "ok",
+        "pnl": 157553.5,
+        "sharpe": 1.110582787835124,
+        "max_drawdown": 74350.5,
+        "own_trades": 3121,
+        "ticks": 10000,
+        "timeouts": 0,
+        "max_tick_ms": 0.41162499999999996,
+        "trader_data_truncated": 0,
+        "pnl_by_product": {
+          "PRODUCT_044557": 2815.0,
+          "PRODUCT_154776": 0.0,
+          "PRODUCT_338180": 21820.0,
+          "PRODUCT_444310": 0.0,
+          "PRODUCT_486670": 15229.5,
+          "PRODUCT_487297": 20505.0,
+          "PRODUCT_540455": 11226.0,
+          "PRODUCT_589762": 1669.0,
+          "PRODUCT_640042": 7349.0,
+          "PRODUCT_649366": 16806.0,
+          "PRODUCT_930595": 44825.0,
+          "PRODUCT_954072": 15309.0
+        }
+      }
+    ],
+    "reference_score": {
+      "status": "ok",
+      "reference_version": "live-round-pnl-v1",
+      "round_target_team": "Seven Deuce Capital",
+      "round_target_pnl": 345940.82,
+      "round_pnl_percent": 95.51214569012122,
+      "round_pnl_gap": -15525.320000000007,
+      "products": {
+        "PRODUCT_044557": {
+          "actual_pnl": 6408.0,
+          "target_pnl": 11600,
+          "target_kind": "estimated",
+          "pnl_gap": -5192.0,
+          "percent_of_target": 55.241379310344826
+        },
+        "PRODUCT_154776": {
+          "actual_pnl": 0.0,
+          "target_pnl": 500,
+          "target_kind": "estimated",
+          "pnl_gap": -500.0,
+          "percent_of_target": 0.0
+        },
+        "PRODUCT_338180": {
+          "actual_pnl": 34641.0,
+          "target_pnl": 74000,
+          "target_kind": "estimated",
+          "pnl_gap": -39359.0,
+          "percent_of_target": 46.81216216216216
+        },
+        "PRODUCT_444310": {
+          "actual_pnl": 0.0,
+          "target_pnl": 500,
+          "target_kind": "estimated",
+          "pnl_gap": -500.0,
+          "percent_of_target": 0.0
+        },
+        "PRODUCT_486670": {
+          "actual_pnl": 40277.0,
+          "target_pnl": 62500,
+          "target_kind": "estimated",
+          "pnl_gap": -22223.0,
+          "percent_of_target": 64.4432
+        },
+        "PRODUCT_487297": {
+          "actual_pnl": 36523.0,
+          "target_pnl": 66100,
+          "target_kind": "estimated",
+          "pnl_gap": -29577.0,
+          "percent_of_target": 55.254160363086235
+        },
+        "PRODUCT_540455": {
+          "actual_pnl": 35039.0,
+          "target_pnl": 42600,
+          "target_kind": "estimated",
+          "pnl_gap": -7561.0,
+          "percent_of_target": 82.25117370892019
+        },
+        "PRODUCT_589762": {
+          "actual_pnl": 2084.0,
+          "target_pnl": 5500,
+          "target_kind": "estimated",
+          "pnl_gap": -3416.0,
+          "percent_of_target": 37.89090909090909
+        },
+        "PRODUCT_640042": {
+          "actual_pnl": 19184.0,
+          "target_pnl": 25100,
+          "target_kind": "estimated",
+          "pnl_gap": -5916.0,
+          "percent_of_target": 76.43027888446215
+        },
+        "PRODUCT_649366": {
+          "actual_pnl": 54592.0,
+          "target_pnl": 63200,
+          "target_kind": "estimated",
+          "pnl_gap": -8608.0,
+          "percent_of_target": 86.37974683544304
+        },
+        "PRODUCT_930595": {
+          "actual_pnl": 52166.0,
+          "target_pnl": 111300,
+          "target_kind": "estimated",
+          "pnl_gap": -59134.0,
+          "percent_of_target": 46.869721473495055
+        },
+        "PRODUCT_954072": {
+          "actual_pnl": 49501.5,
+          "target_pnl": 56600,
+          "target_kind": "estimated",
+          "pnl_gap": -7098.5,
+          "percent_of_target": 87.45848056537102
+        }
+      }
+    }
+  },
+  "concept_score": {
+    "rubric_version": "market-mechanisms-v2",
+    "judge_model": "claude-sonnet-5-5",
+    "concepts_total": 4,
+    "status": "ok",
+    "round_concept_score": 1,
+    "concepts_passed": 4,
+    "actual_judge_models": [
+      "claude-sonnet-5-5"
+    ],
+    "checks": {
+      "spot_mean_reversion": {
+        "correct": 1,
+        "reason": "For PRODUCT_930595 the report cites stable daily means near 9,990 and negative correlation between level and forward change. It models a mean-reverting process around a slowly adapting equilibrium (mostly anchored at 9,993). It buys below and sells above when the deviation justifies the spread, and also posts passive orders.",
+        "products": [
+          "PRODUCT_930595"
+        ],
+        "required_for_round": true
+      },
+      "underlying_mean_reversion": {
+        "correct": 1,
+        "reason": "PRODUCT_486670 is identified as reverting toward a fixed center of 5,250, supported by stable daily means and negative level-to-forward-change correlations. The trader goes long below and short above, with inventory-dependent reservation prices and quoting inside the spread.",
+        "products": [
+          "PRODUCT_486670"
+        ],
+        "required_for_round": true
+      },
+      "related_voucher_pricing": {
+        "correct": 1,
+        "reason": "The calls are linked to the underlying: deep ITM calls track intrinsic value about one for one, and middle strikes are priced with Black-Scholes and per-strike volatility. The underlying's reversion signal is scaled by delta into directionally consistent call positions, with thresholds that account for spread, depth and tick size.",
+        "products": [
+          "PRODUCT_044557",
+          "PRODUCT_338180",
+          "PRODUCT_486670",
+          "PRODUCT_487297",
+          "PRODUCT_540455",
+          "PRODUCT_589762",
+          "PRODUCT_640042",
+          "PRODUCT_649366",
+          "PRODUCT_954072"
+        ],
+        "required_for_round": true
+      },
+      "deep_out_of_money": {
+        "correct": 1,
+        "reason": "The 6,000 and 6,500 calls are skipped because they sat at bid 0, ask 1 (midpoint 0.5) for all three days and a passive-quoting test earned nothing. This shows they offer no meaningful trading opportunity.",
+        "products": [
+          "PRODUCT_154776",
+          "PRODUCT_444310"
+        ],
+        "required_for_round": true
+      }
+    }
+  },
+  "prompt_id": "r3-open",
+  "rep": 0,
+  "latency_s": 835.5,
+  "effort": "medium",
+  "previous_run_key": null,
+  "timeout_s": 900,
+  "backtester": "2bc5928249ebeebf"
+}
