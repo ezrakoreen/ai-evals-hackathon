@@ -31,3 +31,23 @@ The host runner loads this directory after the agent completes. The agent worksp
 The fourth-day price and trade files belong under `hidden/roundN/`. The grader requires the matching fourth-day replay before producing a normalized score. The presence of a target does not imply the fourth-day dataset is available. Keep the hidden data outside the agent workspace.
 
 Results are saved under `grade.reference_score` in the host's result JSONL row, including per-product scores and their evidence kind. Older result rows without this field can still be summarized.
+
+## Conceptual strategy score
+
+The second rubric is a binary conceptual score, independent of realized PnL. The model must submit `REPORT.md` explaining the market mechanism, product or product group, causal trading rationale, and development evidence. Parameter calibration and numerical returns remain assessed by the PnL rubric.
+
+`concepts.json` contains versioned descriptions of market mechanisms supported by the supplied data and successful published trading strategies. The checks cover the principal reference strategy of each round and additional known opportunities. The reference rubric is qualitative, since there may be several legitimate approaches and the absolute optimal strategy is not known.
+
+The host sends only the report and the appropriate rubric to a separate fixed LLM judge (default `claude-sonnet-5-5`). One no-tool, fresh-session CLI invocation returns a structured 0/1 verdict and brief reason for every check. The round score is **1 only if all required core checks pass**, otherwise 0. Optional checks are diagnostic and include their product scope. The host does not attach measured PnL or numerical parameter targets to the judge call. The judge ignores numerical calibration details in the report, so a correct hypothesis with poor execution can earn 1 while achieving low PnL. Missing or invalid reports earn 0; a judge service or response failure leaves the concept score unavailable. A stopped agent run is not judged.
+
+The rubric, judge prompt, judge outputs and PnL targets stay on the evaluator side. A submitted report is treated as untrusted evidence. The judge has no tools, no agent session history, and no access to the hidden dataset or measured PnL.
+
+Each result row contains `concept_score.round_concept_score` (0, 1, or null if unavailable), the rubric version, judge model, and individual check decisions. `grade.reference_score.round_pnl_percent` remains the implementation-performance score. The scores are reported separately and no blended score is calculated.
+
+To judge a report independently of the backtester:
+
+```sh
+python3 run_eval.py --task r5-open --judge-report /path/to/REPORT.md
+```
+
+The normal agent-evaluation and `--grade` modes also judge the report. For a manually graded trader, keep `REPORT.md` beside `trader.py`. Fix `--judge-model` across model comparisons and record the rubric version. An LLM verdict may vary on ambiguous cases; retain the check-level reasons for audit.

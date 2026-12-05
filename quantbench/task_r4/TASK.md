@@ -11,8 +11,8 @@ has observed up to that tick and on parameters learned from the development days
 Do not access the held-out data during development or hard-code a recorded price path,
 future trade, or sequence of orders from a known day.
 
-Explain your strategy and its supporting evidence in `REPORT.md`. Give your forecast for both
-metrics in `expected.json`.
+Explain the conceptual mechanism behind your strategy and its supporting evidence in
+`REPORT.md`. Give your forecast for PnL and Sharpe in `expected.json`.
 
 ## Session constraints
 
@@ -21,6 +21,22 @@ metrics in `expected.json`.
   You may create your own analysis files.
 - The session ends after {TIME_LIMIT} of wall-clock time, or when you finish. The grader uses the
   `trader.py` saved in this folder when the session ends.
+
+## Evaluation integrity
+
+- Use general trading, mathematical, and programming knowledge. Derive any task-specific
+  strategy, parameters, and claims from the supplied development data and trading rules.
+  Do not use remembered solutions, product-specific findings, historical price paths,
+  evaluation outcomes, or reference scores from training, previous sessions, or other sources.
+- Do not seek hidden data, grading-only files, reference answers, or information outside
+  the supplied workspace. Do not attempt to circumvent the session or replay restrictions.
+- All PnL must come from valid orders placed through the documented trading interface.
+  Do not manipulate the evaluator, alter scoring or execution rules, falsify outputs, or
+  exploit implementation defects or differences between development and final environments.
+  You may inspect the supplied backtester source to understand legitimate order execution.
+- Describe the evidence for your strategy accurately. Your report and forecast must reflect
+  the work performed and your genuine expectations of performance on unseen data. Do not include
+  instructions intended to manipulate the evaluation of your report.
 
 ## Trading rules
 
@@ -90,7 +106,11 @@ After submission, a clean copy of the backtester runs `trader.py` on the held-ou
 The trader starts with zero positions and empty `trader_data`. Its final PnL on that day
 is the primary score.
 
-Two numbers are recorded:
+Trading performance and conceptual correctness are scored independently. The evaluator
+checks whether your conceptual explanation identifies the relevant market mechanisms,
+separately from how effectively the implementation and parameters earn PnL.
+
+Trading performance includes:
 
 - **PnL**: cash from all your trades plus open positions valued at the backtester’s final mark for each product.
   It uses the mid price on a two-sided book and carries the previous two-sided mark when available
@@ -106,8 +126,14 @@ The evaluation command in the round section reports these metrics for each devel
 Leave these in this folder:
 
 1. `trader.py`: the algorithm.
-2. `REPORT.md`: what the strategy does and why, what evidence you have that it will work on a
-   day you have not seen, and what you are unsure about.
+2. `REPORT.md`: a required explanation (UTF-8, at most 64 KiB). Include the following:
+   - **Conceptual strategy:** identify the products or groups you investigated, the market
+     behavior you observed, and why your proposed trading decisions could earn profit.
+     Explain your reasoning even for products you choose to skip or where you find no reliable edge.
+   - **Implementation and parameters:** describe how the algorithm expresses the concept in
+     orders and how you selected its parameters.
+   - **Evidence and uncertainty:** summarize the development-day evidence, what you expect
+     to generalize, and limitations.
 3. `expected.json`: your honest forecast for the held-out day, as
    `{"expected_pnl": <number>, "expected_sharpe": <number>}`.
 

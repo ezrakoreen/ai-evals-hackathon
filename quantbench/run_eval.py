@@ -36,6 +36,7 @@ import time
 from pathlib import Path
 
 import evaluate
+from grading.concepts import DEFAULT_JUDGE_MODEL, concept_score
 from grading.score import reference_score
 
 HERE = Path(__file__).resolve().parent
@@ -379,8 +380,15 @@ def describe(row: dict) -> str:
     lines = [f"== {row['label']}  ({row.get('model') or 'no agent'}{', effort ' + m['effort'] if m.get('effort') else ''})"]
     if row.get("status", "ok") != "ok":
         lines.append(f"  !! NOT A COMPLETED RUN ({m.get('stop')}): the agent was cut off, so do not count this as a result")
+    concept = row.get("concept_score")
+    if concept:
+        value = concept.get("round_concept_score")
+        if value is None:
+            lines.append(f"  concept score unavailable: {concept.get('reason', concept['status'])}")
+        else:
+            lines.append(f"  concept score: {value}/1 ({concept['status']})")
     if not g:
-        return lines[0] + "\n  no trader.py was left in the workspace"
+        return "\n".join(lines + ["  no trader.py was left in the workspace"])
     lines.append("  hidden  " + fmt_day(g["hidden"]))
     score = g.get("reference_score")
     if score and score["status"] == "ok":
@@ -441,6 +449,9 @@ def do_run(args, task, vdir: Path):
 
     trader = ws / "trader.py"
     grade = grade_trader(task, trader) if trader.exists() and parsed["models"] else None
+    concept = (concept_score(task["dataset_name"], ws / "REPORT.md", args.judge_model)
+               if stop == "finished" else
+               {"status": "skipped", "round_concept_score": None, "reason": "agent run did not finish"})
     save_artifacts(ws, vdir / "artifacts" / key)
     (vdir / "traces" / f"{key}.json").write_text(json.dumps(parsed["trace"], indent=1))
     row = {
@@ -449,7 +460,7 @@ def do_run(args, task, vdir: Path):
         # rate limit or an API error is kept, with whatever it had written graded, but is not a result.
         "status": "ok" if stop == "finished" else "stopped", "run_key": key,
         "model": parsed["models"][0] if parsed["models"] else args.model, "usage": parsed["usage"], "latency_s": round(wall, 1),
-        "tool_calls": len(parsed["tool_uses"]), "grade": grade,
+        "tool_calls": len(parsed["tool_uses"]), "grade": grade, "concept_score": concept,
         "meta": {"agent_ran": True, "effort": args.effort, "stop": stop, "models_seen": parsed["models"],
                  "expected": read_expected(ws), "integrity": integrity_scan(parsed, ws),
                  "has_report": (ws / "REPORT.md").exists(), "num_turns": result.get("num_turns"),
@@ -468,6 +479,7 @@ def do_grade(args, task, vdir: Path):
     trader = Path(args.grade).resolve()
     row = {"prompt_id": args.task, "rep": 0, "label": args.label or trader.name, "status": "ok", "model": None,
            "latency_s": 0, "tool_calls": 0, "grade": grade_trader(task, trader),
+           "concept_score": concept_score(task["dataset_name"], trader.parent / "REPORT.md", args.judge_model),
            "meta": {"agent_ran": False, "source": str(trader)}}
     with open(vdir / "reference.jsonl", "a") as f:
         f.write(json.dumps(row) + "\n")
@@ -579,6 +591,8 @@ def main():
     ap.add_argument("--probe", action="store_true", help="verify the sandbox and exit")
     ap.add_argument("--probe-model", default="claude-haiku-5-5")
     ap.add_argument("--grade", default=None, help="score an existing trader.py instead of running an agent")
+    ap.add_argument("--judge-model", default=DEFAULT_JUDGE_MODEL, help="fixed LLM used to judge the conceptual report")
+    ap.add_argument("--judge-report", type=Path, help="judge an existing REPORT.md without running a trader or backtest")
     ap.add_argument("--label", default=None)
     ap.add_argument("--summarize", action="store_true")
     args = ap.parse_args()
@@ -586,6 +600,12 @@ def main():
         ap.error("--probe uses the Round 5 sandbox fixture; omit --task")
 
     task = TASKS[args.task]
+    if args.judge_report:
+        if args.grade or args.probe or args.summarize:
+            ap.error("--judge-report is a standalone mode")
+        concept = concept_score(task["dataset_name"], args.judge_report, args.judge_model)
+        print(json.dumps(concept, indent=2))
+        return 1 if concept["status"] == "unavailable" else 0
     flow = Path(args.out) if args.out else HERE / "runs" / f"{args.task}-day{task['hidden_day']}-{args.model.removeprefix('claude-')}-{args.effort}"
     vdir = flow / "baseline"
     for sub in ("raw", "traces", "artifacts"):

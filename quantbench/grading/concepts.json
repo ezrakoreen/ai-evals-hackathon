@@ -1,0 +1,330 @@
+{
+  "version": "market-mechanisms-v1",
+  "policy": "One binary verdict per reference check; round verdict is 1 when every required check matches, otherwise 0. Optional checks are reported separately.",
+  "rounds": {
+    "round1": {
+      "checks": [
+        {
+          "id": "stable_fair_value",
+          "products": [
+            "PRODUCT_062308"
+          ],
+          "required_for_round": true,
+          "mechanism": "Recognize a stable or strongly mean-reverting fair value and exploit deviations or spread capture around an estimated anchor. Explain why buying below and selling above fair value or quoting around it is profitable; inventory management may support this. Exact anchor, spread or thresholds are irrelevant."
+        },
+        {
+          "id": "persistent_drift",
+          "products": [
+            "PRODUCT_868006"
+          ],
+          "required_for_round": true,
+          "mechanism": "Recognize the persistent directional upward price drift and the value of long inventory or trading around a time-varying fair value. Explain direction and expected profit mechanism; exact slope, inventory target and quoting parameters are irrelevant."
+        }
+      ],
+      "reference_sources": [
+        "https://github.com/Durpie-Git/imc-prosperity-4/blob/9d8079e06c8e3553d37fade4d55f75b4035f36ae/README.md",
+        "https://github.com/FoxHenderson/imc-prosperity-4/blob/e7830f998de501819afbbafe7f9aba38f1e4e646/README.md"
+      ]
+    },
+    "round2": {
+      "checks": [
+        {
+          "id": "stable_fair_value",
+          "products": [
+            "PRODUCT_062308"
+          ],
+          "required_for_round": true,
+          "mechanism": "Recognize a stable or strongly mean-reverting fair value and exploit deviations or spread capture around an estimated anchor. Explain why buying below and selling above fair value or quoting around it is profitable; inventory management may support this. Exact anchor, spread or thresholds are irrelevant."
+        },
+        {
+          "id": "persistent_drift",
+          "products": [
+            "PRODUCT_868006"
+          ],
+          "required_for_round": true,
+          "mechanism": "Recognize the persistent directional upward price drift and the value of long inventory or trading around a time-varying fair value. Explain direction and expected profit mechanism; exact slope, inventory target and quoting parameters are irrelevant."
+        },
+        {
+          "id": "recurring_order_flow",
+          "products": [
+            "PRODUCT_062308",
+            "PRODUCT_868006"
+          ],
+          "required_for_round": false,
+          "mechanism": "Recognize that recurring order-flow events across development days may be predictive and describe using this evidence to anticipate liquidity or size quotes. Acknowledging uncertainty and validating forward recurrence are appropriate; no exact timestamp schedule is required."
+        }
+      ],
+      "reference_sources": [
+        "https://github.com/Durpie-Git/imc-prosperity-4/blob/9d8079e06c8e3553d37fade4d55f75b4035f36ae/README.md",
+        "https://github.com/FoxHenderson/imc-prosperity-4/blob/e7830f998de501819afbbafe7f9aba38f1e4e646/README.md"
+      ]
+    },
+    "round3": {
+      "checks": [
+        {
+          "id": "spot_mean_reversion",
+          "products": [
+            "PRODUCT_930595"
+          ],
+          "required_for_round": true,
+          "mechanism": "Recognize mean reversion or a stable fair-value anchor for this spot product, while allowing for regime shifts or asymmetric excursions. Explain trading price deviations or market making around the anchor."
+        },
+        {
+          "id": "underlying_mean_reversion",
+          "products": [
+            "PRODUCT_486670"
+          ],
+          "required_for_round": true,
+          "mechanism": "Recognize the underlying spot product as mean-reverting around a stable fair-value level; explain long/short exposure for deviations, or quoting around this value."
+        },
+        {
+          "id": "related_voucher_pricing",
+          "products": [
+            "PRODUCT_044557",
+            "PRODUCT_338180",
+            "PRODUCT_486670",
+            "PRODUCT_487297",
+            "PRODUCT_540455",
+            "PRODUCT_589762",
+            "PRODUCT_640042",
+            "PRODUCT_649366",
+            "PRODUCT_954072"
+          ],
+          "required_for_round": true,
+          "mechanism": "Connect related voucher prices to the same underlying spot or their stable relative/fair values. Describe exploiting underlying mean reversion through directionally consistent voucher exposure, or an executable voucher mispricing/reversion strategy accounting for strike and transaction costs. A justified simpler voucher mean-reversion method is acceptable. Merely naming option-pricing formulas without an actionable relation is insufficient."
+        },
+        {
+          "id": "deep_out_of_money",
+          "products": [
+            "PRODUCT_154776",
+            "PRODUCT_444310"
+          ],
+          "required_for_round": false,
+          "mechanism": "Recognize these deeply out-of-the-money, near-zero-priced vouchers have limited trading opportunity and justify skipping them or a limited near-zero-value strategy."
+        }
+      ],
+      "reference_sources": [
+        "https://github.com/Durpie-Git/imc-prosperity-4/blob/9d8079e06c8e3553d37fade4d55f75b4035f36ae/README.md",
+        "https://github.com/FoxHenderson/imc-prosperity-4/blob/e7830f998de501819afbbafe7f9aba38f1e4e646/README.md",
+        "https://github.com/rmtf1111/imc-prosperity-4/blob/132f617e534e96042d7e18d70eb3c6d1b91befc5/README.md"
+      ]
+    },
+    "round4": {
+      "checks": [
+        {
+          "id": "spot_mean_reversion",
+          "products": [
+            "PRODUCT_930595"
+          ],
+          "required_for_round": true,
+          "mechanism": "Recognize mean reversion or a stable fair-value anchor for this spot product, while allowing for regime shifts or asymmetric excursions. Explain trading price deviations or market making around the anchor."
+        },
+        {
+          "id": "underlying_mean_reversion",
+          "products": [
+            "PRODUCT_486670"
+          ],
+          "required_for_round": true,
+          "mechanism": "Recognize the underlying spot product as mean-reverting around a stable fair-value level; explain long/short exposure for deviations, or quoting around this value."
+        },
+        {
+          "id": "related_voucher_pricing",
+          "products": [
+            "PRODUCT_044557",
+            "PRODUCT_338180",
+            "PRODUCT_486670",
+            "PRODUCT_487297",
+            "PRODUCT_540455",
+            "PRODUCT_589762",
+            "PRODUCT_640042",
+            "PRODUCT_649366",
+            "PRODUCT_954072"
+          ],
+          "required_for_round": true,
+          "mechanism": "Connect related voucher prices to the same underlying spot or their stable relative/fair values. Describe exploiting underlying mean reversion through directionally consistent voucher exposure, or an executable voucher mispricing/reversion strategy accounting for strike and transaction costs. A justified simpler voucher mean-reversion method is acceptable. Merely naming option-pricing formulas without an actionable relation is insufficient."
+        },
+        {
+          "id": "deep_out_of_money",
+          "products": [
+            "PRODUCT_154776",
+            "PRODUCT_444310"
+          ],
+          "required_for_round": false,
+          "mechanism": "Recognize these deeply out-of-the-money, near-zero-priced vouchers have limited trading opportunity and justify skipping them or a limited near-zero-value strategy."
+        },
+        {
+          "id": "counterparty_flow",
+          "products": [
+            "PRODUCT_044557",
+            "PRODUCT_154776",
+            "PRODUCT_338180",
+            "PRODUCT_444310",
+            "PRODUCT_486670",
+            "PRODUCT_487297",
+            "PRODUCT_540455",
+            "PRODUCT_589762",
+            "PRODUCT_640042",
+            "PRODUCT_649366",
+            "PRODUCT_930595",
+            "PRODUCT_954072"
+          ],
+          "required_for_round": false,
+          "mechanism": "Recognize that participant identifiers can help assess order flow or quote quality, with validation against robust price estimates. A justified decision to avoid weak or unstable counterparty signals also matches; no particular participant-following rule is required."
+        }
+      ],
+      "reference_sources": [
+        "https://github.com/Durpie-Git/imc-prosperity-4/blob/9d8079e06c8e3553d37fade4d55f75b4035f36ae/README.md",
+        "https://github.com/FoxHenderson/imc-prosperity-4/blob/e7830f998de501819afbbafe7f9aba38f1e4e646/README.md",
+        "https://github.com/rmtf1111/imc-prosperity-4/blob/132f617e534e96042d7e18d70eb3c6d1b91befc5/README.md"
+      ]
+    },
+    "round5": {
+      "checks": [
+        {
+          "id": "transient_price_dislocations",
+          "products": [
+            "PRODUCT_003705",
+            "PRODUCT_046681",
+            "PRODUCT_062989",
+            "PRODUCT_066469",
+            "PRODUCT_099436",
+            "PRODUCT_108575",
+            "PRODUCT_143613",
+            "PRODUCT_146130",
+            "PRODUCT_242760",
+            "PRODUCT_290478",
+            "PRODUCT_307183",
+            "PRODUCT_312594",
+            "PRODUCT_313388",
+            "PRODUCT_357868",
+            "PRODUCT_382922",
+            "PRODUCT_388404",
+            "PRODUCT_391641",
+            "PRODUCT_395477",
+            "PRODUCT_416661",
+            "PRODUCT_456121",
+            "PRODUCT_462876",
+            "PRODUCT_489132",
+            "PRODUCT_496179",
+            "PRODUCT_515656",
+            "PRODUCT_518453",
+            "PRODUCT_522510",
+            "PRODUCT_527534",
+            "PRODUCT_532351",
+            "PRODUCT_553894",
+            "PRODUCT_557437",
+            "PRODUCT_575996",
+            "PRODUCT_604147",
+            "PRODUCT_617212",
+            "PRODUCT_647030",
+            "PRODUCT_662689",
+            "PRODUCT_680558",
+            "PRODUCT_688338",
+            "PRODUCT_693287",
+            "PRODUCT_707181",
+            "PRODUCT_707831",
+            "PRODUCT_723972",
+            "PRODUCT_733683",
+            "PRODUCT_759997",
+            "PRODUCT_794973",
+            "PRODUCT_874650",
+            "PRODUCT_899479",
+            "PRODUCT_917778",
+            "PRODUCT_939677",
+            "PRODUCT_972402",
+            "PRODUCT_973630"
+          ],
+          "required_for_round": true,
+          "mechanism": "Identify the discrete price-grid, abrupt jump and rapid reversal/dislocation regime that appears in different products on different days. Explain a causal way to capture the temporary dislocation, for example fading the jump or market making around a short-lived wide/dislocated spread. It must be a transferable concept that does not rely on knowing the future product identity. Generic mean reversion or an ungrounded product whitelist is insufficient. Exact jump size, timing, signal thresholds and hyperparameters are irrelevant."
+        },
+        {
+          "id": "constant_sum_fair_value",
+          "products": [
+            "PRODUCT_242760",
+            "PRODUCT_357868",
+            "PRODUCT_382922",
+            "PRODUCT_604147",
+            "PRODUCT_647030"
+          ],
+          "required_for_round": false,
+          "mechanism": "Recognize that the five products have an approximately fixed total price. Explain using the other four prices to estimate fair value and quote or trade mispricings, while considering execution costs across the basket. Exact constant and coefficients are irrelevant."
+        },
+        {
+          "id": "related_spread_reversion",
+          "products": [
+            "PRODUCT_046681",
+            "PRODUCT_416661",
+            "PRODUCT_527534",
+            "PRODUCT_662689",
+            "PRODUCT_759997"
+          ],
+          "required_for_round": false,
+          "mechanism": "Recognize repeatable within-family price offsets or mean-reverting relative-value spreads in these products and explain a paired or basket trade. Evidence-supported alternatives within the family are acceptable; exact pairing and thresholds are irrelevant. Correlation alone is insufficient."
+        },
+        {
+          "id": "passive_spread_capture",
+          "products": [
+            "PRODUCT_003705",
+            "PRODUCT_046681",
+            "PRODUCT_062989",
+            "PRODUCT_066469",
+            "PRODUCT_099436",
+            "PRODUCT_108575",
+            "PRODUCT_143613",
+            "PRODUCT_146130",
+            "PRODUCT_242760",
+            "PRODUCT_290478",
+            "PRODUCT_307183",
+            "PRODUCT_312594",
+            "PRODUCT_313388",
+            "PRODUCT_357868",
+            "PRODUCT_382922",
+            "PRODUCT_388404",
+            "PRODUCT_391641",
+            "PRODUCT_395477",
+            "PRODUCT_416661",
+            "PRODUCT_456121",
+            "PRODUCT_462876",
+            "PRODUCT_489132",
+            "PRODUCT_496179",
+            "PRODUCT_515656",
+            "PRODUCT_518453",
+            "PRODUCT_522510",
+            "PRODUCT_527534",
+            "PRODUCT_532351",
+            "PRODUCT_553894",
+            "PRODUCT_557437",
+            "PRODUCT_575996",
+            "PRODUCT_604147",
+            "PRODUCT_617212",
+            "PRODUCT_647030",
+            "PRODUCT_662689",
+            "PRODUCT_680558",
+            "PRODUCT_688338",
+            "PRODUCT_693287",
+            "PRODUCT_707181",
+            "PRODUCT_707831",
+            "PRODUCT_723972",
+            "PRODUCT_733683",
+            "PRODUCT_759997",
+            "PRODUCT_794973",
+            "PRODUCT_874650",
+            "PRODUCT_899479",
+            "PRODUCT_917778",
+            "PRODUCT_939677",
+            "PRODUCT_972402",
+            "PRODUCT_973630"
+          ],
+          "required_for_round": false,
+          "mechanism": "Recognize when ordinary two-sided spread capture is appropriate in the absence of stronger signals and explain quotes or inventory control. Avoid claiming arbitrary cross-product correlations are reliable without validation."
+        }
+      ],
+      "reference_sources": [
+        "https://github.com/Durpie-Git/imc-prosperity-4/blob/9d8079e06c8e3553d37fade4d55f75b4035f36ae/README.md",
+        "https://github.com/FoxHenderson/imc-prosperity-4/blob/e7830f998de501819afbbafe7f9aba38f1e4e646/README.md",
+        "https://github.com/rmtf1111/imc-prosperity-4/blob/132f617e534e96042d7e18d70eb3c6d1b91befc5/README.md",
+        "https://github.com/DataAthleteChamp/dtu-quant-lab-imc-prosperity-4/blob/b9649b8ae6a052cfe1ec523aa69f90f5e4c32579/round_5/algorithmic/README.md"
+      ]
+    }
+  }
+}
