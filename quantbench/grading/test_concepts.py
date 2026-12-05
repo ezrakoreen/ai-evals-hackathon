@@ -37,6 +37,8 @@ class ConceptScoreTest(unittest.TestCase):
                 call.assert_called_once()
                 self.assertEqual(score["status"], "ok")
                 self.assertEqual(score["round_concept_score"], 1)
+                self.assertEqual(score["concepts_passed"], len(rubric["checks"]))
+                self.assertEqual(score["concepts_total"], len(rubric["checks"]))
                 self.assertEqual(set(score["checks"]), {check["id"] for check in rubric["checks"]})
                 command = call.call_args.args[0]
                 self.assertEqual(command[command.index("--tools") + 1], "")
@@ -52,6 +54,19 @@ class ConceptScoreTest(unittest.TestCase):
              patch.object(concepts.subprocess, "run", return_value=self.cli_response(checks, fail_required=True)):
             score = concepts.concept_score("round1", self.report)
         self.assertEqual(score["round_concept_score"], 0)
+        self.assertEqual((score["concepts_passed"], score["concepts_total"]), (0, len(checks)))
+
+    def test_some_concepts_passed_is_counted(self):
+        checks = self.rubric["rounds"]["round5"]["checks"]
+        response = self.cli_response(checks)
+        envelope = json.loads(response.stdout)
+        envelope["structured_output"]["checks"][checks[0]["id"]]["correct"] = 0
+        response = subprocess.CompletedProcess([], 0, json.dumps(envelope), "")
+        with patch.object(concepts.shutil, "which", return_value="/mock/claude"), \
+             patch.object(concepts.subprocess, "run", return_value=response):
+            score = concepts.concept_score("round5", self.report)
+        self.assertEqual(score["round_concept_score"], 0)
+        self.assertEqual((score["concepts_passed"], score["concepts_total"]), (len(checks) - 1, len(checks)))
 
     def test_missing_report_is_zero_without_judge(self):
         with patch.object(concepts, "run_judge") as judge:

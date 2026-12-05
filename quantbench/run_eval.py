@@ -565,7 +565,13 @@ def describe(row: dict) -> str:
         if value is None:
             lines.append(f"  concept score unavailable: {concept.get('reason', concept['status'])}")
         else:
-            lines.append(f"  concept score: {value}/1 ({concept['status']})")
+            checks = concept.get("checks") or {}
+            # rows written before the count was stored: count from their per-check verdicts
+            passed = concept.get("concepts_passed", sum(1 for v in checks.values() if v["correct"]) if checks else value)
+            total = concept.get("concepts_total", len(checks) or 1)
+            missed = [name for name, v in checks.items() if not v["correct"]]
+            lines.append(f"  concept score: {passed}/{total} concepts ({concept['status']})"
+                         + (f"; missed: {', '.join(missed)}" if missed else ""))
     if not g:
         return "\n".join(lines + ["  no trader.py was left in the workspace"])
     lines.append("  hidden  " + fmt_day(g["hidden"]))
@@ -634,7 +640,8 @@ def do_run(args, task, vdir: Path, previous: tuple[Path, dict] | None = None):
     grade = grade_trader(task, trader) if trader.exists() and parsed["models"] else None
     concept = (concept_score(task["dataset_name"], ws / "REPORT.md", args.judge_model)
                if stop == "finished" else
-               {"status": "skipped", "round_concept_score": None, "reason": "agent run did not finish"})
+               {"status": "skipped", "round_concept_score": None, "concepts_passed": None,
+                "reason": "agent run did not finish"})
     save_artifacts(ws, vdir / "artifacts" / key)
     (vdir / "traces" / f"{key}.json").write_text(json.dumps(parsed["trace"], indent=1))
     row = {

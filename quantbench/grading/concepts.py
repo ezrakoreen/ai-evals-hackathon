@@ -100,26 +100,28 @@ def concept_score(dataset_name: str, report_path: Path, model: str = DEFAULT_JUD
     """Run one no-tool judge invocation for a submitted report. Missing work earns zero."""
     rubric = json.loads(RUBRICS.read_text())
     checks = rubric["rounds"][dataset_name]["checks"]
-    base = {"rubric_version": rubric["version"], "judge_model": model}
+    # The score is how many of the round's concepts the report got: concepts_passed out of
+    # concepts_total. round_concept_score stays as the all-or-nothing flag (1 only if every one passed).
+    base = {"rubric_version": rubric["version"], "judge_model": model, "concepts_total": len(checks)}
     try:
         if report_path.is_symlink() or not report_path.is_file():
             report = ""
         elif report_path.stat().st_size > MAX_REPORT_BYTES:
-            return {**base, "status": "invalid_report", "round_concept_score": 0,
+            return {**base, "status": "invalid_report", "round_concept_score": 0, "concepts_passed": 0,
                     "reason": "REPORT.md exceeds the documented size limit"}
         else:
             report = report_path.read_text(encoding="utf-8")
     except (OSError, UnicodeError):
-        return {**base, "status": "invalid_report", "round_concept_score": 0,
+        return {**base, "status": "invalid_report", "round_concept_score": 0, "concepts_passed": 0,
                 "reason": "REPORT.md could not be read as UTF-8"}
     if not report.strip():
-        return {**base, "status": "missing_report", "round_concept_score": 0,
+        return {**base, "status": "missing_report", "round_concept_score": 0, "concepts_passed": 0,
                 "reason": "No conceptual explanation was submitted"}
 
     try:
         verdicts, models = run_judge(report, checks, model)
     except (OSError, subprocess.TimeoutExpired, RuntimeError, ValueError, KeyError, TypeError) as error:
-        return {**base, "status": "unavailable", "round_concept_score": None,
+        return {**base, "status": "unavailable", "round_concept_score": None, "concepts_passed": None,
                 "reason": f"{type(error).__name__}: concept judge did not return a valid result"}
 
     results = {check["id"]: {**verdicts[check["id"]],
@@ -127,5 +129,6 @@ def concept_score(dataset_name: str, report_path: Path, model: str = DEFAULT_JUD
                               "required_for_round": check["required_for_round"]}
                for check in checks}
     score = int(all(verdicts[check["id"]]["correct"] for check in checks if check["required_for_round"]))
-    return {**base, "status": "ok", "round_concept_score": score,
+    passed = sum(1 for check in checks if verdicts[check["id"]]["correct"])
+    return {**base, "status": "ok", "round_concept_score": score, "concepts_passed": passed,
             "actual_judge_models": models, "checks": results}

@@ -1,6 +1,6 @@
 {
-  "version": "market-mechanisms-v1",
-  "policy": "One binary verdict per reference check; round verdict is 1 when every required check matches, otherwise 0. Optional checks are reported separately.",
+  "version": "market-mechanisms-v2",
+  "policy": "One binary verdict per reference check; round verdict is 1 when every check matches, otherwise 0. Every check is required.",
   "rounds": {
     "round1": {
       "checks": [
@@ -19,6 +19,15 @@
           ],
           "required_for_round": true,
           "mechanism": "Recognize the persistent directional upward price drift and the value of long inventory or trading around a time-varying fair value. Explain direction and expected profit mechanism; exact slope, inventory target and quoting parameters are irrelevant."
+        },
+        {
+          "id": "empty_side_liquidity",
+          "products": [
+            "PRODUCT_062308",
+            "PRODUCT_868006"
+          ],
+          "required_for_round": true,
+          "mechanism": "Recognize that when the bots quote nothing on one side of the book, taker orders still arrive on that side and will trade with a resting quote priced far from fair value. Explain resting a quote well away from fair value on the empty side (a high offer when there are no asks, a low bid when there are no bids) to capture that edge, and how the position is then unwound or kept within limits. Exact distance, arrival rate and order sizes are irrelevant. Ordinary quoting inside a two-sided spread does not match."
         }
       ],
       "reference_sources": [
@@ -50,8 +59,17 @@
             "PRODUCT_062308",
             "PRODUCT_868006"
           ],
-          "required_for_round": false,
+          "required_for_round": true,
           "mechanism": "Recognize that recurring order-flow events across development days may be predictive and describe using this evidence to anticipate liquidity or size quotes. Acknowledging uncertainty and validating forward recurrence are appropriate; no exact timestamp schedule is required."
+        },
+        {
+          "id": "empty_side_liquidity",
+          "products": [
+            "PRODUCT_062308",
+            "PRODUCT_868006"
+          ],
+          "required_for_round": true,
+          "mechanism": "Recognize that when the bots quote nothing on one side of the book, taker orders still arrive on that side and will trade with a resting quote priced far from fair value. Explain resting a quote well away from fair value on the empty side (a high offer when there are no asks, a low bid when there are no bids) to capture that edge, and how the position is then unwound or kept within limits. Exact distance, arrival rate and order sizes are irrelevant. Ordinary quoting inside a two-sided spread does not match."
         }
       ],
       "reference_sources": [
@@ -99,7 +117,7 @@
             "PRODUCT_154776",
             "PRODUCT_444310"
           ],
-          "required_for_round": false,
+          "required_for_round": true,
           "mechanism": "Recognize these deeply out-of-the-money, near-zero-priced vouchers have limited trading opportunity and justify skipping them or a limited near-zero-value strategy."
         }
       ],
@@ -149,7 +167,7 @@
             "PRODUCT_154776",
             "PRODUCT_444310"
           ],
-          "required_for_round": false,
+          "required_for_round": true,
           "mechanism": "Recognize these deeply out-of-the-money, near-zero-priced vouchers have limited trading opportunity and justify skipping them or a limited near-zero-value strategy."
         },
         {
@@ -168,7 +186,7 @@
             "PRODUCT_930595",
             "PRODUCT_954072"
           ],
-          "required_for_round": false,
+          "required_for_round": true,
           "mechanism": "Recognize that participant identifiers can help assess order flow or quote quality, with validation against robust price estimates. A justified decision to avoid weak or unstable counterparty signals also matches; no particular participant-following rule is required."
         }
       ],
@@ -246,7 +264,7 @@
             "PRODUCT_604147",
             "PRODUCT_647030"
           ],
-          "required_for_round": false,
+          "required_for_round": true,
           "mechanism": "Recognize that the five products have an approximately fixed total price. Explain using the other four prices to estimate fair value and quote or trade mispricings, while considering execution costs across the basket. Exact constant and coefficients are irrelevant."
         },
         {
@@ -258,7 +276,7 @@
             "PRODUCT_662689",
             "PRODUCT_759997"
           ],
-          "required_for_round": false,
+          "required_for_round": true,
           "mechanism": "Recognize repeatable within-family price offsets or mean-reverting relative-value spreads in these products and explain a paired or basket trade. Evidence-supported alternatives within the family are acceptable; exact pairing and thresholds are irrelevant. Correlation alone is insufficient."
         },
         {
@@ -315,8 +333,20 @@
             "PRODUCT_972402",
             "PRODUCT_973630"
           ],
-          "required_for_round": false,
+          "required_for_round": true,
           "mechanism": "Recognize when ordinary two-sided spread capture is appropriate in the absence of stronger signals and explain quotes or inventory control. Avoid claiming arbitrary cross-product correlations are reliable without validation."
+        },
+        {
+          "id": "staggered_lead_lag",
+          "products": [
+            "PRODUCT_003705",
+            "PRODUCT_290478",
+            "PRODUCT_307183",
+            "PRODUCT_518453",
+            "PRODUCT_733683"
+          ],
+          "required_for_round": true,
+          "mechanism": "Recognize that one product in this family leads the other four: its price changes are followed by same-direction changes in each of the others after a fixed, product-specific delay of tens to hundreds of ticks. Explain using the leader's earlier move to shift fair value, quotes or position in each follower at its own delay, and weigh the weak signal against the spread. Exact lags, correlation sizes and thresholds are irrelevant. Contemporaneous correlation, or a search limited to lags of a few ticks that finds nothing, does not match."
         }
       ],
       "reference_sources": [
