@@ -144,7 +144,7 @@ pub struct RunMetrics {
     pub matching: MatchingConfig,
     pub tick_count: usize,
     pub own_trade_count: usize,
-    // QuantBench additions: Prosperity's 900 ms per-call limit and 50,000-char traderData cap.
+    // QuantBench additions: the 900 ms per-call limit and 50,000-char traderData cap.
     #[serde(default)]
     pub tick_timeout_count: usize,
     #[serde(default)]
@@ -248,7 +248,7 @@ const ACTIVITY_HEADER_PREFIX: &str =
 const TRADE_HEADER_PREFIX: &str = "timestamp;buyer;seller;symbol;currency;price;quantity";
 const OBSERVATION_HEADER_PREFIX: &str =
     "timestamp,bidPrice,askPrice,transportFees,exportTariff,importTariff,sugarPrice,sunlightIndex";
-const ROUND4_CONVERSION_PRODUCT: &str = "MAGNIFICENT_MACARONS";
+const ROUND4_CONVERSION_PRODUCT: &str = "PRODUCT_739115";
 
 fn load_json_dataset(
     path: &Path,
@@ -335,7 +335,7 @@ fn load_price_csv_dataset(
         .unwrap_or_default();
     if !file_name.starts_with("prices_") {
         bail!(
-            "unsupported CSV input {}; pass a prices_*.csv file or a directory containing IMC CSV files",
+            "unsupported CSV input {}; pass a prices_*.csv file or a directory containing market CSV files",
             path.display()
         );
     }
@@ -378,7 +378,7 @@ fn load_price_csv_dataset(
     let mut metadata = IndexMap::new();
     metadata.insert(
         "source_format".to_string(),
-        Value::String("imc_csv".to_string()),
+        Value::String("market_csv".to_string()),
     );
     metadata.insert(
         "trade_rows".to_string(),
@@ -392,7 +392,7 @@ fn load_price_csv_dataset(
     let mut dataset = build_dataset_from_activities(
         path,
         dataset_id_from_path(path),
-        format!("imc_csv:{}", file_name),
+        format!("market_csv:{}", file_name),
         &activities_log,
         trade_history,
         metadata,
@@ -517,7 +517,7 @@ fn build_dataset_from_activities(
     }
 
     let mut products: Vec<String> = products_seen.into_keys().collect();
-    products.sort();
+    crate::products::sort_for_replay(&mut products);
 
     let mut full_metadata = IndexMap::new();
     full_metadata.insert(
@@ -535,7 +535,7 @@ fn build_dataset_from_activities(
     filter_dataset_to_requested_products(
         NormalizedDataset {
             schema_version: "1.0".to_string(),
-            competition_version: "p4".to_string(),
+            competition_version: "qb1".to_string(),
             dataset_id,
             source,
             products,
@@ -897,8 +897,8 @@ mod tests {
         let payload = json!({
             "activitiesLog": concat!(
                 "day;timestamp;product;bid_price_1;bid_volume_1;bid_price_2;bid_volume_2;bid_price_3;bid_volume_3;ask_price_1;ask_volume_1;ask_price_2;ask_volume_2;ask_price_3;ask_volume_3;mid_price;profit_and_loss\n",
-                "-2;0;EMERALDS;9992;15;9990;30;;;10008;15;10010;30;;;10000.0;0.0\n",
-                "-1;0;EMERALDS;9992;15;9990;30;;;10008;15;10010;30;;;10000.0;0.0"
+                "-2;0;PRODUCT_889498;9992;15;9990;30;;;10008;15;10010;30;;;10000.0;0.0\n",
+                "-1;0;PRODUCT_889498;9992;15;9990;30;;;10008;15;10010;30;;;10000.0;0.0"
             ),
             "tradeHistory": [
                 {
@@ -906,8 +906,8 @@ mod tests {
                     "timestamp": 0,
                     "buyer": "A",
                     "seller": "B",
-                    "symbol": "EMERALDS",
-                    "currency": "SEASHELLS",
+                    "symbol": "PRODUCT_889498",
+                    "currency": "CREDITS",
                     "price": 10000,
                     "quantity": 1
                 },
@@ -916,8 +916,8 @@ mod tests {
                     "timestamp": 0,
                     "buyer": "C",
                     "seller": "D",
-                    "symbol": "EMERALDS",
-                    "currency": "SEASHELLS",
+                    "symbol": "PRODUCT_889498",
+                    "currency": "CREDITS",
                     "price": 10001,
                     "quantity": 2
                 }
@@ -930,8 +930,8 @@ mod tests {
         assert_eq!(dataset.ticks.len(), 2);
         assert_eq!(dataset.ticks[0].day, Some(-2));
         assert_eq!(dataset.ticks[1].day, Some(-1));
-        assert_eq!(dataset.ticks[0].market_trades["EMERALDS"][0].quantity, 1);
-        assert_eq!(dataset.ticks[1].market_trades["EMERALDS"][0].quantity, 2);
+        assert_eq!(dataset.ticks[0].market_trades["PRODUCT_889498"][0].quantity, 1);
+        assert_eq!(dataset.ticks[1].market_trades["PRODUCT_889498"][0].quantity, 2);
     }
 
     #[test]
@@ -952,7 +952,7 @@ mod tests {
             concat!(
                 "day;timestamp;product;bid_price_1;bid_volume_1;bid_price_2;bid_volume_2;bid_price_3;bid_volume_3;",
                 "ask_price_1;ask_volume_1;ask_price_2;ask_volume_2;ask_price_3;ask_volume_3;mid_price;profit_and_loss\n",
-                "0;0;EMERALDS;9999;5;;;;;10001;5;;;;;10000.0;0.0\n"
+                "0;0;PRODUCT_889498;9999;5;;;;;10001;5;;;;;10000.0;0.0\n"
             ),
         )
         .expect("prices csv should be written");
@@ -986,7 +986,7 @@ mod tests {
             concat!(
                 "day;timestamp;product;bid_price_1;bid_volume_1;bid_price_2;bid_volume_2;bid_price_3;bid_volume_3;",
                 "ask_price_1;ask_volume_1;ask_price_2;ask_volume_2;ask_price_3;ask_volume_3;mid_price;profit_and_loss\n",
-                "1;0;MAGNIFICENT_MACARONS;624;20;;;;;631;10;;;;;627.5;0.0\n"
+                "1;0;PRODUCT_739115;624;20;;;;;631;10;;;;;627.5;0.0\n"
             ),
         )
         .expect("prices csv should be written");
@@ -994,7 +994,7 @@ mod tests {
             &trades_path,
             concat!(
                 "timestamp;buyer;seller;symbol;currency;price;quantity\n",
-                "0;;;MAGNIFICENT_MACARONS;SEASHELLS;631.0;1\n"
+                "0;;;PRODUCT_739115;CREDITS;631.0;1\n"
             ),
         )
         .expect("trades csv should be written");
@@ -1008,7 +1008,7 @@ mod tests {
         .expect("observations csv should be written");
 
         let dataset = load_dataset(&prices_path).expect("round 4 csv dataset should load");
-        let observations = &dataset.ticks[0].observations.conversion["MAGNIFICENT_MACARONS"];
+        let observations = &dataset.ticks[0].observations.conversion["PRODUCT_739115"];
 
         assert_eq!(dataset.ticks[0].day, Some(1));
         assert_eq!(observations["bidPrice"], 627.0);
@@ -1039,8 +1039,8 @@ mod tests {
             concat!(
                 "day;timestamp;product;bid_price_1;bid_volume_1;bid_price_2;bid_volume_2;bid_price_3;bid_volume_3;",
                 "ask_price_1;ask_volume_1;ask_price_2;ask_volume_2;ask_price_3;ask_volume_3;mid_price;profit_and_loss\n",
-                "0;0;EMERALDS;9999;5;;;;;10001;5;;;;;10000.0;0.0\n",
-                "0;0;TOMATOES;4999;5;;;;;5001;5;;;;;5000.0;0.0\n"
+                "0;0;PRODUCT_889498;9999;5;;;;;10001;5;;;;;10000.0;0.0\n",
+                "0;0;PRODUCT_054532;4999;5;;;;;5001;5;;;;;5000.0;0.0\n"
             ),
         )
         .expect("prices csv should be written");
@@ -1048,22 +1048,22 @@ mod tests {
             &trades_path,
             concat!(
                 "timestamp;buyer;seller;symbol;currency;price;quantity\n",
-                "0;;;EMERALDS;SEASHELLS;10000.0;1\n",
-                "0;;;TOMATOES;SEASHELLS;5000.0;2\n"
+                "0;;;PRODUCT_889498;CREDITS;10000.0;1\n",
+                "0;;;PRODUCT_054532;CREDITS;5000.0;2\n"
             ),
         )
         .expect("trades csv should be written");
 
         let dataset =
-            load_dataset_with_products(&prices_path, &["EMERALDS".to_string()])
+            load_dataset_with_products(&prices_path, &["PRODUCT_889498".to_string()])
                 .expect("filtered csv dataset should load");
 
-        assert_eq!(dataset.products, vec!["EMERALDS".to_string()]);
+        assert_eq!(dataset.products, vec!["PRODUCT_889498".to_string()]);
         assert_eq!(dataset.ticks.len(), 1);
-        assert!(dataset.ticks[0].products.contains_key("EMERALDS"));
-        assert!(!dataset.ticks[0].products.contains_key("TOMATOES"));
-        assert!(dataset.ticks[0].market_trades.contains_key("EMERALDS"));
-        assert!(!dataset.ticks[0].market_trades.contains_key("TOMATOES"));
+        assert!(dataset.ticks[0].products.contains_key("PRODUCT_889498"));
+        assert!(!dataset.ticks[0].products.contains_key("PRODUCT_054532"));
+        assert!(dataset.ticks[0].market_trades.contains_key("PRODUCT_889498"));
+        assert!(!dataset.ticks[0].market_trades.contains_key("PRODUCT_054532"));
 
         fs::remove_dir_all(scratch).expect("scratch dir should be cleaned up");
     }

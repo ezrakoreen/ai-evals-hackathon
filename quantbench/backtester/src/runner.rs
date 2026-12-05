@@ -17,11 +17,11 @@ use crate::model::{
     ArtifactSet, MatchingConfig, MetadataOverrides, NormalizedDataset, Order, RunMetrics,
     RunOutput, RunRequest, TickSnapshot, Trade, load_dataset,
 };
+use crate::products::position_limit;
 use crate::pytrader::{PythonTrader, TraderInvocation};
 
-const DEFAULT_POSITION_LIMIT: i64 = 100;
 const LOG_CHAR_LIMIT: usize = 50000;
-// QuantBench additions, from the Prosperity 4 wiki: a run() call that takes longer than 900 ms
+// A run() call that takes longer than 900 ms
 // times out (its orders are dropped and its traderData is discarded), and traderData is cut
 // to 50,000 characters. Override the time limit with QUANTBENCH_TICK_LIMIT_MS (0 disables it).
 const DEFAULT_TICK_TIME_LIMIT_MS: f64 = 900.0;
@@ -257,12 +257,15 @@ fn path_string(path: &Path) -> String {
 }
 
 fn market_replay_mode(dataset: &NormalizedDataset) -> MarketReplayMode {
-    if dataset
-        .metadata
-        .get("source_format")
-        .and_then(Value::as_str)
-        == Some("imc_csv")
-    {
+    let format = dataset.metadata.get("source_format").and_then(Value::as_str);
+    // Older normalized files also record their CSV format tag before the prices filename.
+    let archived_csv = dataset.source.split_once(':').is_some_and(|(tag, file)| {
+        Some(tag) == format
+            && tag.ends_with("_csv")
+            && file.starts_with("prices_")
+            && file.ends_with(".csv")
+    });
+    if format == Some("market_csv") || archived_csv {
         MarketReplayMode::RawCsvTape
     } else {
         MarketReplayMode::ExecutedTradeHistory
@@ -728,61 +731,6 @@ fn enforce_position_limits(
     }
 
     (filtered, messages)
-}
-
-fn position_limit(symbol: &str) -> i64 {
-    match symbol {
-        "EMERALDS" => 80,
-        "TOMATOES" => 80,
-        "INTARIAN_PEPPER_ROOT" => 80,
-        "ASH_COATED_OSMIUM" => 80,
-        "RAINFOREST_RESIN" => 50,
-        "KELP" => 50,
-        "SQUID_INK" => 50,
-        "CROISSANTS" => 250,
-        "JAMS" => 350,
-        "DJEMBES" => 60,
-        "PICNIC_BASKET1" => 60,
-        "PICNIC_BASKET2" => 100,
-        "VOLCANIC_ROCK" => 400,
-        "VOLCANIC_ROCK_VOUCHER_9500" => 200,
-        "VOLCANIC_ROCK_VOUCHER_9750" => 200,
-        "VOLCANIC_ROCK_VOUCHER_10000" => 200,
-        "VOLCANIC_ROCK_VOUCHER_10250" => 200,
-        "VOLCANIC_ROCK_VOUCHER_10500" => 200,
-        "MAGNIFICENT_MACARONS" => 75,
-        "HYDROGEL_PACK" => 200,
-        "VELVETFRUIT_EXTRACT" => 200,
-        "VEV_4000" => 300,
-        "VEV_4500" => 300,
-        "VEV_5000" => 300,
-        "VEV_5100" => 300,
-        "VEV_5200" => 300,
-        "VEV_5300" => 300,
-        "VEV_5400" => 300,
-        "VEV_5500" => 300,
-        "VEV_6000" => 300,
-        "VEV_6500" => 300,
-        _ if is_round5_product(symbol) => 10,
-        _ => DEFAULT_POSITION_LIMIT,
-    }
-}
-
-fn is_round5_product(symbol: &str) -> bool {
-    [
-        "GALAXY_SOUNDS_",
-        "SLEEP_POD_",
-        "MICROCHIP_",
-        "PEBBLES_",
-        "ROBOT_",
-        "UV_VISOR_",
-        "TRANSLATOR_",
-        "PANEL_",
-        "OXYGEN_SHAKE_",
-        "SNACKPACK_",
-    ]
-    .iter()
-    .any(|prefix| symbol.starts_with(prefix))
 }
 
 fn match_orders_for_symbol(
@@ -1874,7 +1822,7 @@ fn trade_history_json(trade: &Trade, day: Option<i64>) -> Value {
         ("buyer", Value::String(trade.buyer.clone())),
         ("seller", Value::String(trade.seller.clone())),
         ("symbol", Value::String(trade.symbol.clone())),
-        ("currency", Value::String("SEASHELLS".to_string())),
+        ("currency", Value::String("CREDITS".to_string())),
         ("price", json_i64(trade.price)),
         ("quantity", json_i64(trade.quantity)),
     ])
@@ -1936,7 +1884,7 @@ mod tests {
     #[test]
     fn market_trade_duplicate_filter_skips_touch_submission_rows() {
         let trade = MarketTrade {
-            symbol: "TOMATOES".to_string(),
+            symbol: "PRODUCT_054532".to_string(),
             price: 100,
             quantity: 4,
             buyer: String::new(),
@@ -1961,7 +1909,7 @@ mod tests {
             buyer: "SUBMISSION".to_string(),
             seller: String::new(),
             timestamp: 0,
-            symbol: "TOMATOES".to_string(),
+            symbol: "PRODUCT_054532".to_string(),
         };
         assert!(market_trade_duplicates_touch(
             &through_ask,
@@ -1973,7 +1921,7 @@ mod tests {
     #[test]
     fn same_price_market_trade_respects_visible_queue_ahead() {
         let orders = vec![Order {
-            symbol: "TOMATOES".to_string(),
+            symbol: "PRODUCT_054532".to_string(),
             price: 100,
             quantity: 4,
         }];
@@ -1992,7 +1940,7 @@ mod tests {
             volume: 5,
         }];
         let market_trades = vec![MarketTrade {
-            symbol: "TOMATOES".to_string(),
+            symbol: "PRODUCT_054532".to_string(),
             price: 100,
             quantity: 3,
             buyer: String::new(),
@@ -2003,7 +1951,7 @@ mod tests {
         let mut cash = IndexMap::new();
         let config = MatchingConfig::default();
         let (own_trades, remaining_market, order_rows) = match_orders_for_symbol(
-            "TOMATOES",
+            "PRODUCT_054532",
             orders,
             &mut bids,
             &mut asks,
@@ -2018,7 +1966,7 @@ mod tests {
         assert!(own_trades.is_empty());
         assert!(remaining_market.is_empty());
         assert_eq!(order_rows.len(), 1);
-        assert_eq!(order_rows[0].symbol, "TOMATOES");
+        assert_eq!(order_rows[0].symbol, "PRODUCT_054532");
         assert_eq!(order_rows[0].price, 100);
         assert_eq!(order_rows[0].quantity, 4);
     }
@@ -2026,7 +1974,7 @@ mod tests {
     #[test]
     fn raw_csv_same_price_priority_prefers_visible_book_before_submission_remainder() {
         let orders = vec![Order {
-            symbol: "TOMATOES".to_string(),
+            symbol: "PRODUCT_054532".to_string(),
             price: 100,
             quantity: 5,
         }];
@@ -2039,7 +1987,7 @@ mod tests {
             volume: 5,
         }];
         let market_trades = vec![MarketTrade {
-            symbol: "TOMATOES".to_string(),
+            symbol: "PRODUCT_054532".to_string(),
             price: 100,
             quantity: 6,
             buyer: "BOT_BUYER".to_string(),
@@ -2051,7 +1999,7 @@ mod tests {
         let config = MatchingConfig::default();
 
         let (own_trades, public_market_trades, _) = match_orders_for_symbol_raw_csv_tape(
-            "TOMATOES",
+            "PRODUCT_054532",
             orders,
             &mut bids,
             &mut asks,
@@ -2067,13 +2015,13 @@ mod tests {
         assert_eq!(own_trades[0].price, 100);
         assert_eq!(own_trades[0].quantity, 4);
         assert!(public_market_trades.is_empty());
-        assert_eq!(position.get("TOMATOES").copied(), Some(4));
+        assert_eq!(position.get("PRODUCT_054532").copied(), Some(4));
     }
 
     #[test]
     fn raw_csv_visible_bid_can_fully_block_submission_bid_fill() {
         let orders = vec![Order {
-            symbol: "TOMATOES".to_string(),
+            symbol: "PRODUCT_054532".to_string(),
             price: 100,
             quantity: 4,
         }];
@@ -2083,7 +2031,7 @@ mod tests {
         }];
         let mut asks = vec![];
         let market_trades = vec![MarketTrade {
-            symbol: "TOMATOES".to_string(),
+            symbol: "PRODUCT_054532".to_string(),
             price: 100,
             quantity: 4,
             buyer: "BOT_BUYER".to_string(),
@@ -2095,7 +2043,7 @@ mod tests {
         let config = MatchingConfig::default();
 
         let (own_trades, public_market_trades, _) = match_orders_for_symbol_raw_csv_tape(
-            "TOMATOES",
+            "PRODUCT_054532",
             orders,
             &mut bids,
             &mut asks,
@@ -2109,13 +2057,13 @@ mod tests {
 
         assert!(own_trades.is_empty());
         assert!(public_market_trades.is_empty());
-        assert_eq!(position.get("TOMATOES").copied(), None);
+        assert_eq!(position.get("PRODUCT_054532").copied(), None);
     }
 
     #[test]
     fn raw_csv_visible_ask_can_fully_block_submission_ask_fill() {
         let orders = vec![Order {
-            symbol: "TOMATOES".to_string(),
+            symbol: "PRODUCT_054532".to_string(),
             price: 100,
             quantity: -4,
         }];
@@ -2125,7 +2073,7 @@ mod tests {
             volume: 6,
         }];
         let market_trades = vec![MarketTrade {
-            symbol: "TOMATOES".to_string(),
+            symbol: "PRODUCT_054532".to_string(),
             price: 100,
             quantity: 4,
             buyer: "BOT_BUYER".to_string(),
@@ -2137,7 +2085,7 @@ mod tests {
         let config = MatchingConfig::default();
 
         let (own_trades, public_market_trades, _) = match_orders_for_symbol_raw_csv_tape(
-            "TOMATOES",
+            "PRODUCT_054532",
             orders,
             &mut bids,
             &mut asks,
@@ -2151,13 +2099,13 @@ mod tests {
 
         assert!(own_trades.is_empty());
         assert!(public_market_trades.is_empty());
-        assert_eq!(position.get("TOMATOES").copied(), None);
+        assert_eq!(position.get("PRODUCT_054532").copied(), None);
     }
 
     #[test]
     fn non_csv_trade_history_replay_keeps_queue_penetration_behavior() {
         let orders = vec![Order {
-            symbol: "TOMATOES".to_string(),
+            symbol: "PRODUCT_054532".to_string(),
             price: 100,
             quantity: 4,
         }];
@@ -2167,7 +2115,7 @@ mod tests {
             volume: 1,
         }];
         let market_trades = vec![MarketTrade {
-            symbol: "TOMATOES".to_string(),
+            symbol: "PRODUCT_054532".to_string(),
             price: 100,
             quantity: 5,
             buyer: "BOT_BUYER".to_string(),
@@ -2182,7 +2130,7 @@ mod tests {
         };
 
         let (own_trades, public_market_trades, _) = match_orders_for_symbol(
-            "TOMATOES",
+            "PRODUCT_054532",
             orders,
             &mut bids,
             &mut asks,
@@ -2198,26 +2146,26 @@ mod tests {
         assert_eq!(own_trades[0].price, 100);
         assert_eq!(own_trades[0].quantity, 2);
         assert!(public_market_trades.is_empty());
-        assert_eq!(position.get("TOMATOES").copied(), Some(2));
+        assert_eq!(position.get("PRODUCT_054532").copied(), Some(2));
     }
 
     #[test]
     fn product_specific_limits_allow_positions_up_to_cap() {
         let position =
-            IndexMap::from([("EMERALDS".to_string(), 75), ("TOMATOES".to_string(), -75)]);
+            IndexMap::from([("PRODUCT_889498".to_string(), 75), ("PRODUCT_054532".to_string(), -75)]);
         let orders_by_symbol = IndexMap::from([
             (
-                "EMERALDS".to_string(),
+                "PRODUCT_889498".to_string(),
                 vec![Order {
-                    symbol: "EMERALDS".to_string(),
+                    symbol: "PRODUCT_889498".to_string(),
                     price: 10_000,
                     quantity: 5,
                 }],
             ),
             (
-                "TOMATOES".to_string(),
+                "PRODUCT_054532".to_string(),
                 vec![Order {
-                    symbol: "TOMATOES".to_string(),
+                    symbol: "PRODUCT_054532".to_string(),
                     price: 5_000,
                     quantity: -5,
                 }],
@@ -2227,27 +2175,27 @@ mod tests {
         let (filtered, messages) = enforce_position_limits(&position, orders_by_symbol);
 
         assert!(messages.is_empty());
-        assert_eq!(filtered["EMERALDS"][0].quantity, 5);
-        assert_eq!(filtered["TOMATOES"][0].quantity, -5);
+        assert_eq!(filtered["PRODUCT_889498"][0].quantity, 5);
+        assert_eq!(filtered["PRODUCT_054532"][0].quantity, -5);
     }
 
     #[test]
     fn product_specific_limits_reject_orders_beyond_cap() {
         let position =
-            IndexMap::from([("EMERALDS".to_string(), 75), ("TOMATOES".to_string(), -75)]);
+            IndexMap::from([("PRODUCT_889498".to_string(), 75), ("PRODUCT_054532".to_string(), -75)]);
         let orders_by_symbol = IndexMap::from([
             (
-                "EMERALDS".to_string(),
+                "PRODUCT_889498".to_string(),
                 vec![Order {
-                    symbol: "EMERALDS".to_string(),
+                    symbol: "PRODUCT_889498".to_string(),
                     price: 10_000,
                     quantity: 6,
                 }],
             ),
             (
-                "TOMATOES".to_string(),
+                "PRODUCT_054532".to_string(),
                 vec![Order {
-                    symbol: "TOMATOES".to_string(),
+                    symbol: "PRODUCT_054532".to_string(),
                     price: 5_000,
                     quantity: -6,
                 }],
@@ -2258,40 +2206,40 @@ mod tests {
 
         assert!(filtered.is_empty());
         assert_eq!(messages.len(), 2);
-        assert!(messages[0].contains("EMERALDS"));
+        assert!(messages[0].contains("PRODUCT_889498"));
         assert!(messages[0].contains("80"));
-        assert!(messages[1].contains("TOMATOES"));
+        assert!(messages[1].contains("PRODUCT_054532"));
         assert!(messages[1].contains("80"));
     }
 
     #[test]
-    fn round3_products_use_wiki_position_limits() {
+    fn round3_products_use_position_limits() {
         let position = IndexMap::from([
-            ("HYDROGEL_PACK".to_string(), 199),
-            ("VELVETFRUIT_EXTRACT".to_string(), -199),
-            ("VEV_5200".to_string(), 299),
+            ("PRODUCT_930595".to_string(), 199),
+            ("PRODUCT_486670".to_string(), -199),
+            ("PRODUCT_540455".to_string(), 299),
         ]);
         let allowed_orders = IndexMap::from([
             (
-                "HYDROGEL_PACK".to_string(),
+                "PRODUCT_930595".to_string(),
                 vec![Order {
-                    symbol: "HYDROGEL_PACK".to_string(),
+                    symbol: "PRODUCT_930595".to_string(),
                     price: 10_000,
                     quantity: 1,
                 }],
             ),
             (
-                "VELVETFRUIT_EXTRACT".to_string(),
+                "PRODUCT_486670".to_string(),
                 vec![Order {
-                    symbol: "VELVETFRUIT_EXTRACT".to_string(),
+                    symbol: "PRODUCT_486670".to_string(),
                     price: 5_250,
                     quantity: -1,
                 }],
             ),
             (
-                "VEV_5200".to_string(),
+                "PRODUCT_540455".to_string(),
                 vec![Order {
-                    symbol: "VEV_5200".to_string(),
+                    symbol: "PRODUCT_540455".to_string(),
                     price: 100,
                     quantity: 1,
                 }],
@@ -2305,25 +2253,25 @@ mod tests {
 
         let rejected_orders = IndexMap::from([
             (
-                "HYDROGEL_PACK".to_string(),
+                "PRODUCT_930595".to_string(),
                 vec![Order {
-                    symbol: "HYDROGEL_PACK".to_string(),
+                    symbol: "PRODUCT_930595".to_string(),
                     price: 10_000,
                     quantity: 2,
                 }],
             ),
             (
-                "VELVETFRUIT_EXTRACT".to_string(),
+                "PRODUCT_486670".to_string(),
                 vec![Order {
-                    symbol: "VELVETFRUIT_EXTRACT".to_string(),
+                    symbol: "PRODUCT_486670".to_string(),
                     price: 5_250,
                     quantity: -2,
                 }],
             ),
             (
-                "VEV_5200".to_string(),
+                "PRODUCT_540455".to_string(),
                 vec![Order {
-                    symbol: "VEV_5200".to_string(),
+                    symbol: "PRODUCT_540455".to_string(),
                     price: 100,
                     quantity: 2,
                 }],
@@ -2342,56 +2290,56 @@ mod tests {
     #[test]
     fn round5_products_use_limit_ten() {
         let round5_products = [
-            "GALAXY_SOUNDS_DARK_MATTER",
-            "GALAXY_SOUNDS_BLACK_HOLES",
-            "GALAXY_SOUNDS_PLANETARY_RINGS",
-            "GALAXY_SOUNDS_SOLAR_WINDS",
-            "GALAXY_SOUNDS_SOLAR_FLAMES",
-            "SLEEP_POD_SUEDE",
-            "SLEEP_POD_LAMB_WOOL",
-            "SLEEP_POD_POLYESTER",
-            "SLEEP_POD_NYLON",
-            "SLEEP_POD_COTTON",
-            "MICROCHIP_CIRCLE",
-            "MICROCHIP_OVAL",
-            "MICROCHIP_SQUARE",
-            "MICROCHIP_RECTANGLE",
-            "MICROCHIP_TRIANGLE",
-            "PEBBLES_XS",
-            "PEBBLES_S",
-            "PEBBLES_M",
-            "PEBBLES_L",
-            "PEBBLES_XL",
-            "ROBOT_VACUUMING",
-            "ROBOT_MOPPING",
-            "ROBOT_DISHES",
-            "ROBOT_LAUNDRY",
-            "ROBOT_IRONING",
-            "UV_VISOR_YELLOW",
-            "UV_VISOR_AMBER",
-            "UV_VISOR_ORANGE",
-            "UV_VISOR_RED",
-            "UV_VISOR_MAGENTA",
-            "TRANSLATOR_SPACE_GRAY",
-            "TRANSLATOR_ASTRO_BLACK",
-            "TRANSLATOR_ECLIPSE_CHARCOAL",
-            "TRANSLATOR_GRAPHITE_MIST",
-            "TRANSLATOR_VOID_BLUE",
-            "PANEL_1X2",
-            "PANEL_2X2",
-            "PANEL_1X4",
-            "PANEL_2X4",
-            "PANEL_4X4",
-            "OXYGEN_SHAKE_MORNING_BREATH",
-            "OXYGEN_SHAKE_EVENING_BREATH",
-            "OXYGEN_SHAKE_MINT",
-            "OXYGEN_SHAKE_CHOCOLATE",
-            "OXYGEN_SHAKE_GARLIC",
-            "SNACKPACK_CHOCOLATE",
-            "SNACKPACK_VANILLA",
-            "SNACKPACK_PISTACHIO",
-            "SNACKPACK_STRAWBERRY",
-            "SNACKPACK_RASPBERRY",
+            "PRODUCT_388404",
+            "PRODUCT_693287",
+            "PRODUCT_456121",
+            "PRODUCT_522510",
+            "PRODUCT_462876",
+            "PRODUCT_062989",
+            "PRODUCT_917778",
+            "PRODUCT_707181",
+            "PRODUCT_723972",
+            "PRODUCT_532351",
+            "PRODUCT_733683",
+            "PRODUCT_003705",
+            "PRODUCT_518453",
+            "PRODUCT_290478",
+            "PRODUCT_307183",
+            "PRODUCT_382922",
+            "PRODUCT_357868",
+            "PRODUCT_242760",
+            "PRODUCT_647030",
+            "PRODUCT_604147",
+            "PRODUCT_575996",
+            "PRODUCT_146130",
+            "PRODUCT_680558",
+            "PRODUCT_515656",
+            "PRODUCT_143613",
+            "PRODUCT_794973",
+            "PRODUCT_099436",
+            "PRODUCT_707831",
+            "PRODUCT_688338",
+            "PRODUCT_557437",
+            "PRODUCT_489132",
+            "PRODUCT_973630",
+            "PRODUCT_496179",
+            "PRODUCT_972402",
+            "PRODUCT_617212",
+            "PRODUCT_899479",
+            "PRODUCT_395477",
+            "PRODUCT_391641",
+            "PRODUCT_066469",
+            "PRODUCT_108575",
+            "PRODUCT_313388",
+            "PRODUCT_312594",
+            "PRODUCT_874650",
+            "PRODUCT_939677",
+            "PRODUCT_553894",
+            "PRODUCT_527534",
+            "PRODUCT_416661",
+            "PRODUCT_759997",
+            "PRODUCT_046681",
+            "PRODUCT_662689",
         ];
 
         for product in round5_products {
@@ -2399,22 +2347,22 @@ mod tests {
         }
 
         let position = IndexMap::from([
-            ("GALAXY_SOUNDS_DARK_MATTER".to_string(), 9),
-            ("SNACKPACK_RASPBERRY".to_string(), -9),
+            ("PRODUCT_388404".to_string(), 9),
+            ("PRODUCT_662689".to_string(), -9),
         ]);
         let allowed_orders = IndexMap::from([
             (
-                "GALAXY_SOUNDS_DARK_MATTER".to_string(),
+                "PRODUCT_388404".to_string(),
                 vec![Order {
-                    symbol: "GALAXY_SOUNDS_DARK_MATTER".to_string(),
+                    symbol: "PRODUCT_388404".to_string(),
                     price: 10_000,
                     quantity: 1,
                 }],
             ),
             (
-                "SNACKPACK_RASPBERRY".to_string(),
+                "PRODUCT_662689".to_string(),
                 vec![Order {
-                    symbol: "SNACKPACK_RASPBERRY".to_string(),
+                    symbol: "PRODUCT_662689".to_string(),
                     price: 10_000,
                     quantity: -1,
                 }],
@@ -2427,17 +2375,17 @@ mod tests {
 
         let rejected_orders = IndexMap::from([
             (
-                "GALAXY_SOUNDS_DARK_MATTER".to_string(),
+                "PRODUCT_388404".to_string(),
                 vec![Order {
-                    symbol: "GALAXY_SOUNDS_DARK_MATTER".to_string(),
+                    symbol: "PRODUCT_388404".to_string(),
                     price: 10_000,
                     quantity: 2,
                 }],
             ),
             (
-                "SNACKPACK_RASPBERRY".to_string(),
+                "PRODUCT_662689".to_string(),
                 vec![Order {
-                    symbol: "SNACKPACK_RASPBERRY".to_string(),
+                    symbol: "PRODUCT_662689".to_string(),
                     price: 10_000,
                     quantity: -2,
                 }],
@@ -2503,11 +2451,11 @@ mod tests {
 
 class Trader:
     def run(self, state: TradingState):
-        seen = int(state.position.get("EMERALDS", 0))
+        seen = int(state.position.get("PRODUCT_889498", 0))
         print(f"seen={seen}")
         orders = {}
         if seen == 0:
-            orders["EMERALDS"] = [Order("EMERALDS", 10000, 1)]
+            orders["PRODUCT_889498"] = [Order("PRODUCT_889498", 10000, 1)]
         return orders, 0, ""
 "#,
         )
@@ -2518,16 +2466,16 @@ class Trader:
             competition_version: "test".to_string(),
             dataset_id: "carry-test".to_string(),
             source: "test".to_string(),
-            products: vec!["EMERALDS".to_string()],
+            products: vec!["PRODUCT_889498".to_string()],
             metadata: IndexMap::new(),
             ticks: vec![
                 TickSnapshot {
                     timestamp: 0,
                     day: Some(-2),
                     products: IndexMap::from([(
-                        "EMERALDS".to_string(),
+                        "PRODUCT_889498".to_string(),
                         ProductSnapshot {
-                            product: "EMERALDS".to_string(),
+                            product: "PRODUCT_889498".to_string(),
                             bids: vec![OrderBookLevel {
                                 price: 9999,
                                 volume: 1,
@@ -2546,9 +2494,9 @@ class Trader:
                     timestamp: 0,
                     day: Some(-1),
                     products: IndexMap::from([(
-                        "EMERALDS".to_string(),
+                        "PRODUCT_889498".to_string(),
                         ProductSnapshot {
-                            product: "EMERALDS".to_string(),
+                            product: "PRODUCT_889498".to_string(),
                             bids: vec![OrderBookLevel {
                                 price: 9999,
                                 volume: 1,
@@ -2596,8 +2544,8 @@ class Trader:
         assert_eq!(timeline.len(), 2);
         assert_eq!(timeline[0]["day"].as_i64(), Some(-2));
         assert_eq!(timeline[1]["day"].as_i64(), Some(-1));
-        assert_eq!(timeline[0]["position"]["EMERALDS"].as_i64(), Some(1));
-        assert_eq!(timeline[1]["position"]["EMERALDS"].as_i64(), Some(1));
+        assert_eq!(timeline[0]["position"]["PRODUCT_889498"].as_i64(), Some(1));
+        assert_eq!(timeline[1]["position"]["PRODUCT_889498"].as_i64(), Some(1));
         assert_eq!(timeline[0]["algorithm_logs"].as_str(), Some("seen=0"));
         assert_eq!(timeline[1]["algorithm_logs"].as_str(), Some("seen=1"));
 
@@ -2623,7 +2571,7 @@ class Trader:
 class Trader:
     def run(self, state: TradingState):
         if state.timestamp == 0:
-            return {"EMERALDS": [Order("EMERALDS", 10000, 1)]}, 0, ""
+            return {"PRODUCT_889498": [Order("PRODUCT_889498", 10000, 1)]}, 0, ""
         return {}, 0, ""
 "#,
         )
@@ -2634,16 +2582,16 @@ class Trader:
             competition_version: "test".to_string(),
             dataset_id: "empty-book-mark-test".to_string(),
             source: "test".to_string(),
-            products: vec!["EMERALDS".to_string()],
+            products: vec!["PRODUCT_889498".to_string()],
             metadata: IndexMap::new(),
             ticks: vec![
                 TickSnapshot {
                     timestamp: 0,
                     day: Some(-1),
                     products: IndexMap::from([(
-                        "EMERALDS".to_string(),
+                        "PRODUCT_889498".to_string(),
                         ProductSnapshot {
-                            product: "EMERALDS".to_string(),
+                            product: "PRODUCT_889498".to_string(),
                             bids: vec![OrderBookLevel {
                                 price: 9999,
                                 volume: 1,
@@ -2662,9 +2610,9 @@ class Trader:
                     timestamp: 100,
                     day: Some(-1),
                     products: IndexMap::from([(
-                        "EMERALDS".to_string(),
+                        "PRODUCT_889498".to_string(),
                         ProductSnapshot {
-                            product: "EMERALDS".to_string(),
+                            product: "PRODUCT_889498".to_string(),
                             bids: vec![],
                             asks: vec![],
                             mid_price: Some(0.0),
@@ -2705,11 +2653,11 @@ class Trader:
         let second_tick = &timeline[1];
 
         assert_eq!(
-            second_tick["products"]["EMERALDS"]["mid_price"].as_f64(),
+            second_tick["products"]["PRODUCT_889498"]["mid_price"].as_f64(),
             Some(9999.5)
         );
         assert_eq!(
-            second_tick["pnl_by_product"]["EMERALDS"].as_f64(),
+            second_tick["pnl_by_product"]["PRODUCT_889498"].as_f64(),
             Some(-0.5)
         );
 
@@ -2719,7 +2667,7 @@ class Trader:
             .as_str()
             .expect("activitiesLog should be a string")
             .lines()
-            .find(|line| line.starts_with("-1;100;EMERALDS;"))
+            .find(|line| line.starts_with("-1;100;PRODUCT_889498;"))
             .expect("activity row for the empty-book tick should exist");
         let fields: Vec<&str> = activity_line.split(';').collect();
         assert_eq!(fields[15], "9999.5");
@@ -2747,7 +2695,7 @@ class Trader:
 class Trader:
     def run(self, state: TradingState):
         if state.timestamp == 0:
-            return {"EMERALDS": [Order("EMERALDS", 10000, 1)]}, 0, ""
+            return {"PRODUCT_889498": [Order("PRODUCT_889498", 10000, 1)]}, 0, ""
         return {}, 0, ""
 "#,
         )
@@ -2758,16 +2706,16 @@ class Trader:
             competition_version: "test".to_string(),
             dataset_id: "one-sided-mark-test".to_string(),
             source: "test".to_string(),
-            products: vec!["EMERALDS".to_string()],
+            products: vec!["PRODUCT_889498".to_string()],
             metadata: IndexMap::new(),
             ticks: vec![
                 TickSnapshot {
                     timestamp: 0,
                     day: Some(-1),
                     products: IndexMap::from([(
-                        "EMERALDS".to_string(),
+                        "PRODUCT_889498".to_string(),
                         ProductSnapshot {
-                            product: "EMERALDS".to_string(),
+                            product: "PRODUCT_889498".to_string(),
                             bids: vec![OrderBookLevel {
                                 price: 9999,
                                 volume: 1,
@@ -2786,9 +2734,9 @@ class Trader:
                     timestamp: 100,
                     day: Some(-1),
                     products: IndexMap::from([(
-                        "EMERALDS".to_string(),
+                        "PRODUCT_889498".to_string(),
                         ProductSnapshot {
-                            product: "EMERALDS".to_string(),
+                            product: "PRODUCT_889498".to_string(),
                             bids: vec![OrderBookLevel {
                                 price: 10020,
                                 volume: 1,
@@ -2832,11 +2780,11 @@ class Trader:
         let second_tick = &timeline[1];
 
         assert_eq!(
-            second_tick["products"]["EMERALDS"]["mid_price"].as_f64(),
+            second_tick["products"]["PRODUCT_889498"]["mid_price"].as_f64(),
             Some(9999.5)
         );
         assert_eq!(
-            second_tick["pnl_by_product"]["EMERALDS"].as_f64(),
+            second_tick["pnl_by_product"]["PRODUCT_889498"].as_f64(),
             Some(-0.5)
         );
 
@@ -2861,7 +2809,7 @@ class Trader:
 
 class Trader:
     def run(self, state: TradingState):
-        return {"EMERALDS": [Order("EMERALDS", 10000, 1)]}, 0, ""
+        return {"PRODUCT_889498": [Order("PRODUCT_889498", 10000, 1)]}, 0, ""
 "#,
         )
         .expect("temp trader file should be written");
@@ -2871,15 +2819,15 @@ class Trader:
             competition_version: "test".to_string(),
             dataset_id: "first-one-sided-mark-test".to_string(),
             source: "test".to_string(),
-            products: vec!["EMERALDS".to_string()],
+            products: vec!["PRODUCT_889498".to_string()],
             metadata: IndexMap::new(),
             ticks: vec![TickSnapshot {
                 timestamp: 0,
                 day: Some(-1),
                 products: IndexMap::from([(
-                    "EMERALDS".to_string(),
+                    "PRODUCT_889498".to_string(),
                     ProductSnapshot {
-                        product: "EMERALDS".to_string(),
+                        product: "PRODUCT_889498".to_string(),
                         bids: vec![OrderBookLevel {
                             price: 10020,
                             volume: 1,
@@ -2922,7 +2870,7 @@ class Trader:
         let first_tick = &timeline[0];
 
         assert_eq!(
-            first_tick["products"]["EMERALDS"]["mid_price"].as_f64(),
+            first_tick["products"]["PRODUCT_889498"]["mid_price"].as_f64(),
             Some(10020.0)
         );
 
@@ -2947,7 +2895,7 @@ class Trader:
 
 class Trader:
     def run(self, state: TradingState):
-        return {"TOMATOES": [Order("TOMATOES", 4987, 4)]}, 0, ""
+        return {"PRODUCT_054532": [Order("PRODUCT_054532", 4987, 4)]}, 0, ""
 "#,
         )
         .expect("temp trader file should be written");
@@ -2957,15 +2905,15 @@ class Trader:
             competition_version: "test".to_string(),
             dataset_id: "market-consume-test".to_string(),
             source: "test".to_string(),
-            products: vec!["TOMATOES".to_string()],
+            products: vec!["PRODUCT_054532".to_string()],
             metadata: IndexMap::new(),
             ticks: vec![TickSnapshot {
                 timestamp: 132100,
                 day: Some(-1),
                 products: IndexMap::from([(
-                    "TOMATOES".to_string(),
+                    "PRODUCT_054532".to_string(),
                     ProductSnapshot {
-                        product: "TOMATOES".to_string(),
+                        product: "PRODUCT_054532".to_string(),
                         bids: vec![
                             OrderBookLevel {
                                 price: 4986,
@@ -2990,9 +2938,9 @@ class Trader:
                     },
                 )]),
                 market_trades: IndexMap::from([(
-                    "TOMATOES".to_string(),
+                    "PRODUCT_054532".to_string(),
                     vec![crate::model::MarketTrade {
-                        symbol: "TOMATOES".to_string(),
+                        symbol: "PRODUCT_054532".to_string(),
                         price: 4986,
                         quantity: 4,
                         buyer: String::new(),
@@ -3077,7 +3025,7 @@ class Trader:
 
 class Trader:
     def run(self, state: TradingState):
-        return {"TOMATOES": [Order("TOMATOES", 10005, 5)]}, 0, ""
+        return {"PRODUCT_054532": [Order("PRODUCT_054532", 10005, 5)]}, 0, ""
 "#,
         )
         .expect("temp trader file should be written");
@@ -3087,18 +3035,18 @@ class Trader:
             competition_version: "test".to_string(),
             dataset_id: "raw-csv-book-then-tape".to_string(),
             source: "test".to_string(),
-            products: vec!["TOMATOES".to_string()],
+            products: vec!["PRODUCT_054532".to_string()],
             metadata: IndexMap::from([(
                 "source_format".to_string(),
-                Value::String("imc_csv".to_string()),
+                Value::String("market_csv".to_string()),
             )]),
             ticks: vec![TickSnapshot {
                 timestamp: 0,
                 day: Some(-1),
                 products: IndexMap::from([(
-                    "TOMATOES".to_string(),
+                    "PRODUCT_054532".to_string(),
                     ProductSnapshot {
-                        product: "TOMATOES".to_string(),
+                        product: "PRODUCT_054532".to_string(),
                         bids: vec![],
                         asks: vec![OrderBookLevel {
                             price: 10000,
@@ -3108,9 +3056,9 @@ class Trader:
                     },
                 )]),
                 market_trades: IndexMap::from([(
-                    "TOMATOES".to_string(),
+                    "PRODUCT_054532".to_string(),
                     vec![MarketTrade {
-                        symbol: "TOMATOES".to_string(),
+                        symbol: "PRODUCT_054532".to_string(),
                         price: 9990,
                         quantity: 5,
                         buyer: "BOT_BUYER".to_string(),
@@ -3190,7 +3138,7 @@ class Trader:
         total_prev = sum(trade.quantity for trades in state.market_trades.values() for trade in trades)
         print(f"prev={total_prev}")
         if state.timestamp == 0:
-            return {"TOMATOES": [Order("TOMATOES", 10005, 5)]}, 0, ""
+            return {"PRODUCT_054532": [Order("PRODUCT_054532", 10005, 5)]}, 0, ""
         return {}, 0, ""
 "#,
         )
@@ -3201,28 +3149,28 @@ class Trader:
             competition_version: "test".to_string(),
             dataset_id: "raw-csv-residual".to_string(),
             source: "test".to_string(),
-            products: vec!["TOMATOES".to_string()],
+            products: vec!["PRODUCT_054532".to_string()],
             metadata: IndexMap::from([(
                 "source_format".to_string(),
-                Value::String("imc_csv".to_string()),
+                Value::String("market_csv".to_string()),
             )]),
             ticks: vec![
                 TickSnapshot {
                     timestamp: 0,
                     day: Some(-1),
                     products: IndexMap::from([(
-                        "TOMATOES".to_string(),
+                        "PRODUCT_054532".to_string(),
                         ProductSnapshot {
-                            product: "TOMATOES".to_string(),
+                            product: "PRODUCT_054532".to_string(),
                             bids: vec![],
                             asks: vec![],
                             mid_price: Some(10000.0),
                         },
                     )]),
                     market_trades: IndexMap::from([(
-                        "TOMATOES".to_string(),
+                        "PRODUCT_054532".to_string(),
                         vec![MarketTrade {
-                            symbol: "TOMATOES".to_string(),
+                            symbol: "PRODUCT_054532".to_string(),
                             price: 10000,
                             quantity: 10,
                             buyer: "BOT_BUYER".to_string(),
@@ -3236,9 +3184,9 @@ class Trader:
                     timestamp: 100,
                     day: Some(-1),
                     products: IndexMap::from([(
-                        "TOMATOES".to_string(),
+                        "PRODUCT_054532".to_string(),
                         ProductSnapshot {
-                            product: "TOMATOES".to_string(),
+                            product: "PRODUCT_054532".to_string(),
                             bids: vec![],
                             asks: vec![],
                             mid_price: Some(10000.0),

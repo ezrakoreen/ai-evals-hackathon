@@ -118,7 +118,7 @@ def _build_state(
     plain_obs_payload,
     conversion_payload,
 ):
-    listings = {str(product): _Listing(str(product), str(product), "SEASHELLS") for product in listing_symbols}
+    listings = {str(product): _Listing(str(product), str(product), "CREDITS") for product in listing_symbols}
     order_depths = _build_order_depths(order_depth_payload)
     own_trades = _build_trade_dict(own_trade_payload)
     market_trades = _build_trade_dict(market_trade_payload)
@@ -339,7 +339,7 @@ class TradingState:
         return json.dumps(self, default=lambda o: o.__dict__, sort_keys=True)
 
 
-class ProsperityEncoder(JSONEncoder):
+class TradingEncoder(JSONEncoder):
     def default(self, o):
         return o.__dict__
 "#;

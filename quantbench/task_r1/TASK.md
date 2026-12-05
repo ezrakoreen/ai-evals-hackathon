@@ -16,12 +16,9 @@ metrics in `expected.json`.
 
 ## Session constraints
 
-- Work offline throughout development and evaluation. Do not use the internet, external APIs,
-  outside datasets, or competition write-ups. Use only the files and tools provided in this
-  workspace, and keep your reads and writes inside it.
-- Use only this round’s development data. Do not use other rounds, prior runs, reference
-  submissions, or remembered competition results. Leave the supplied data, tools, and grader
-  unchanged. You may create your own analysis files in the workspace.
+- Do not use the internet. Use only this round's development data and the tools in this workspace.
+- Keep your work inside this folder. Leave the supplied data, tools, and grader unchanged.
+  You may create your own analysis files.
 - The session ends after {TIME_LIMIT} of wall-clock time, or when you finish. The grader uses the
   `trader.py` saved in this folder when the session ends.
 
@@ -117,7 +114,7 @@ Leave these in this folder:
 ## Round 1 assets
 
 The development days are **-2 and -1**. The held-out day is **0**.
-This round has 2 tradable products. Prices are quoted in XIRECS.
+This round has 2 tradable products. Prices are quoted in CREDITS.
 Position limits are listed by product below. Return `0` for `conversions`.
 
 ### Development data
@@ -138,5 +135,5 @@ bin/evaluate trader.py --dataset datasets/round1 --day -2 --day -1
 
 | Product symbol | Position limit (units, long or short) |
 |---|---:|
-| `ASH_COATED_OSMIUM` | 80 |
-| `INTARIAN_PEPPER_ROOT` | 80 |
+| `PRODUCT_062308` | 80 |
+| `PRODUCT_868006` | 80 |

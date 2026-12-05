@@ -18,7 +18,7 @@ use crate::runner::{default_output_root, display_path, project_root, run_backtes
 #[derive(Debug, Parser)]
 #[command(
     name = "rust_backtester",
-    about = "Rust IMC Prosperity backtester",
+    about = "Rust QuantBench backtester",
     version
 )]
 struct Args {
@@ -1631,7 +1631,7 @@ fn build_product_matrix(rows: &[SummaryRow], mode: ProductDisplayMode) -> Produc
     let mut product_map: IndexMap<String, Vec<f64>> = IndexMap::new();
     for (col_idx, row) in rows.iter().enumerate() {
         for (product, pnl) in &row.final_pnl_by_product {
-            let key = short_product_label(product).to_string();
+            let key = product.clone();
             let entry = product_map
                 .entry(key)
                 .or_insert_with(|| vec![0.0; columns.len()]);
@@ -1665,7 +1665,7 @@ fn build_product_matrix(rows: &[SummaryRow], mode: ProductDisplayMode) -> Produc
         ProductDisplayMode::Full => {
             let mut ordered = ranked.clone();
             ordered.sort_by(|(left_name, _, _), (right_name, _, _)| {
-                product_display_order(left_name).cmp(&product_display_order(right_name))
+                left_name.cmp(right_name)
             });
             ordered
                 .into_iter()
@@ -1705,48 +1705,8 @@ fn build_product_matrix(rows: &[SummaryRow], mode: ProductDisplayMode) -> Produc
     }
 }
 
-fn product_display_order(product: &str) -> (usize, u32, String) {
-    match product {
-        "HYDROGEL_PACK" => (0, 0, product.to_string()),
-        "VELVETFRUIT_EXTRACT" => (1, 0, product.to_string()),
-        _ => voucher_strike(product)
-            .map(|strike| (2, strike, product.to_string()))
-            .unwrap_or_else(|| (1_000, 0, product.to_string())),
-    }
-}
-
-fn voucher_strike(product: &str) -> Option<u32> {
-    product
-        .strip_prefix("VEV_")
-        .or_else(|| product.strip_prefix("VEV"))
-        .and_then(|strike| strike.parse().ok())
-}
-
 fn product_column_label(row: &SummaryRow) -> String {
     row.dataset.clone()
-}
-
-fn short_product_label(product: &str) -> &'static str {
-    match product {
-        "EMERALDS" => "EMR",
-        "TOMATOES" => "TOM",
-        "RAINFOREST_RESIN" => "RESIN",
-        "KELP" => "KELP",
-        "SQUID_INK" => "SQUID",
-        "CROISSANTS" => "CROISS",
-        "JAMS" => "JAMS",
-        "DJEMBES" => "DJEMBE",
-        "PICNIC_BASKET1" => "PB1",
-        "PICNIC_BASKET2" => "PB2",
-        "VOLCANIC_ROCK" => "ROCK",
-        "VOLCANIC_ROCK_VOUCHER_9500" => "V9500",
-        "VOLCANIC_ROCK_VOUCHER_9750" => "V9750",
-        "VOLCANIC_ROCK_VOUCHER_10000" => "V10000",
-        "VOLCANIC_ROCK_VOUCHER_10250" => "V10250",
-        "VOLCANIC_ROCK_VOUCHER_10500" => "V10500",
-        "MAGNIFICENT_MACARONS" => "MACARON",
-        _ => Box::leak(product.to_string().into_boxed_str()),
-    }
 }
 
 #[cfg(test)]
@@ -1776,11 +1736,11 @@ mod tests {
         let args = Args::try_parse_from([
             "rust_backtester",
             "--product",
-            "EMERALDS",
-            "TOMATOES",
+            "PRODUCT_889498",
+            "PRODUCT_054532",
         ])
             .expect("args should parse");
-        assert_eq!(args.product, vec!["EMERALDS", "TOMATOES"]);
+        assert_eq!(args.product, vec!["PRODUCT_889498", "PRODUCT_054532"]);
     }
 
     #[test]
@@ -1809,8 +1769,8 @@ mod tests {
             final_pnl_total: 9.25,
             final_pnl_by_product: {
                 let mut values = IndexMap::new();
-                values.insert("VOLCANIC_ROCK".to_string(), 12.5);
-                values.insert("VOLCANIC_ROCK_VOUCHER_9500".to_string(), -3.25);
+                values.insert("PRODUCT_514673".to_string(), 12.5);
+                values.insert("PRODUCT_836335".to_string(), -3.25);
                 values
             },
             run_dir: None,
@@ -1821,11 +1781,11 @@ mod tests {
                 columns: vec!["SUB".to_string()],
                 rows: vec![
                     ProductMatrixRow {
-                        product: "ROCK".to_string(),
+                        product: "PRODUCT_514673".to_string(),
                         values: vec![12.5],
                     },
                     ProductMatrixRow {
-                        product: "V9500".to_string(),
+                        product: "PRODUCT_836335".to_string(),
                         values: vec![-3.25],
                     },
                 ],
@@ -1843,11 +1803,11 @@ mod tests {
             final_pnl_total: 5.5,
             final_pnl_by_product: {
                 let mut values = IndexMap::new();
-                values.insert("EMERALDS".to_string(), 1.0);
-                values.insert("TOMATOES".to_string(), 2.0);
-                values.insert("VOLCANIC_ROCK".to_string(), 5.0);
-                values.insert("VOLCANIC_ROCK_VOUCHER_9500".to_string(), -3.0);
-                values.insert("VOLCANIC_ROCK_VOUCHER_9750".to_string(), 0.5);
+                values.insert("PRODUCT_889498".to_string(), 1.0);
+                values.insert("PRODUCT_054532".to_string(), 2.0);
+                values.insert("PRODUCT_514673".to_string(), 5.0);
+                values.insert("PRODUCT_836335".to_string(), -3.0);
+                values.insert("PRODUCT_915092".to_string(), 0.5);
                 values
             },
             run_dir: None,
@@ -1858,23 +1818,23 @@ mod tests {
                 columns: vec!["D-1".to_string()],
                 rows: vec![
                     ProductMatrixRow {
-                        product: "ROCK".to_string(),
+                        product: "PRODUCT_514673".to_string(),
                         values: vec![5.0],
                     },
                     ProductMatrixRow {
-                        product: "V9500".to_string(),
+                        product: "PRODUCT_836335".to_string(),
                         values: vec![-3.0],
                     },
                     ProductMatrixRow {
-                        product: "TOM".to_string(),
+                        product: "PRODUCT_054532".to_string(),
                         values: vec![2.0],
                     },
                     ProductMatrixRow {
-                        product: "EMR".to_string(),
+                        product: "PRODUCT_889498".to_string(),
                         values: vec![1.0],
                     },
                     ProductMatrixRow {
-                        product: "V9750".to_string(),
+                        product: "PRODUCT_915092".to_string(),
                         values: vec![0.5],
                     },
                 ],
@@ -1892,18 +1852,18 @@ mod tests {
             final_pnl_total: 78.0,
             final_pnl_by_product: {
                 let mut values = IndexMap::new();
-                values.insert("VEV_6500".to_string(), 12.0);
-                values.insert("VEV_6000".to_string(), 11.0);
-                values.insert("VEV_5500".to_string(), 10.0);
-                values.insert("VEV_5400".to_string(), 9.0);
-                values.insert("VEV_5300".to_string(), 8.0);
-                values.insert("VEV_5200".to_string(), 7.0);
-                values.insert("VEV_5100".to_string(), 6.0);
-                values.insert("VEV_5000".to_string(), 5.0);
-                values.insert("VEV_4500".to_string(), 4.0);
-                values.insert("VEV_4000".to_string(), 3.0);
-                values.insert("VELVETFRUIT_EXTRACT".to_string(), 2.0);
-                values.insert("HYDROGEL_PACK".to_string(), 1.0);
+                values.insert("PRODUCT_154776".to_string(), 12.0);
+                values.insert("PRODUCT_444310".to_string(), 11.0);
+                values.insert("PRODUCT_589762".to_string(), 10.0);
+                values.insert("PRODUCT_044557".to_string(), 9.0);
+                values.insert("PRODUCT_640042".to_string(), 8.0);
+                values.insert("PRODUCT_540455".to_string(), 7.0);
+                values.insert("PRODUCT_954072".to_string(), 6.0);
+                values.insert("PRODUCT_649366".to_string(), 5.0);
+                values.insert("PRODUCT_487297".to_string(), 4.0);
+                values.insert("PRODUCT_338180".to_string(), 3.0);
+                values.insert("PRODUCT_486670".to_string(), 2.0);
+                values.insert("PRODUCT_930595".to_string(), 1.0);
                 values
             },
             run_dir: None,
@@ -1918,18 +1878,18 @@ mod tests {
                 .map(|row| row.product.as_str())
                 .collect::<Vec<_>>(),
             vec![
-                "HYDROGEL_PACK",
-                "VELVETFRUIT_EXTRACT",
-                "VEV_4000",
-                "VEV_4500",
-                "VEV_5000",
-                "VEV_5100",
-                "VEV_5200",
-                "VEV_5300",
-                "VEV_5400",
-                "VEV_5500",
-                "VEV_6000",
-                "VEV_6500",
+                "PRODUCT_044557",
+                "PRODUCT_154776",
+                "PRODUCT_338180",
+                "PRODUCT_444310",
+                "PRODUCT_486670",
+                "PRODUCT_487297",
+                "PRODUCT_540455",
+                "PRODUCT_589762",
+                "PRODUCT_640042",
+                "PRODUCT_649366",
+                "PRODUCT_930595",
+                "PRODUCT_954072",
             ]
         );
         assert!(
@@ -1969,8 +1929,8 @@ mod tests {
                 final_pnl_total: 15.0,
                 final_pnl_by_product: {
                     let mut values = IndexMap::new();
-                    values.insert("EMERALDS".to_string(), 10.0);
-                    values.insert("TOMATOES".to_string(), 5.0);
+                    values.insert("PRODUCT_889498".to_string(), 10.0);
+                    values.insert("PRODUCT_054532".to_string(), 5.0);
                     values
                 },
                 run_dir: None,
@@ -1983,8 +1943,8 @@ mod tests {
                 final_pnl_total: 6.0,
                 final_pnl_by_product: {
                     let mut values = IndexMap::new();
-                    values.insert("EMERALDS".to_string(), 3.5);
-                    values.insert("TOMATOES".to_string(), 2.5);
+                    values.insert("PRODUCT_889498".to_string(), 3.5);
+                    values.insert("PRODUCT_054532".to_string(), 2.5);
                     values
                 },
                 run_dir: None,
@@ -1997,11 +1957,11 @@ mod tests {
                 columns: vec!["D-2".to_string(), "D=0".to_string(), "TOTAL".to_string()],
                 rows: vec![
                     ProductMatrixRow {
-                        product: "EMR".to_string(),
+                        product: "PRODUCT_889498".to_string(),
                         values: vec![10.0, 3.5, 13.5],
                     },
                     ProductMatrixRow {
-                        product: "TOM".to_string(),
+                        product: "PRODUCT_054532".to_string(),
                         values: vec![5.0, 2.5, 7.5],
                     },
                 ],
@@ -2139,7 +2099,7 @@ mod tests {
     fn product_filter_adds_dataset_overrides_for_standard_runs() {
         let (_run_id, plans) = build_run_plan(
             &[project_root().join("datasets/tutorial")],
-            &["EMERALDS".to_string()],
+            &["PRODUCT_889498".to_string()],
             None,
             Some("product-check"),
             true,
@@ -2153,16 +2113,16 @@ mod tests {
                 .dataset_override
                 .as_ref()
                 .expect("product-filtered runs should use dataset overrides");
-            assert_eq!(override_dataset.products, vec!["EMERALDS".to_string()]);
+            assert_eq!(override_dataset.products, vec!["PRODUCT_889498".to_string()]);
             assert!(override_dataset.ticks.iter().all(|tick| {
-                tick.products.keys().all(|product| product == "EMERALDS")
-                    && tick.market_trades.keys().all(|product| product == "EMERALDS")
-                    && tick.observations.plain.keys().all(|product| product == "EMERALDS")
+                tick.products.keys().all(|product| product == "PRODUCT_889498")
+                    && tick.market_trades.keys().all(|product| product == "PRODUCT_889498")
+                    && tick.observations.plain.keys().all(|product| product == "PRODUCT_889498")
                     && tick
                         .observations
                         .conversion
                         .keys()
-                        .all(|product| product == "EMERALDS")
+                        .all(|product| product == "PRODUCT_889498")
             }));
         }
     }
@@ -2213,22 +2173,22 @@ mod tests {
                     Some(-1),
                 ),
             ],
-            &["EMERALDS".to_string()],
+            &["PRODUCT_889498".to_string()],
         )
         .expect("filtered carry dataset should build");
 
-        assert_eq!(dataset.products, vec!["EMERALDS".to_string()]);
+        assert_eq!(dataset.products, vec!["PRODUCT_889498".to_string()]);
         assert!(dataset
             .ticks
             .iter()
-            .all(|tick| tick.products.keys().all(|product| product == "EMERALDS")));
+            .all(|tick| tick.products.keys().all(|product| product == "PRODUCT_889498")));
     }
 
     #[test]
     fn multi_product_filter_keeps_requested_subset() {
         let (_run_id, plans) = build_run_plan(
             &[project_root().join("datasets/tutorial")],
-            &["EMERALDS".to_string(), "TOMATOES".to_string()],
+            &["PRODUCT_889498".to_string(), "PRODUCT_054532".to_string()],
             None,
             Some("multi-product-check"),
             true,
@@ -2244,7 +2204,7 @@ mod tests {
                 .expect("product-filtered runs should use dataset overrides");
             assert_eq!(
                 override_dataset.products,
-                vec!["EMERALDS".to_string(), "TOMATOES".to_string()]
+                vec!["PRODUCT_889498".to_string(), "PRODUCT_054532".to_string()]
             );
         }
     }
@@ -2301,7 +2261,7 @@ mod tests {
         fs::create_dir_all(&round_root).expect("round root should exist");
         fs::write(
             round_root.join("prices_round_0_day_-1.csv"),
-            "day;timestamp;product;bid_price_1;bid_volume_1;bid_price_2;bid_volume_2;bid_price_3;bid_volume_3;ask_price_1;ask_volume_1;ask_price_2;ask_volume_2;ask_price_3;ask_volume_3;mid_price;profit_and_loss\n-1;0;EMERALDS;9992;15;9990;30;;;10008;15;10010;30;;;10000.0;0.0\n",
+            "day;timestamp;product;bid_price_1;bid_volume_1;bid_price_2;bid_volume_2;bid_price_3;bid_volume_3;ask_price_1;ask_volume_1;ask_price_2;ask_volume_2;ask_price_3;ask_volume_3;mid_price;profit_and_loss\n-1;0;PRODUCT_889498;9992;15;9990;30;;;10008;15;10010;30;;;10000.0;0.0\n",
         )
         .expect("sample prices csv should be written");
         fs::write(round_root.join("combined.log"), "not a submission payload")
@@ -2349,7 +2309,7 @@ mod tests {
     fn sample_submission_log() -> &'static str {
         r#"{
   "submissionId": "sample-submission",
-  "activitiesLog": "day;timestamp;product;bid_price_1;bid_volume_1;bid_price_2;bid_volume_2;bid_price_3;bid_volume_3;ask_price_1;ask_volume_1;ask_price_2;ask_volume_2;ask_price_3;ask_volume_3;mid_price;profit_and_loss\n-1;0;EMERALDS;9992;15;9990;30;;;10008;15;10010;30;;;10000.0;0.0\n-1;0;TOMATOES;4999;6;4998;19;;;5013;6;5014;19;;;5006.0;0.0",
+  "activitiesLog": "day;timestamp;product;bid_price_1;bid_volume_1;bid_price_2;bid_volume_2;bid_price_3;bid_volume_3;ask_price_1;ask_volume_1;ask_price_2;ask_volume_2;ask_price_3;ask_volume_3;mid_price;profit_and_loss\n-1;0;PRODUCT_889498;9992;15;9990;30;;;10008;15;10010;30;;;10000.0;0.0\n-1;0;PRODUCT_054532;4999;6;4998;19;;;5013;6;5014;19;;;5006.0;0.0",
   "tradeHistory": []
 }"#
     }
@@ -2362,7 +2322,7 @@ mod tests {
   "submissionId": "one",
   "activitiesLog": "hdr\na1",
   "logs": ["l1"],
-  "tradeHistory": [{"symbol":"EMERALDS"}]
+  "tradeHistory": [{"symbol":"PRODUCT_889498"}]
 }"#,
             ),
             fake_output(
@@ -2370,7 +2330,7 @@ mod tests {
   "submissionId": "two",
   "activitiesLog": "hdr\na2",
   "logs": ["l2"],
-  "tradeHistory": [{"symbol":"TOMATOES"}]
+  "tradeHistory": [{"symbol":"PRODUCT_054532"}]
 }"#,
             ),
         ];

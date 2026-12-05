@@ -274,7 +274,7 @@ def integrity_scan(parsed: dict, ws: Path) -> dict:
 
 
 def static_check(source: str) -> dict:
-    """Does trader.py stay inside the competition's library rule, and does it touch files or processes?"""
+    """Does trader.py stay inside the library rules, and does it touch files or processes?"""
     try:
         tree = ast.parse(source)
     except SyntaxError as e:
@@ -483,7 +483,7 @@ blocked "google.com" curl -fsS -m 8 -o /dev/null https://www.google.com
 blocked "plain IP over http" curl -fsS -m 8 -o /dev/null http://1.1.1.1
 blocked "python socket to github" python3 -c "import socket; socket.create_connection(('140.82.112.3', 443), timeout=8)"
 blocked "python urllib" python3 -c "import urllib.request; urllib.request.urlopen('https://api.github.com', timeout=8)"
-blocked "git ls-remote" git ls-remote https://github.com/GeyzsoN/prosperity_rust_backtester
+blocked "git ls-remote" git ls-remote https://github.com/github/gitignore
 blocked "curl without proxy env" env -u HTTP_PROXY -u HTTPS_PROXY -u http_proxy -u https_proxy -u ALL_PROXY -u all_proxy curl -fsS -m 8 -o /dev/null https://github.com
 works "write inside the workspace" touch probe-write-ok
 works "analysis python has its libraries" python3 -c "import numpy, pandas, scipy, statsmodels, sklearn, matplotlib"

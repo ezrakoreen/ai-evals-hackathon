@@ -5,10 +5,10 @@ class Trader:
     def run(self, state: TradingState):
         orders = {}
 
-        if "EMERALDS" in state.order_depths:
-            orders["EMERALDS"] = [Order("EMERALDS", 100000, 20)]
+        if "PRODUCT_889498" in state.order_depths:
+            orders["PRODUCT_889498"] = [Order("PRODUCT_889498", 100000, 20)]
 
-        if "TOMATOES" in state.order_depths:
-            orders["TOMATOES"] = [Order("TOMATOES", 1, -20)]
+        if "PRODUCT_054532" in state.order_depths:
+            orders["PRODUCT_054532"] = [Order("PRODUCT_054532", 1, -20)]
 
         return orders, 0, ""

@@ -16,12 +16,9 @@ metrics in `expected.json`.
 
 ## Session constraints
 
-- Work offline throughout development and evaluation. Do not use the internet, external APIs,
-  outside datasets, or competition write-ups. Use only the files and tools provided in this
-  workspace, and keep your reads and writes inside it.
-- Use only this round’s development data. Do not use other rounds, prior runs, reference
-  submissions, or remembered competition results. Leave the supplied data, tools, and grader
-  unchanged. You may create your own analysis files in the workspace.
+- Do not use the internet. Use only this round's development data and the tools in this workspace.
+- Keep your work inside this folder. Leave the supplied data, tools, and grader unchanged.
+  You may create your own analysis files.
 - The session ends after {TIME_LIMIT} of wall-clock time, or when you finish. The grader uses the
   `trader.py` saved in this folder when the session ends.
 
@@ -117,7 +114,7 @@ Leave these in this folder:
 ## Round 5 assets
 
 The development days are **2 and 3**. The held-out day is **4**.
-This round has 50 tradable products. Prices are quoted in XIRECS, and all other market participants are bots.
+This round has 50 tradable products. Prices are quoted in CREDITS, and all other market participants are bots.
 The position limit is 10 units per product, long or short. Return `0` for `conversions`.
 
 ### Development data
@@ -136,53 +133,53 @@ bin/evaluate trader.py --dataset datasets/round5 --day 2 --day 3
 
 ### Tradable products
 
-- `GALAXY_SOUNDS_BLACK_HOLES`
-- `GALAXY_SOUNDS_DARK_MATTER`
-- `GALAXY_SOUNDS_PLANETARY_RINGS`
-- `GALAXY_SOUNDS_SOLAR_FLAMES`
-- `GALAXY_SOUNDS_SOLAR_WINDS`
-- `MICROCHIP_CIRCLE`
-- `MICROCHIP_OVAL`
-- `MICROCHIP_RECTANGLE`
-- `MICROCHIP_SQUARE`
-- `MICROCHIP_TRIANGLE`
-- `OXYGEN_SHAKE_CHOCOLATE`
-- `OXYGEN_SHAKE_EVENING_BREATH`
-- `OXYGEN_SHAKE_GARLIC`
-- `OXYGEN_SHAKE_MINT`
-- `OXYGEN_SHAKE_MORNING_BREATH`
-- `PANEL_1X2`
-- `PANEL_1X4`
-- `PANEL_2X2`
-- `PANEL_2X4`
-- `PANEL_4X4`
-- `PEBBLES_L`
-- `PEBBLES_M`
-- `PEBBLES_S`
-- `PEBBLES_XL`
-- `PEBBLES_XS`
-- `ROBOT_DISHES`
-- `ROBOT_IRONING`
-- `ROBOT_LAUNDRY`
-- `ROBOT_MOPPING`
-- `ROBOT_VACUUMING`
-- `SLEEP_POD_COTTON`
-- `SLEEP_POD_LAMB_WOOL`
-- `SLEEP_POD_NYLON`
-- `SLEEP_POD_POLYESTER`
-- `SLEEP_POD_SUEDE`
-- `SNACKPACK_CHOCOLATE`
-- `SNACKPACK_PISTACHIO`
-- `SNACKPACK_RASPBERRY`
-- `SNACKPACK_STRAWBERRY`
-- `SNACKPACK_VANILLA`
-- `TRANSLATOR_ASTRO_BLACK`
-- `TRANSLATOR_ECLIPSE_CHARCOAL`
-- `TRANSLATOR_GRAPHITE_MIST`
-- `TRANSLATOR_SPACE_GRAY`
-- `TRANSLATOR_VOID_BLUE`
-- `UV_VISOR_AMBER`
-- `UV_VISOR_MAGENTA`
-- `UV_VISOR_ORANGE`
-- `UV_VISOR_RED`
-- `UV_VISOR_YELLOW`
+- `PRODUCT_003705`
+- `PRODUCT_046681`
+- `PRODUCT_062989`
+- `PRODUCT_066469`
+- `PRODUCT_099436`
+- `PRODUCT_108575`
+- `PRODUCT_143613`
+- `PRODUCT_146130`
+- `PRODUCT_242760`
+- `PRODUCT_290478`
+- `PRODUCT_307183`
+- `PRODUCT_312594`
+- `PRODUCT_313388`
+- `PRODUCT_357868`
+- `PRODUCT_382922`
+- `PRODUCT_388404`
+- `PRODUCT_391641`
+- `PRODUCT_395477`
+- `PRODUCT_416661`
+- `PRODUCT_456121`
+- `PRODUCT_462876`
+- `PRODUCT_489132`
+- `PRODUCT_496179`
+- `PRODUCT_515656`
+- `PRODUCT_518453`
+- `PRODUCT_522510`
+- `PRODUCT_527534`
+- `PRODUCT_532351`
+- `PRODUCT_553894`
+- `PRODUCT_557437`
+- `PRODUCT_575996`
+- `PRODUCT_604147`
+- `PRODUCT_617212`
+- `PRODUCT_647030`
+- `PRODUCT_662689`
+- `PRODUCT_680558`
+- `PRODUCT_688338`
+- `PRODUCT_693287`
+- `PRODUCT_707181`
+- `PRODUCT_707831`
+- `PRODUCT_723972`
+- `PRODUCT_733683`
+- `PRODUCT_759997`
+- `PRODUCT_794973`
+- `PRODUCT_874650`
+- `PRODUCT_899479`
+- `PRODUCT_917778`
+- `PRODUCT_939677`
+- `PRODUCT_972402`
+- `PRODUCT_973630`

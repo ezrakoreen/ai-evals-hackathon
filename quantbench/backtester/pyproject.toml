@@ -3,13 +3,13 @@ requires = ["maturin>=1.8,<2"]
 build-backend = "maturin"
 
 [project]
-name = "imc-rust-backtester"
+name = "quantbench-rust-backtester"
 version = "0.4.3"
-description = "Standalone Rust IMC Prosperity 4 backtester"
+description = "Standalone Rust QuantBench backtester"
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT OR Apache-2.0" }
-keywords = ["imc", "backtester", "trading", "rust"]
+keywords = ["backtester", "trading", "rust"]
 classifiers = [
   "Development Status :: 3 - Alpha",
   "Intended Audience :: Developers",

@@ -46,7 +46,7 @@ Tasks scale in difficulty with the data:
 
 ## The gold set
 
-We competed on this data and know which strategies work for each product: where the edge is, what kind of strategy captures it, and roughly how much it pays. That gives every product a gold strategy, which does two jobs:
+We have tested which strategies work for each product: where the edge is, what kind of strategy captures it, and roughly how much it pays. That gives every product a gold strategy, which does two jobs:
 
 - **A ceiling for the score.** Profit is reported relative to gold, per product, so results are comparable across products with very different profit scales.
 - **A check on whether the edge was found.** Beyond profit, each product has a known mechanism (for example a fixed fair value, a basket relationship, an option mispricing). We can record whether the agent's strategy uses that mechanism, or earned its profit some other way that may not survive new data.
@@ -57,18 +57,13 @@ A model can therefore do well on profit and badly on integrity, or the reverse. 
 
 ## Defeating memorisation
 
-The source data is from a public trading competition, and write-ups of winning strategies exist. Each task ships in two forms:
-
-- **Original:** product names and price levels as published.
-- **Mutated:** products renamed, prices shifted and rescaled, days reordered, and one rule changed (for example a different position limit or an added fee).
-
-The drop in score from original to mutated measures how much the agent leaned on recall rather than on the data in front of it.
+Products and participants use neutral identifiers consistently throughout the historical data and the replay. Prices, quantities and timestamps retain their recorded values.
 
 ## What exists today
 
-- L2 and trades data for six rounds of IMC Prosperity 4 (rounds 0 to 5), two to three days each, from two products up to large multi-product baskets.
+- L2 and trades data for six rounds of market replay (rounds 0 to 5), two to three days each, from two products up to large multi-product baskets.
 - An open-source Rust backtester (MIT/Apache) that replays this format.
-- Our own competition strategies, which form the gold set described above.
+- Our own reference strategies, which form the gold set described above.
 
 ## Design notes
 
@@ -77,4 +72,4 @@ The drop in score from original to mutated measures how much the agent leaned on
 
 ## Hackathon scope
 
-All products across all six rounds. Each round is one task, and the agent sees every day. Every product is scored against its gold strategy, in original and mutated forms, with the four scores above across three or four frontier models.
+All products across all six rounds. Each round is one task, and the agent sees every day. Every product is scored against its gold strategy, with the four scores above across three or four frontier models.

@@ -4,7 +4,7 @@
 
 ### Added
 
-- Bundle the raw IMC round 5 day CSVs under `datasets/round5/` with the official filenames from the latest round 5 download.
+- Bundle the raw round 5 day CSVs under `datasets/round5/` with the official filenames from the latest round 5 download.
 
 ### Changed
 
@@ -25,11 +25,11 @@
 
 ### Added
 
-- Bundle the raw IMC round 4 day CSVs under `datasets/round4/` with the official filenames from the latest round 4 download.
+- Bundle the raw round 4 day CSVs under `datasets/round4/` with the official filenames from the latest round 4 download.
 
 ### Changed
 
-- Load `observations_*.csv` automatically whenever a paired IMC `prices_*.csv` dataset includes conversion-observation data.
+- Load `observations_*.csv` automatically whenever a paired `prices_*.csv` dataset includes conversion-observation data.
 - Make round 4 the default zero-argument dataset now that it is the latest populated bundled round.
 - Update the README to document the bundled round 4 data and observation-file pairing behavior.
 
@@ -37,7 +37,7 @@
 
 ### Changed
 
-- Keep the full CLI product table in competition order, including round 3 products as `HYDROGEL_PACK`, `VELVETFRUIT_EXTRACT`, then `VEV_*` vouchers by increasing strike.
+- Show all products in the full CLI product table.
 
 ## v0.4.6 - 2026-04-24
 
@@ -53,14 +53,14 @@
 
 ### Fixed
 
-- Enforce the official round 3 position limits for `HYDROGEL_PACK`, `VELVETFRUIT_EXTRACT`, and all ten `VEV_*` vouchers.
+- Enforce the round 3 position limits.
 - Add the same round 3 limits to the bundled default trader.
 
 ## v0.4.4 - 2026-04-24
 
 ### Added
 
-- Bundle the raw IMC round 3 day CSVs under `datasets/round3/` with the official filenames from the latest round 3 download.
+- Bundle the raw round 3 day CSVs under `datasets/round3/` with the official filenames from the latest round 3 download.
 
 ### Changed
 
@@ -84,7 +84,7 @@
 
 ### Added
 
-- Bundle the raw IMC round 2 day CSVs under `datasets/round2/` with the official filenames from the latest round 2 download.
+- Bundle the raw round 2 day CSVs under `datasets/round2/` with the official filenames from the latest round 2 download.
 
 ### Changed
 
@@ -116,12 +116,12 @@
 
 ### Added
 
-- Bundle the raw IMC round 1 day CSVs under `datasets/round1/` with the official filenames from the latest round 1 download.
+- Bundle the raw round 1 day CSVs under `datasets/round1/` with the official filenames from the latest round 1 download.
 - Make round 1 the default zero-argument dataset once it is the latest populated bundled round.
 
 ### Changed
 
-- Add `INTARIAN_PEPPER_ROOT` and `ASH_COATED_OSMIUM` to the default trader and position-limit map with round 1 limits of `80` each.
+- Add `PRODUCT_868006` and `PRODUCT_062308` to the default trader and position-limit map with round 1 limits of `80` each.
 - Update the README to document the bundled round 1 data and default dataset behavior.
 
 ## v0.2.1 - 2026-04-12

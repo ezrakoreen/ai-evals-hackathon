@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Rebuild the hidden out-of-sample day (round 5, day 5) from a Prosperity final-run log.
+"""Rebuild the hidden out-of-sample day (round 5, day 5) from an archived final-run log.
 
-The public round 5 files cover days 2-4. Day 5 is the day the competition actually scored, and
+The public round 5 files cover days 2-4. Day 5 is the original evaluation day, and
 the only copy is inside the final submission log, which also contains that submission's own
 trades. This script turns the log back into the same two files the public days use:
 
@@ -26,19 +26,36 @@ Usage: build_day5.py <final-run .log> <output dir>
 from __future__ import annotations
 
 import collections
+import hashlib
 import json
 import sys
 from pathlib import Path
 
-CATEGORY_PREFIXES = ["GALAXY_SOUNDS", "SLEEP_POD", "MICROCHIP", "PEBBLES", "ROBOT", "UV_VISOR", "TRANSLATOR",
-                     "PANEL", "OXYGEN_SHAKE", "SNACKPACK"]
+# Related instruments used to reconstruct a missing trade quantity.
+GROUPS = (
+    ("PRODUCT_003705", "PRODUCT_290478", "PRODUCT_307183", "PRODUCT_518453", "PRODUCT_733683"),
+    ("PRODUCT_046681", "PRODUCT_416661", "PRODUCT_527534", "PRODUCT_662689", "PRODUCT_759997"),
+    ("PRODUCT_062989", "PRODUCT_532351", "PRODUCT_707181", "PRODUCT_723972", "PRODUCT_917778"),
+    ("PRODUCT_066469", "PRODUCT_108575", "PRODUCT_391641", "PRODUCT_395477", "PRODUCT_899479"),
+    ("PRODUCT_099436", "PRODUCT_557437", "PRODUCT_688338", "PRODUCT_707831", "PRODUCT_794973"),
+    ("PRODUCT_143613", "PRODUCT_146130", "PRODUCT_515656", "PRODUCT_575996", "PRODUCT_680558"),
+    ("PRODUCT_242760", "PRODUCT_357868", "PRODUCT_382922", "PRODUCT_604147", "PRODUCT_647030"),
+    ("PRODUCT_312594", "PRODUCT_313388", "PRODUCT_553894", "PRODUCT_874650", "PRODUCT_939677"),
+    ("PRODUCT_388404", "PRODUCT_456121", "PRODUCT_462876", "PRODUCT_522510", "PRODUCT_693287"),
+    ("PRODUCT_489132", "PRODUCT_496179", "PRODUCT_617212", "PRODUCT_972402", "PRODUCT_973630"),
+)
+GROUP_BY_SYMBOL = {symbol: group for group, symbols in enumerate(GROUPS) for symbol in symbols}
 
 
-def category(symbol: str) -> str:
-    for prefix in CATEGORY_PREFIXES:
-        if symbol.startswith(prefix + "_"):
-            return prefix
-    raise ValueError(f"unknown product {symbol}")
+def product_id(symbol: str) -> str:
+    if symbol in GROUP_BY_SYMBOL:
+        return symbol
+    # Archived logs may predate the neutral product IDs used in the distributed CSVs.
+    number = int(hashlib.sha256(symbol.encode()).hexdigest()[:8], 16) % 1_000_000
+    result = f"PRODUCT_{number:06d}"
+    if result not in GROUP_BY_SYMBOL:
+        raise ValueError(f"unknown round 5 product {symbol}")
+    return result
 
 
 def main(log_path: Path, out_dir: Path) -> None:
@@ -49,6 +66,7 @@ def main(log_path: Path, out_dir: Path) -> None:
     assert days == {"5"}, f"expected only day 5, found {days}"
     touch = {}
     for r in rows:
+        r[2] = product_id(r[2])
         r[16] = "0.0"  # profit_and_loss belongs to the submission that produced the log
         touch[(int(r[1]), r[2])] = (float(r[3]) if r[3] else None, float(r[9]) if r[9] else None)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -56,6 +74,7 @@ def main(log_path: Path, out_dir: Path) -> None:
 
     bot, sub = [], []
     for t in log["tradeHistory"]:
+        t["symbol"] = product_id(t["symbol"])
         (sub if "SUBMISSION" in (t["buyer"], t["seller"]) else bot).append(t)
     # side and size of the bot flow per (timestamp, category), read off the untouched products
     flow = {}
@@ -63,7 +82,7 @@ def main(log_path: Path, out_dir: Path) -> None:
         bid, ask = touch[(t["timestamp"], t["symbol"])]
         side = "sell" if t["price"] == bid else "buy" if t["price"] == ask else None
         if side:
-            flow.setdefault((t["timestamp"], category(t["symbol"])), (side, t["quantity"]))
+            flow.setdefault((t["timestamp"], GROUP_BY_SYMBOL[t["symbol"]]), (side, t["quantity"]))
 
     out = collections.OrderedDict()  # (timestamp, symbol, price) -> quantity
     stats = collections.Counter()
@@ -82,7 +101,7 @@ def main(log_path: Path, out_dir: Path) -> None:
         if price is None:
             stats["dropped_no_touch"] += 1
             continue
-        side_qty = flow.get((ts, category(sym)))
+        side_qty = flow.get((ts, GROUP_BY_SYMBOL[sym]))
         want_side = "sell" if bought else "buy"
         key = (ts, sym, price)
         if side_qty and side_qty[0] == want_side:
@@ -96,7 +115,7 @@ def main(log_path: Path, out_dir: Path) -> None:
     with open(out_dir / "trades_round_5_day_5.csv", "w") as f:
         f.write("timestamp;buyer;seller;symbol;currency;price;quantity\n")
         for (ts, sym, price), qty in ordered:
-            f.write(f"{ts};;;{sym};XIRECS;{price};{qty}\n")
+            f.write(f"{ts};;;{sym};CREDITS;{price};{qty}\n")
     print(f"book rows: {len(rows)}  bot trades kept: {len(bot)}  submission trades: {len(sub)}  {dict(stats)}")
     print(f"trades written: {len(ordered)}  quantity: {sum(q for _, q in ordered)}")
 

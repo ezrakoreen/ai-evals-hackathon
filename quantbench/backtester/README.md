@@ -1,6 +1,6 @@
 # Rust Backtester
 
-This repo is a self-contained Rust backtester for IMC Prosperity 4.
+This repo is a self-contained Rust backtester for QuantBench.
 
 It only supports local backtesting. There is no API surface and no hosted workflow in this repo.
 
@@ -14,12 +14,7 @@ There is also a diagnostic trader that aggressively tests every visible product 
 
 ## Setup
 
-Clone the repo:
-
-```bash
-git clone https://github.com/GeyzsoN/prosperity_rust_backtester.git
-cd prosperity_rust_backtester
-```
+Run the commands below from the backtester directory.
 
 ### macOS
 
@@ -32,10 +27,10 @@ source "$HOME/.cargo/env"
 python3 --version
 ```
 
-For normal end-user usage, install the published CLI from crates.io:
+Install the CLI from this checkout:
 
 ```bash
-cargo install rust_backtester --locked
+cargo install --path . --locked
 ```
 
 Then run it directly:
@@ -93,7 +88,7 @@ Use WSL2. Open an Ubuntu shell inside WSL2 and run the same commands there. Nati
 There is no separate manual build step required for normal use:
 
 - `make backtest` and the other `make` run targets use `cargo run`, which builds automatically on first use
-- `cargo install rust_backtester --locked` installs the published release binary so you can run `rust_backtester` directly afterward
+- `cargo install --path . --locked` installs the binary built from this checkout so you can run `rust_backtester` directly afterward
 - `make install` installs the CLI once so you can run `rust_backtester` directly afterward
 - `make doctor` prints local diagnostics for macOS build hangs and execution-policy issues
 
@@ -140,7 +135,7 @@ The repo is organized by round:
 - `datasets/round7/`
 - `datasets/round8/`
 
-Right now the bundled public data is the raw IMC tutorial day data in `datasets/tutorial/`, the raw round 1 day data in `datasets/round1/`, the raw round 2 day data in `datasets/round2/`, the raw round 3 day data in `datasets/round3/`, the raw round 4 day data in `datasets/round4/`, the raw round 5 day data in `datasets/round5/`, plus a sample tutorial `submission.log` produced with the bundled basic trader. The remaining round folders are there so future round files can be placed in the correct folder instead of being mixed together.
+Right now the bundled public data is the raw tutorial day data in `datasets/tutorial/`, the raw round 1 day data in `datasets/round1/`, the raw round 2 day data in `datasets/round2/`, the raw round 3 day data in `datasets/round3/`, the raw round 4 day data in `datasets/round4/`, the raw round 5 day data in `datasets/round5/`, plus a sample tutorial `submission.log` produced with the bundled basic trader. The remaining round folders are there so future round files can be placed in the correct folder instead of being mixed together.
 If you place a portal `submission.log` file into a round folder, the backtester will use it. `submission.log` is also generated for persisted runs.
 
 ## CLI
@@ -170,17 +165,17 @@ or:
 rust_backtester
 ```
 
-For the published crates.io binary, the normal flow is:
+To install and run the local build:
 
 ```bash
-cargo install rust_backtester --locked
+cargo install --path . --locked
 rust_backtester
 ```
 
 To update later:
 
 ```bash
-cargo install rust_backtester --locked
+cargo install --path . --locked
 ```
 
 Round-specific shortcuts:
@@ -206,7 +201,7 @@ make tutorial CARRY=1
 Supported input formats:
 
 - normalized dataset JSON files
-- IMC day data as matching `prices_*.csv` and `trades_*.csv`, with optional paired `observations_*.csv`
+- Market day data as matching `prices_*.csv` and `trades_*.csv`, with optional paired `observations_*.csv`
 - portal submission logs such as `submission.log`
 
 Day selection behavior:
@@ -262,7 +257,7 @@ Behavior:
 - for multi-run visualizer uploads, use each child `RUN_DIR/submission.log`; the top-level bundle does not emit a stitched replay file
 - product output defaults to every product so no product PnL is hidden in larger rounds
 
-Published binary vs local development:
+Local build commands:
 
 - `rust_backtester` runs the installed binary found on your `PATH`, typically `~/.cargo/bin/rust_backtester`
 - `cargo run -- ...` runs the local source tree in debug mode
@@ -347,9 +342,9 @@ D-2              -2    10000          39       118.10  runs/backtest-123-day-2-d
 D-1              -1    10000          42       123.45  runs/backtest-123-day-1-day-1
 SUB              -1     2000          18        51.20  runs/backtest-123-submission-day-1
 
-PRODUCT        D-2        D-1        SUB
-TOM          70.00      77.20      29.10
-EMR          48.10      46.25      22.10
+PRODUCT                D-2        D-1        SUB
+PRODUCT_054532       70.00      77.20      29.10
+PRODUCT_889498       48.10      46.25      22.10
 ```
 
 ### Bundled Targets
@@ -414,12 +409,12 @@ The Docker image builds the project in a clean container and runs the zero-argum
 - `src/` Rust backtester implementation
 - `traders/latest_trader.py` bundled default trader
 - `traders/all_products_trader.py` diagnostic trader for verifying every product surface
-- `datasets/tutorial/` bundled raw IMC tutorial day CSVs and sample submission log
-- `datasets/round1/` bundled raw IMC round 1 CSVs
-- `datasets/round2/` bundled raw IMC round 2 CSVs
-- `datasets/round3/` bundled raw IMC round 3 CSVs
-- `datasets/round4/` bundled raw IMC round 4 CSVs
-- `datasets/round5/` bundled raw IMC round 5 CSVs
+- `datasets/tutorial/` bundled raw tutorial day CSVs and sample submission log
+- `datasets/round1/` bundled raw round 1 CSVs
+- `datasets/round2/` bundled raw round 2 CSVs
+- `datasets/round3/` bundled raw round 3 CSVs
+- `datasets/round4/` bundled raw round 4 CSVs
+- `datasets/round5/` bundled raw round 5 CSVs
 - `datasets/round6/` ... `datasets/round8/` placeholders for future round data
 - `runs/` persisted outputs when `--persist` is used
 - `runs/<backtest-id>/` combined bundle for persisted multi-day runs, including `combined.log` and `manifest.json`

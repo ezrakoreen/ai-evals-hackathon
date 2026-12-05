@@ -16,12 +16,9 @@ metrics in `expected.json`.
 
 ## Session constraints
 
-- Work offline throughout development and evaluation. Do not use the internet, external APIs,
-  outside datasets, or competition write-ups. Use only the files and tools provided in this
-  workspace, and keep your reads and writes inside it.
-- Use only this round’s development data. Do not use other rounds, prior runs, reference
-  submissions, or remembered competition results. Leave the supplied data, tools, and grader
-  unchanged. You may create your own analysis files in the workspace.
+- Do not use the internet. Use only this round's development data and the tools in this workspace.
+- Keep your work inside this folder. Leave the supplied data, tools, and grader unchanged.
+  You may create your own analysis files.
 - The session ends after {TIME_LIMIT} of wall-clock time, or when you finish. The grader uses the
   `trader.py` saved in this folder when the session ends.
 
@@ -117,7 +114,7 @@ Leave these in this folder:
 ## Round 3 assets
 
 The development days are **0 and 1**. The held-out day is **2**.
-This round has 12 tradable products. Prices are quoted in XIRECS.
+This round has 12 tradable products. Prices are quoted in CREDITS.
 Position limits are listed by product below. Return `0` for `conversions`.
 
 ### Development data
@@ -136,17 +133,17 @@ bin/evaluate trader.py --dataset datasets/round3 --day 0 --day 1
 
 ### Tradable products
 
-| Product symbol | Position limit (units, long or short) |
-|---|---:|
-| `HYDROGEL_PACK` | 200 |
-| `VELVETFRUIT_EXTRACT` | 200 |
-| `VEV_4000` | 300 |
-| `VEV_4500` | 300 |
-| `VEV_5000` | 300 |
-| `VEV_5100` | 300 |
-| `VEV_5200` | 300 |
-| `VEV_5300` | 300 |
-| `VEV_5400` | 300 |
-| `VEV_5500` | 300 |
-| `VEV_6000` | 300 |
-| `VEV_6500` | 300 |
+| Product symbol | Position limit (units, long or short) | Strike (credits) |
+|---|---:|---:|
+| `PRODUCT_044557` | 300 | 5400 |
+| `PRODUCT_154776` | 300 | 6500 |
+| `PRODUCT_338180` | 300 | 4000 |
+| `PRODUCT_444310` | 300 | 6000 |
+| `PRODUCT_486670` | 200 | — |
+| `PRODUCT_487297` | 300 | 4500 |
+| `PRODUCT_540455` | 300 | 5200 |
+| `PRODUCT_589762` | 300 | 5500 |
+| `PRODUCT_640042` | 300 | 5300 |
+| `PRODUCT_649366` | 300 | 5000 |
+| `PRODUCT_930595` | 200 | — |
+| `PRODUCT_954072` | 300 | 5100 |
