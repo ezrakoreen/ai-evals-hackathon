@@ -37,14 +37,18 @@ Build the backtester once:
 python3 run_eval.py --install-runtime
 ```
 
-Run all four models at once on round 5 (Opus 5.5, GPT-6 Sol, Fable 5.2 and GPT-6.2 Astra, medium effort):
+Run all five rounds for all four models (Opus 5.5, GPT-6 Sol, Fable 5.2 and GPT-6.2 Astra, medium effort):
 
 ```bash
-python3 run_all.py
+python3 run_all.py --pair 1-2 --pair 3-4 --task r5-open
 ```
 
-Add `--pair 3-4` or `--pair 1-2` for the paired rounds, or `--models` to name other models. Each
-model runs in its own workspace, temp folder and results folder, inside an OS sandbox that denies
+This starts 12 sessions at once, three per model: rounds 1 then 2, rounds 3 then 4, and round 5.
+Each round has its own time limit, 15 minutes for rounds 1 to 4 and 30 for round 5, so the
+agents are done within 30 minutes and grading follows. Keep the Mac awake while it runs. Drop a
+`--pair` or the `--task` to run fewer rounds (with none of them, it runs round 5 only), or add
+`--models` to name other models. Each session runs in its own workspace, temp folder and results
+folder, inside an OS sandbox that denies
 every other run's folders, the home directory (this repo, the held-out days, all results) and the
 network, so no model can see what another is doing or has written. Check that both sandboxes hold,
 without a real run:
