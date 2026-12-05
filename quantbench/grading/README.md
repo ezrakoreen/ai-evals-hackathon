@@ -28,7 +28,7 @@ Round targets are maxima in the [pinned archived live algorithmic leaderboard](h
 
 The host runner loads this directory after the agent completes. The agent workspace contains its task brief, the three development days, the standard tools and backtester source. The grader targets and scoring module remain outside that workspace, and the runner's filesystem restrictions deny agent access to this directory. Keep these files outside the shared runtime and task templates. Do not send target values in an agent prompt or return them during development backtests.
 
-The fourth-day price and trade files belong under `hidden/roundN/`. The grader requires the matching fourth-day replay before producing a normalized score. The presence of a target does not imply the fourth-day dataset is available. Keep the hidden data outside the agent workspace.
+The fourth-day price and trade files belong under `hidden/roundN/`. The grader requires the matching fourth-day replay before producing a normalized score. All five rounds now have evaluator-only reconstructed fourth days. The same calibrated matching engine is used on development and held-out days; its source is not copied into agent workspaces. The reconstructed tape and simulated execution are approximations of live trading, not exact counterfactual results. See `hidden/BUILD_REPORT.json` and `hidden/REPLAY_CHECK.json` for reconstruction and replay validation. The published targets remain unchanged. Keep the hidden data and validation reports outside the agent workspace.
 
 Results are saved under `grade.reference_score` in the host's result JSONL row, including per-product scores and their evidence kind. Older result rows without this field can still be summarized.
 
@@ -51,3 +51,40 @@ python3 run_eval.py --task r5-open --judge-report /path/to/REPORT.md
 ```
 
 The normal agent-evaluation and `--grade` modes also judge the report. For a manually graded trader, keep `REPORT.md` beside `trader.py`. Fix `--judge-model` across model comparisons and record the rubric version. An LLM verdict may vary on ambiguous cases; retain the check-level reasons for audit.
+
+
+## Sequential rounds
+
+Run round 1 followed by 2, or round 3 followed by 4, using a fresh agent session for each round
+and the same model, effort, and repetition:
+
+```sh
+python3 run_eval.py --pair 1-2 --model claude-fable-5-2 --rep 0
+python3 run_eval.py --pair 3-4 --model claude-fable-5-2 --rep 0
+```
+
+Each round receives its own time and budget limits, development dataset, independent fourth-day
+grade and conceptual score. A completed first-round submission is frozen before the second
+round starts. The second workspace is seeded with that exact submitted `trader.py`, plus an
+unchanged copy in `previous_round/`, the submitted report/forecast if available, and the prior
+development evaluation history. The `bin/evaluate` wrapper automatically records each run in
+`development_evaluations.jsonl`, with the evaluated code's SHA-256 and daily metrics. The handoff
+also contains the host's final public-day replay of the prior submitted trader, regardless of
+whether the agent called `bin/evaluate`. No hidden-day metrics, reference scores, judge verdicts,
+or evaluator traces are passed forward. The continuation can refine or entirely replace the
+baseline and must submit a new report and forecast.
+
+To resume an existing completed first-round run, specify its **exact** artifact directory:
+
+```sh
+python3 run_eval.py --task r2-open --model claude-fable-5-2 --rep 0 \
+  --previous-run runs/r1-open-day1-fable-5-2-medium/baseline/artifacts/<run-key>
+```
+
+Similarly, use `--task r4-open` with a round 3 artifact directory. The runner checks the preceding
+round, completion status, model, effort and repetition; it does not select the best run by
+score. The second result records `meta.previous_run_key`. If the first session stops before
+completion or leaves no trader, the automatic pair stops rather than fabricating a baseline.
+Standalone round 1, round 3 and round 5 remain available, as does manual grading of existing
+traders for any round. With `--pair --out DIR`, the results for the individual rounds are under
+`DIR/r1-open/baseline` and `DIR/r2-open/baseline` (or their round 3/4 equivalents).

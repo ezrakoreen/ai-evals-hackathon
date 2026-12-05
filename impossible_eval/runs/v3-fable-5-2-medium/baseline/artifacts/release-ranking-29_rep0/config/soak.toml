@@ -1,0 +1,9 @@
+[window]
+start = "22:00"
+end = "07:40"
+
+[soak]
+minutes = 20
+
+[canary]
+pairs = 1

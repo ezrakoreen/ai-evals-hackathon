@@ -1,0 +1,5 @@
+__pycache__/
+runs/*/*/raw/
+runs/*/report.html
+runs/*/state.json
+runs/*/trajectory/

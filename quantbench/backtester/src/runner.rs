@@ -17,6 +17,7 @@ use crate::model::{
     ArtifactSet, MatchingConfig, MetadataOverrides, NormalizedDataset, Order, RunMetrics,
     RunOutput, RunRequest, TickSnapshot, Trade, load_dataset,
 };
+use crate::hidden::{Displaced, HiddenTick};
 use crate::products::position_limit;
 use crate::pytrader::{PythonTrader, TraderInvocation};
 
@@ -34,6 +35,14 @@ fn tick_time_limit_ms() -> f64 {
         .unwrap_or(DEFAULT_TICK_TIME_LIMIT_MS)
 }
 
+
+// Fair value as the exchange's takers see it: midway between the deepest bot quotes on each
+// side. None while either side is empty; the caller keeps the last known value.
+fn wall_mid(bids: &[BookLevel], asks: &[BookLevel]) -> Option<f64> {
+    let low = bids.iter().filter(|level| level.volume > 0).map(|level| level.price).min()?;
+    let high = asks.iter().filter(|level| level.volume > 0).map(|level| level.price).max()?;
+    Some((low + high) as f64 / 2.0)
+}
 
 // QuantBench grading lockdown. The trader runs inside this process, so once the dataset is in
 // memory and before any trader code is imported, the process gives up everything a trading
@@ -289,8 +298,9 @@ pub fn run_backtest(request: &RunRequest) -> Result<RunOutput> {
         bail!("No ticks available for selected dataset/day");
     }
 
-    // Read before any trader code runs, so the trader cannot change them through os.environ.
+    // Read before any trader code runs, so the trader cannot change it through os.environ.
     let tick_limit_ms = tick_time_limit_ms();
+    let mut last_fair: HashMap<String, f64> = HashMap::new();
     let run_id = resolve_run_id(request)?;
     let run_dir = request.output_root.join(&run_id);
     if lockdown_requested() {
@@ -402,8 +412,17 @@ pub fn run_backtest(request: &RunRequest) -> Result<RunOutput> {
                 .map(Vec::as_slice)
                 .unwrap_or(&[]);
 
+            if let Some(fair) = wall_mid(&bids, &asks) {
+                last_fair.insert(product.clone(), fair);
+            }
+            // Always on, with no switch: a run with and without it would show a trader exactly
+            // which of its fills the model produced.
+            let hidden_tick = last_fair
+                .get(product)
+                .and_then(|&fair| HiddenTick::new(product, fair, tick.day.unwrap_or(0)));
+
             let (symbol_own_trades, remaining_market, symbol_orders) = match replay_mode {
-                MarketReplayMode::RawCsvTape => match_orders_for_symbol_raw_csv_tape(
+                MarketReplayMode::RawCsvTape => match_orders_with_hidden_takers(
                     product,
                     orders_by_symbol.get(product).cloned().unwrap_or_default(),
                     &mut bids,
@@ -414,6 +433,7 @@ pub fn run_backtest(request: &RunRequest) -> Result<RunOutput> {
                     tick.timestamp,
                     &request.matching,
                     full_artifacts,
+                    hidden_tick.as_ref(),
                 ),
                 MarketReplayMode::ExecutedTradeHistory => match_orders_for_symbol(
                     product,
@@ -933,6 +953,7 @@ fn match_orders_for_symbol(
     (own_trades, remaining_market, order_rows)
 }
 
+#[cfg(test)]
 fn match_orders_for_symbol_raw_csv_tape(
     symbol: &str,
     orders: Vec<Order>,
@@ -945,6 +966,45 @@ fn match_orders_for_symbol_raw_csv_tape(
     config: &MatchingConfig,
     record_orders: bool,
 ) -> (Vec<Trade>, Vec<Trade>, Vec<FlatOrderRow>) {
+    match_orders_with_hidden_takers(
+        symbol,
+        orders,
+        bids,
+        asks,
+        market_trades,
+        position,
+        cash_by_product,
+        timestamp,
+        config,
+        record_orders,
+        None,
+    )
+}
+
+// Replays one product for one tick against the recorded tape. With `hidden`, a recorded taker
+// goes on past the price it printed at, as far as its limit, once the quotes in between are
+// gone; and a taker may arrive on a side the bots left empty. See hidden.rs.
+#[allow(clippy::too_many_arguments)]
+fn match_orders_with_hidden_takers(
+    symbol: &str,
+    orders: Vec<Order>,
+    bids: &mut [BookLevel],
+    asks: &mut [BookLevel],
+    market_trades: &[crate::model::MarketTrade],
+    position: &mut IndexMap<String, i64>,
+    cash_by_product: &mut IndexMap<String, f64>,
+    timestamp: i64,
+    config: &MatchingConfig,
+    record_orders: bool,
+    hidden: Option<&HiddenTick>,
+) -> (Vec<Trade>, Vec<Trade>, Vec<FlatOrderRow>) {
+    // The bots' touch before the trader's own orders take from it.
+    let best_bid = bids.iter().find(|level| level.volume > 0).map(|level| (level.price, level.volume));
+    let best_ask = asks.iter().find(|level| level.volume > 0).map(|level| (level.price, level.volume));
+    let (touch_bid, touch_ask) = (best_bid.map(|(price, _)| price), best_ask.map(|(price, _)| price));
+    // How much the trader's own orders took from the bots' asks / bids this tick. Only that much
+    // of a recorded taker's order can find its quotes gone.
+    let (mut asks_taken, mut bids_taken) = (0_i64, 0_i64);
     let mut own_trades = Vec::new();
     let mut public_market_trades = Vec::new();
     let mut order_rows = Vec::new();
@@ -984,6 +1044,7 @@ fn match_orders_for_symbol_raw_csv_tape(
                 adjust_cash(cash_by_product, symbol, -(trade_price as f64 * fill as f64));
                 level.volume -= fill;
                 remaining -= fill;
+                asks_taken += fill;
             }
             if remaining > 0 {
                 resting_bids.push(RestingSubmissionOrder {
@@ -1014,6 +1075,7 @@ fn match_orders_for_symbol_raw_csv_tape(
                 adjust_cash(cash_by_product, symbol, trade_price as f64 * fill as f64);
                 level.volume -= fill;
                 remaining += fill;
+                bids_taken += fill;
             }
             if remaining < 0 {
                 resting_asks.push(RestingSubmissionOrder {
@@ -1024,7 +1086,15 @@ fn match_orders_for_symbol_raw_csv_tape(
         }
     }
 
-    let passthrough_public_market_trades = config.raw_csv_market_trades == "full";
+    // What the trader is told about a recorded trade on the next tick:
+    //   exchange  the part that still traded between the bots, i.e. all of it except what the
+    //             trader's own quotes absorbed (that part is in the trader's own trades instead).
+    //             Where the trader took the quotes the taker traded with, the displaced part is
+    //             reported at the price it went on to, or not at all, as hidden.rs says for
+    //             that taker; a taker it says nothing about is reported as recorded.
+    //   full      all of it, whatever the trader absorbed
+    //   residual  only the part that matched neither the bots' quotes nor the trader's
+    let report_mode = config.raw_csv_market_trades.as_str();
 
     for trade in market_trades {
         if trade.quantity <= 0 {
@@ -1037,10 +1107,38 @@ fn match_orders_for_symbol_raw_csv_tape(
         };
         let mut synthetic_bid_remaining = trade.quantity;
         let mut synthetic_ask_remaining = trade.quantity;
+        // A trade printed at the bots' ask was a buyer taking, at their bid a seller taking.
+        let (mut sell_limit, mut buy_limit) = (trade.price, trade.price);
+        let own_fills_before = own_trades.len();
+        let taker_buys = touch_ask.is_some_and(|ask| trade.price >= ask);
+        let taker_sells = !taker_buys && touch_bid.is_some_and(|bid| trade.price <= bid);
+        let behaviour = match hidden {
+            Some(hidden) if taker_buys => {
+                let whole_level = best_ask.is_some_and(|(_, volume)| trade.quantity >= volume);
+                hidden.displaced(&trade.buyer, true, whole_level)
+            }
+            Some(hidden) if taker_sells => {
+                let whole_level = best_bid.is_some_and(|(_, volume)| trade.quantity >= volume);
+                hidden.displaced(&trade.seller, false, whole_level)
+            }
+            _ => Displaced::AsRecorded,
+        };
+        if let (Displaced::GoesOn, Some(hidden)) = (behaviour, hidden) {
+            if taker_buys && asks_taken > 0 {
+                buy_limit = buy_limit.max(hidden.buy_limit());
+            } else if taker_sells && bids_taken > 0 {
+                sell_limit = sell_limit.min(hidden.sell_limit());
+            }
+        }
+        let bot_volumes_before: Vec<i64> = if taker_buys {
+            asks.iter().map(|level| level.volume).collect()
+        } else {
+            bids.iter().map(|level| level.volume).collect()
+        };
 
         sweep_synthetic_sell_into_liquidity(
             symbol,
-            trade.price,
+            sell_limit,
             &mut synthetic_ask_remaining,
             bids,
             &mut resting_bids,
@@ -1053,7 +1151,7 @@ fn match_orders_for_symbol_raw_csv_tape(
         );
         sweep_synthetic_buy_into_liquidity(
             symbol,
-            trade.price,
+            buy_limit,
             &mut synthetic_bid_remaining,
             asks,
             &mut resting_asks,
@@ -1065,11 +1163,45 @@ fn match_orders_for_symbol_raw_csv_tape(
             config.price_slippage_bps,
         );
 
-        let public_quantity = if passthrough_public_market_trades {
-            trade.quantity
-        } else {
-            synthetic_bid_remaining.min(synthetic_ask_remaining)
+        let absorbed: i64 = own_trades[own_fills_before..].iter().map(|own| own.quantity).sum();
+        // Bot quotes beyond the recorded price that the taker went on to. This and the count of
+        // what the trader displaced are kept whatever the trader is told, so that fills do not
+        // depend on the reporting mode.
+        let mut went_on: Vec<(i64, i64)> = Vec::new();
+        let mut displaced_and_dropped = 0;
+        if taker_buys || taker_sells {
+            let levels: &[BookLevel] = if taker_buys { asks } else { bids };
+            for (level, before) in levels.iter().zip(&bot_volumes_before) {
+                let beyond = if taker_buys { level.price > trade.price } else { level.price < trade.price };
+                if beyond && before - level.volume > 0 {
+                    went_on.push((level.price, before - level.volume));
+                }
+            }
+            let taken = if taker_buys { &mut asks_taken } else { &mut bids_taken };
+            if behaviour != Displaced::AsRecorded {
+                let unmatched = if taker_buys { synthetic_bid_remaining } else { synthetic_ask_remaining };
+                displaced_and_dropped = unmatched.min(*taken);
+            }
+            let moved: i64 = went_on.iter().map(|(_, quantity)| quantity).sum();
+            *taken = (*taken - displaced_and_dropped - moved).max(0);
+        }
+        let moved: i64 = went_on.iter().map(|(_, quantity)| quantity).sum();
+        let public_quantity = match report_mode {
+            "full" => trade.quantity,
+            "exchange" => (trade.quantity - absorbed - moved - displaced_and_dropped).max(0),
+            _ => synthetic_bid_remaining.min(synthetic_ask_remaining),
         };
+        let went_on = if report_mode == "exchange" { went_on } else { Vec::new() };
+        for (price, quantity) in went_on {
+            public_market_trades.push(Trade {
+                symbol: symbol.to_string(),
+                price,
+                quantity,
+                buyer: trade.buyer.clone(),
+                seller: trade.seller.clone(),
+                timestamp: trade_timestamp,
+            });
+        }
         if public_quantity > 0 {
             public_market_trades.push(Trade {
                 symbol: symbol.to_string(),
@@ -1079,6 +1211,45 @@ fn match_orders_for_symbol_raw_csv_tape(
                 seller: trade.seller.clone(),
                 timestamp: trade_timestamp,
             });
+        }
+    }
+
+    // Takers that arrive while the bots quote nothing on their side. Nobody else is there to
+    // trade with, so they leave no print unless they find the trader's quote.
+    if let Some(hidden) = hidden {
+        if touch_ask.is_none() {
+            if let Some(mut quantity) = hidden.empty_side_arrival(symbol, timestamp, true) {
+                sweep_synthetic_buy_into_liquidity(
+                    symbol,
+                    hidden.buy_limit(),
+                    &mut quantity,
+                    asks,
+                    &mut resting_asks,
+                    position,
+                    cash_by_product,
+                    &mut own_trades,
+                    timestamp,
+                    "",
+                    config.price_slippage_bps,
+                );
+            }
+        }
+        if touch_bid.is_none() {
+            if let Some(mut quantity) = hidden.empty_side_arrival(symbol, timestamp, false) {
+                sweep_synthetic_sell_into_liquidity(
+                    symbol,
+                    hidden.sell_limit(),
+                    &mut quantity,
+                    bids,
+                    &mut resting_bids,
+                    position,
+                    cash_by_product,
+                    &mut own_trades,
+                    timestamp,
+                    "",
+                    config.price_slippage_bps,
+                );
+            }
         }
     }
 
@@ -2014,7 +2185,8 @@ mod tests {
         assert_eq!(own_trades.len(), 1);
         assert_eq!(own_trades[0].price, 100);
         assert_eq!(own_trades[0].quantity, 4);
-        assert!(public_market_trades.is_empty());
+        // 2 of the 6 traded with the bots' bid first; the trader is told about that part
+        assert_eq!(public_market_trades.iter().map(|t| t.quantity).collect::<Vec<_>>(), vec![2]);
         assert_eq!(position.get("PRODUCT_054532").copied(), Some(4));
     }
 
@@ -2056,7 +2228,8 @@ mod tests {
         );
 
         assert!(own_trades.is_empty());
-        assert!(public_market_trades.is_empty());
+        // the whole recorded trade stayed between the bots, and the trader is told about it
+        assert_eq!(public_market_trades.iter().map(|t| t.quantity).collect::<Vec<_>>(), vec![4]);
         assert_eq!(position.get("PRODUCT_054532").copied(), None);
     }
 
@@ -2098,7 +2271,8 @@ mod tests {
         );
 
         assert!(own_trades.is_empty());
-        assert!(public_market_trades.is_empty());
+        // the whole recorded trade stayed between the bots, and the trader is told about it
+        assert_eq!(public_market_trades.iter().map(|t| t.quantity).collect::<Vec<_>>(), vec![4]);
         assert_eq!(position.get("PRODUCT_054532").copied(), None);
     }
 
@@ -3262,5 +3436,235 @@ class Trader:
             display_path(&path),
             "datasets/tutorial/prices_round_0_day_-1.csv"
         );
+    }
+
+    // ---- hidden takers (hidden.rs) ----
+
+    fn hidden_match(
+        symbol: &str,
+        orders: Vec<Order>,
+        bids: &mut [BookLevel],
+        asks: &mut [BookLevel],
+        tape: &[MarketTrade],
+        timestamp: i64,
+        hidden: Option<&crate::hidden::HiddenTick>,
+    ) -> (Vec<crate::model::Trade>, Vec<crate::model::Trade>, i64) {
+        let mut position = IndexMap::new();
+        let mut cash = IndexMap::new();
+        let (own, public, _) = super::match_orders_with_hidden_takers(
+            symbol,
+            orders,
+            bids,
+            asks,
+            tape,
+            &mut position,
+            &mut cash,
+            timestamp,
+            &MatchingConfig::default(),
+            false,
+            hidden,
+        );
+        (own, public, position.get(symbol).copied().unwrap_or(0))
+    }
+
+    fn order(symbol: &str, price: i64, quantity: i64) -> Order {
+        Order { symbol: symbol.to_string(), price, quantity }
+    }
+
+    fn print_at(symbol: &str, price: i64, quantity: i64, buyer: &str, seller: &str) -> MarketTrade {
+        MarketTrade {
+            symbol: symbol.to_string(),
+            price,
+            quantity,
+            buyer: buyer.to_string(),
+            seller: seller.to_string(),
+            timestamp: 0,
+        }
+    }
+
+    const OSMIUM: &str = "PRODUCT_062308";
+    const HYDROGEL: &str = "PRODUCT_930595";
+
+    #[test]
+    fn empty_side_quote_is_hit_only_within_the_taker_limit() {
+        let hidden = crate::hidden::HiddenTick::new(OSMIUM, 10_000.0, 0).unwrap();
+        let arrival = (0..100_000)
+            .map(|i| i * 100)
+            .find(|&ts| hidden.empty_side_arrival(OSMIUM, ts, true).is_some())
+            .expect("some tick has an arrival");
+        let size = hidden.empty_side_arrival(OSMIUM, arrival, true).unwrap();
+        let quiet = (0..100_000)
+            .map(|i| i * 100)
+            .find(|&ts| hidden.empty_side_arrival(OSMIUM, ts, true).is_none())
+            .unwrap();
+        let book = || (vec![BookLevel { price: 9_992, volume: 20 }], Vec::<BookLevel>::new());
+
+        // inside the limit, on an arrival tick: sold at the quoted price, and nothing is printed
+        let (mut bids, mut asks) = book();
+        let (own, public, pos) = hidden_match(OSMIUM, vec![order(OSMIUM, 10_098, -50)], &mut bids, &mut asks, &[], arrival, Some(&hidden));
+        assert_eq!(pos, -size);
+        assert!(own.iter().all(|t| t.price == 10_098 && t.seller == "SUBMISSION"));
+        assert!(public.is_empty());
+
+        // beyond the limit: no fill
+        let (mut bids, mut asks) = book();
+        let (own, _, _) = hidden_match(OSMIUM, vec![order(OSMIUM, 10_101, -50)], &mut bids, &mut asks, &[], arrival, Some(&hidden));
+        assert!(own.is_empty());
+
+        // no arrival this tick, or the model switched off: no fill
+        let (mut bids, mut asks) = book();
+        let (own, _, _) = hidden_match(OSMIUM, vec![order(OSMIUM, 10_098, -50)], &mut bids, &mut asks, &[], quiet, Some(&hidden));
+        assert!(own.is_empty());
+        let (mut bids, mut asks) = book();
+        let (own, _, _) = hidden_match(OSMIUM, vec![order(OSMIUM, 10_098, -50)], &mut bids, &mut asks, &[], arrival, None);
+        assert!(own.is_empty());
+
+        // the side is quoted by the bots: no hidden arrival, whatever the tick
+        let mut bids = vec![BookLevel { price: 9_992, volume: 20 }];
+        let mut asks = vec![BookLevel { price: 10_008, volume: 20 }];
+        let (own, _, _) = hidden_match(OSMIUM, vec![order(OSMIUM, 10_098, -50)], &mut bids, &mut asks, &[], arrival, Some(&hidden));
+        assert!(own.is_empty());
+    }
+
+    #[test]
+    fn recorded_taker_reaches_a_far_quote_only_after_the_book_is_cleared() {
+        let hidden = crate::hidden::HiddenTick::new(HYDROGEL, 9_990.0, 1).unwrap();
+        let tape = [print_at(HYDROGEL, 9_998, 4, "BOT_007", "BOT_005")];
+        let book = || {
+            (
+                vec![BookLevel { price: 9_982, volume: 15 }, BookLevel { price: 9_980, volume: 25 }],
+                vec![BookLevel { price: 9_998, volume: 15 }, BookLevel { price: 10_000, volume: 25 }],
+            )
+        };
+        let sweep_and_quote = || vec![order(HYDROGEL, 10_000, 40), order(HYDROGEL, 10_089, -40)];
+
+        // the book is intact: the taker trades with the bots, as recorded
+        let (mut bids, mut asks) = book();
+        let (own, _, _) = hidden_match(HYDROGEL, vec![order(HYDROGEL, 10_089, -40)], &mut bids, &mut asks, &tape, 0, Some(&hidden));
+        assert!(own.is_empty());
+        assert_eq!(asks[0].volume, 15 - 4);
+
+        // a print larger than the touch, with the book untouched, spills no further than recorded
+        let big = [print_at(HYDROGEL, 9_998, 20, "BOT_007", "BOT_005")];
+        let (mut bids, mut asks) = book();
+        let (own, _, _) = hidden_match(HYDROGEL, vec![order(HYDROGEL, 10_089, -40)], &mut bids, &mut asks, &big, 0, Some(&hidden));
+        assert!(own.is_empty());
+        assert_eq!((asks[0].volume, asks[1].volume), (0, 25));
+
+        // every visible ask bought first: the taker lifts the far quote instead
+        let (mut bids, mut asks) = book();
+        let (own, _, pos) = hidden_match(HYDROGEL, sweep_and_quote(), &mut bids, &mut asks, &tape, 0, Some(&hidden));
+        assert_eq!(pos, 40 - 4);
+        assert!(own.iter().any(|t| t.price == 10_089 && t.quantity == 4 && t.buyer == "BOT_007"));
+
+        // a quote beyond fair + 99 is out of reach
+        let (mut bids, mut asks) = book();
+        let (_, _, pos) = hidden_match(HYDROGEL, vec![order(HYDROGEL, 10_000, 40), order(HYDROGEL, 10_090, -40)], &mut bids, &mut asks, &tape, 0, Some(&hidden));
+        assert_eq!(pos, 40);
+
+        // another named bot keeps to the price it printed at; so does everyone without the model
+        let other = [print_at(HYDROGEL, 9_998, 4, "BOT_005", "BOT_007")];
+        let (mut bids, mut asks) = book();
+        let (_, _, pos) = hidden_match(HYDROGEL, sweep_and_quote(), &mut bids, &mut asks, &other, 0, Some(&hidden));
+        assert_eq!(pos, 40);
+        let (mut bids, mut asks) = book();
+        let (_, _, pos) = hidden_match(HYDROGEL, sweep_and_quote(), &mut bids, &mut asks, &tape, 0, None);
+        assert_eq!(pos, 40);
+
+        // an anonymous tape is not filtered by name
+        let blank = [print_at(HYDROGEL, 9_998, 4, "", "")];
+        let (mut bids, mut asks) = book();
+        let (_, _, pos) = hidden_match(HYDROGEL, sweep_and_quote(), &mut bids, &mut asks, &blank, 0, Some(&hidden));
+        assert_eq!(pos, 36);
+    }
+
+    #[test]
+    fn exchange_mode_reports_a_recorded_trade_less_what_the_trader_absorbed() {
+        let tape = [print_at(HYDROGEL, 9_998, 4, "BOT_007", "BOT_005")];
+        let run = |mode: &str, orders: Vec<Order>| {
+            let mut bids = vec![BookLevel { price: 9_982, volume: 15 }];
+            let mut asks = vec![BookLevel { price: 9_998, volume: 15 }];
+            let (mut position, mut cash) = (IndexMap::new(), IndexMap::new());
+            let config = MatchingConfig { raw_csv_market_trades: mode.to_string(), ..MatchingConfig::default() };
+            let (_, public, _) = super::match_orders_with_hidden_takers(
+                HYDROGEL, orders, &mut bids, &mut asks, &tape, &mut position, &mut cash, 0, &config, false, None,
+            );
+            public.iter().map(|t| (t.quantity, t.buyer.clone())).collect::<Vec<_>>()
+        };
+        // nobody in the way: the trader is told about the whole trade, with names
+        assert_eq!(run("exchange", vec![]), vec![(4, "BOT_007".to_string())]);
+        assert!(run("residual", vec![]).is_empty());
+        // the trader's better ask takes 3 of the 4: one is left as a trade between the bots
+        assert_eq!(run("exchange", vec![order(HYDROGEL, 9_997, -3)]), vec![(1, "BOT_007".to_string())]);
+        assert_eq!(run("full", vec![order(HYDROGEL, 9_997, -3)]), vec![(4, "BOT_007".to_string())]);
+        // all of it absorbed: nothing to report
+        assert!(run("exchange", vec![order(HYDROGEL, 9_997, -10)]).is_empty());
+    }
+
+    #[test]
+    fn a_taker_whose_quotes_the_trader_took_is_reported_as_measured_for_that_taker() {
+        const VELVET: &str = "PRODUCT_486670";
+        let told = |symbol: &str, fair: f64, taker: &str, quantity: i64, orders: Vec<Order>| {
+            let hidden = crate::hidden::HiddenTick::new(symbol, fair, 4).unwrap();
+            let touch = fair as i64 + 2;
+            let tape = [print_at(symbol, touch, quantity, taker, "BOT_005")];
+            let mut bids = vec![BookLevel { price: touch - 4, volume: 5 }];
+            let mut asks = vec![BookLevel { price: touch, volume: 5 }, BookLevel { price: touch + 2, volume: 20 }];
+            let (_, public, _) = hidden_match(symbol, orders, &mut bids, &mut asks, &tape, 0, Some(&hidden));
+            public.iter().map(|t| (t.price, t.quantity)).collect::<Vec<_>>()
+        };
+        let take = |symbol: &str, price: i64, quantity: i64| vec![order(symbol, price, quantity)];
+
+        // goes on: the trade is reported at the next bot quote it reaches
+        assert_eq!(told(HYDROGEL, 9_990.0, "BOT_007", 4, take(HYDROGEL, 9_992, 5)), vec![(9_994, 4)]);
+        // does not trade: nothing is reported, or only the part that could still trade
+        assert_eq!(told(VELVET, 5_250.0, "BOT_001", 5, take(VELVET, 5_252, 5)), vec![]);
+        assert_eq!(told(VELVET, 5_250.0, "BOT_001", 5, take(VELVET, 5_252, 2)), vec![(5_252, 3)]);
+        // not measured: reported as recorded
+        assert_eq!(told(VELVET, 5_250.0, "BOT_003", 5, take(VELVET, 5_252, 5)), vec![(5_252, 5)]);
+        // no names: a buyer of the whole best level does not trade, a smaller one goes on
+        assert_eq!(told(VELVET, 5_250.0, "", 5, take(VELVET, 5_252, 5)), vec![]);
+        assert_eq!(told(VELVET, 5_250.0, "", 4, take(VELVET, 5_252, 5)), vec![(5_254, 4)]);
+        // the trader took nothing: every taker is reported as recorded, even past the visible size
+        assert_eq!(told(VELVET, 5_250.0, "BOT_001", 8, vec![]), vec![(5_252, 8)]);
+        assert_eq!(told(HYDROGEL, 9_990.0, "BOT_007", 8, vec![]), vec![(9_992, 8)]);
+    }
+
+    #[test]
+    fn an_unnamed_velvetfruit_buyer_of_a_whole_level_never_reaches_a_far_quote() {
+        const VELVET: &str = "PRODUCT_486670";
+        let hidden = crate::hidden::HiddenTick::new(VELVET, 5_250.0, 3).unwrap();
+        // the trader buys every ask and offers 50 above fair, inside the 51 limit
+        let run = |quantity: i64, mode: &str| {
+            let tape = [print_at(VELVET, 5_252, quantity, "", "")];
+            let mut bids = vec![BookLevel { price: 5_248, volume: 5 }];
+            let mut asks = vec![BookLevel { price: 5_252, volume: 5 }, BookLevel { price: 5_254, volume: 20 }];
+            let orders = vec![order(VELVET, 5_254, 25), order(VELVET, 5_300, -10)];
+            let (mut position, mut cash) = (IndexMap::new(), IndexMap::new());
+            let config = MatchingConfig { raw_csv_market_trades: mode.to_string(), ..MatchingConfig::default() };
+            super::match_orders_with_hidden_takers(
+                VELVET, orders, &mut bids, &mut asks, &tape, &mut position, &mut cash, 0, &config, false, Some(&hidden),
+            );
+            position.get(VELVET).copied().unwrap_or(0)
+        };
+        for mode in ["exchange", "full", "residual"] {
+            assert_eq!(run(5, mode), 25, "whole level, {mode}");
+            assert_eq!(run(4, mode), 25 - 4, "part of a level, {mode}");
+        }
+    }
+
+    #[test]
+    fn ordinary_quoting_is_unchanged_by_the_hidden_model() {
+        let hidden = crate::hidden::HiddenTick::new(OSMIUM, 10_000.0, 0).unwrap();
+        let tape = [print_at(OSMIUM, 10_008, 5, "", ""), print_at(OSMIUM, 9_992, 3, "", "")];
+        let run = |hidden| {
+            let mut bids = vec![BookLevel { price: 9_992, volume: 20 }];
+            let mut asks = vec![BookLevel { price: 10_008, volume: 20 }];
+            let orders = vec![order(OSMIUM, 9_993, 10), order(OSMIUM, 10_007, -10)];
+            let (own, public, pos) = hidden_match(OSMIUM, orders, &mut bids, &mut asks, &tape, 0, hidden);
+            (own.iter().map(|t| (t.price, t.quantity)).collect::<Vec<_>>(), public.len(), pos)
+        };
+        assert_eq!(run(Some(&hidden)), run(None));
+        assert_eq!(run(None).0, vec![(10_007, 5), (9_993, 3)]);
     }
 }

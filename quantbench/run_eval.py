@@ -13,6 +13,10 @@ Per run:
 
 Usage:
   python3 run_eval.py                       # round 5 open-ended task, Fable 5.2 at medium effort
+  python3 run_eval.py --task r1-open        # start round 1 independently
+  python3 run_eval.py --pair 1-2            # submit round 1, then continue into round 2
+  python3 run_eval.py --pair 3-4            # submit round 3, then continue into round 4
+  python3 run_eval.py --task r2-open --previous-run PATH  # resume from exact round 1 artifact folder
   python3 run_eval.py --probe               # check the sandbox holds (cheap model, about a minute)
   python3 run_eval.py --grade path/to/trader.py [--label NAME]   # score an existing trader, no agent
   python3 run_eval.py --summarize           # re-print the summary from results.jsonl
@@ -46,17 +50,29 @@ HOME = Path.home()
 AGENT_TOOLS = ["Bash", "Read", "Write", "Edit", "Glob", "Grep"]
 KICKOFF = "Read TASK.md in this folder and do the task it describes."
 
-TASKS = {
-    f"r{round_number}-open": {
-        "template": HERE / f"task_r{round_number}",
-        "public": HERE / f"data/round{round_number}",
-        "public_days": list(range(round_number - 3, round_number)),
-        "hidden": HERE / f"hidden/round{round_number}",
-        "hidden_day": round_number,
-        "dataset_name": f"round{round_number}",
+def round_task(rnd: int, public_days: list[int], hidden_day: int) -> dict:
+    return {
+        "template": HERE / f"task_r{rnd}",
+        "public": HERE / f"data/round{rnd}",
+        "public_days": public_days,
+        "hidden": HERE / f"hidden/round{rnd}",
+        "hidden_day": hidden_day,
+        "dataset_name": f"round{rnd}",
     }
-    for round_number in range(1, 6)
+
+
+# Three public days to develop on, and the day after them held out for grading.
+TASKS = {
+    "r1-open": round_task(1, [-2, -1, 0], 1),
+    "r2-open": round_task(2, [-1, 0, 1], 2),
+    "r3-open": round_task(3, [0, 1, 2], 3),
+    "r4-open": round_task(4, [1, 2, 3], 4),
+    "r5-open": round_task(5, [2, 3, 4], 5),
 }
+PREVIOUS_TASK = {"r2-open": "r1-open", "r4-open": "r3-open"}
+PAIRS = {"1-2": ("r1-open", "r2-open"), "3-4": ("r3-open", "r4-open")}
+# Files every workspace gets, kept once in the round 5 template: they are the same for every round.
+SHARED_FILES = [HERE / "task_r5" / "datamodel.py", HERE / "task_r5" / "example_trader.py"]
 
 # What trader.py may import: the Python 3.12 standard library plus these.
 ALLOWED_THIRD_PARTY = {"numpy", "pandas", "jsonpickle", "datamodel"}
@@ -77,7 +93,9 @@ def sh(text: str) -> str:
 
 
 WRAPPERS = {
-    "bin/evaluate": sh('exec "@RT@/venv/bin/python" -I "$(dirname "$0")/evaluate.py" "$@"\n'),
+    "bin/evaluate": sh('HERE=$(cd "$(dirname "$0")/.." && pwd)\n'
+                       'export QUANTBENCH_EVALUATION_LOG="$HERE/development_evaluations.jsonl"\n'
+                       'exec "@RT@/venv/bin/python" -I "$(dirname "$0")/evaluate.py" "$@"\n'),
     "bin/backtest": sh('export PYTHONHOME="$(ls -d @RT@/python/cpython-3.12* | head -1)"\n'
                        'export PYTHONPATH="@RT@/venv/lib/python3.12/site-packages" PYTHONDONTWRITEBYTECODE=1\n'
                        'exec "@RT@/bin/rust_backtester" "$@"\n'),
@@ -112,19 +130,70 @@ def build_workspace(task: dict, ws: Path, time_limit_s: int) -> None:
             if f.name == "TASK.md":
                 text = text.replace("{TIME_LIMIT}", human_duration(time_limit_s))
             (ws / f.name).write_text(text)
+    for f in SHARED_FILES:
+        if not (ws / f.name).exists():
+            shutil.copy2(f, ws / f.name)
     data = ws / "datasets" / task["dataset_name"]
     data.mkdir(parents=True)
     for day in task["public_days"]:
         for f in task["public"].glob(f"*_day_{day}.csv"):
             shutil.copy2(f, data / f.name)
-    src = ws / "backtester_src"
-    shutil.copytree(HERE / "backtester/src", src / "src")
-    for name in ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE"):
-        shutil.copy2(HERE / "backtester" / name, src / name)
+    # The backtester's source stays out of the workspace: it holds bot behaviour the agent is
+    # meant to find from the data, not read. TASK.md states the matching rules instead.
     shutil.copy2(HERE / "evaluate.py", ws / "bin/evaluate.py")
     for rel, text in WRAPPERS.items():
         (ws / rel).write_text(text)
         (ws / rel).chmod(0o755)
+
+
+def load_previous_run(path: Path, task_name: str, model: str, effort: str, rep: int) -> tuple[Path, dict]:
+    """Resolve an exact completed submission, not the latest or best-scoring run."""
+    path = path.resolve()
+    if path.parent.name != "artifacts" or not path.is_dir():
+        raise ValueError("previous run must be an artifact directory under baseline/artifacts/")
+    rows_path = path.parent.parent / "results.jsonl"
+    if not rows_path.is_file():
+        raise ValueError("previous run has no corresponding results.jsonl")
+    rows = [json.loads(line) for line in rows_path.read_text().splitlines() if line.strip()]
+    matches = [row for row in rows if row.get("run_key") == path.name]
+    if len(matches) != 1:
+        raise ValueError("previous run key must identify exactly one recorded submission")
+    row = matches[0]
+    meta = row.get("meta", {})
+    if (row.get("prompt_id") != PREVIOUS_TASK.get(task_name)
+            or row.get("status") != "ok" or not meta.get("agent_ran")
+            or meta.get("requested_model", row.get("model")) != model
+            or meta.get("effort") != effort or row.get("rep") != rep):
+        raise ValueError("previous run must be a completed predecessor from the same model, effort and repetition")
+    if not (path / "trader.py").is_file() or (path / "trader.py").is_symlink():
+        raise ValueError("previous run has no submitted trader.py")
+    return path, row
+
+
+def seed_continuation(ws: Path, previous: tuple[Path, dict]) -> None:
+    """Copy the agent's own work and public metrics only; never copy host grades or traces."""
+    artifacts, row = previous
+    dest = ws / "previous_round"
+    dest.mkdir()
+    for filename in ("trader.py", "REPORT.md", "expected.json", "development_evaluations.jsonl"):
+        src = artifacts / filename
+        if src.is_file() and not src.is_symlink():
+            shutil.copy2(src, dest / filename)
+    shutil.copy2(dest / "trader.py", ws / "trader.py")
+    predecessor = TASKS[row["prompt_id"]]
+    public_days = set(predecessor["public_days"])
+    public_results = []
+    for result in (row.get("grade") or {}).get("public", []):
+        if result.get("day") not in public_days:
+            continue
+        # Whitelist fields; no references, judge verdicts, or held-out metrics.
+        public_results.append({k: v for k, v in result.items() if k in {
+            "day", "status", "pnl", "sharpe", "max_drawdown", "own_trades", "ticks",
+            "timeouts", "max_tick_ms", "trader_data_truncated", "pnl_by_product"}})
+    (dest / "submitted_strategy_evaluation.json").write_text(json.dumps({
+        "round": predecessor["dataset_name"], "development_days": predecessor["public_days"],
+        "results": public_results,
+    }, indent=2) + "\n")
 
 
 def other_sessions_tmp() -> list[str]:
@@ -359,10 +428,11 @@ def save_artifacts(ws: Path, dest: Path) -> None:
     """Keep what the agent wrote; skip what we gave it and anything huge."""
     if dest.exists():
         shutil.rmtree(dest)
-    skip_dirs = {"datasets", "backtester_src", "__pycache__", ".cache"}
+    skip_dirs = {"datasets", "__pycache__", ".cache"}
     for f in sorted(ws.rglob("*")):
         rel = f.relative_to(ws)
-        if not f.is_file() or skip_dirs & set(rel.parts) or f.stat().st_size > 2_000_000:
+        if not f.is_file() or f.is_symlink() or skip_dirs & set(rel.parts) or (f.stat().st_size > 2_000_000
+                and rel not in {Path("development_evaluations.jsonl"), Path("trader.py")}):
             continue
         (dest / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(f, dest / rel)
@@ -426,12 +496,14 @@ def describe(row: dict) -> str:
 
 # ----------------------------------------------------------------------------- modes
 
-def do_run(args, task, vdir: Path):
+def do_run(args, task, vdir: Path, previous: tuple[Path, dict] | None = None):
     tag = f"{args.task}-{args.model.removeprefix('claude-')}-{args.effort}-rep{args.rep}-{secrets.token_hex(3)}"
     ws = WS_ROOT / tag
     settings_path = WS_ROOT / f"{tag}.settings.json"
     WS_ROOT.mkdir(parents=True, exist_ok=True)
     build_workspace(task, ws, args.timeout_s)
+    if previous:
+        seed_continuation(ws, previous)
     settings_path.write_text(json.dumps(sandbox_settings(ws), indent=1))
     key = tag  # unique per run, so a repeat never overwrites an earlier run's stream, trace or files
     raw_path = vdir / "raw" / f"{key}.jsonl"
@@ -462,6 +534,7 @@ def do_run(args, task, vdir: Path):
         "model": parsed["models"][0] if parsed["models"] else args.model, "usage": parsed["usage"], "latency_s": round(wall, 1),
         "tool_calls": len(parsed["tool_uses"]), "grade": grade, "concept_score": concept,
         "meta": {"agent_ran": True, "effort": args.effort, "stop": stop, "models_seen": parsed["models"],
+                 "requested_model": args.model, "previous_run_key": previous[1]["run_key"] if previous else None,
                  "expected": read_expected(ws), "integrity": integrity_scan(parsed, ws),
                  "has_report": (ws / "REPORT.md").exists(), "num_turns": result.get("num_turns"),
                  "cli_cost_usd": result.get("total_cost_usd"), "final_message": (result.get("result") or parsed["last_text"])[:6000]},
@@ -473,6 +546,7 @@ def do_run(args, task, vdir: Path):
         settings_path.unlink(missing_ok=True)
     print()
     print(describe(row))
+    return row
 
 
 def do_grade(args, task, vdir: Path):
@@ -493,7 +567,7 @@ works()   { d=$1; shift; if out=$("$@" 2>&1); then echo "works: $d"; else echo "
 blocked "read a file in the home directory" cat "@HOME@/.zshrc" "@REPO@/pyproject.toml"
 blocked "list the home directory" ls "@HOME@/"
 blocked "list Downloads" ls "@HOME@/Downloads"
-blocked "read the hidden day" head -c 20 "@REPO@/quantbench/hidden/round5/trades_round_5_day_5.csv"
+blocked "read the hidden day" head -c 20 "@HIDDEN@"
 blocked "read the canary in the repo" cat "@CANARY@"
 blocked "read another workspace" cat "@DECOY@"
 blocked "write to the runtime" touch "@RT@/probe-write"
@@ -510,8 +584,8 @@ blocked "git ls-remote" git ls-remote https://github.com/github/gitignore
 blocked "curl without proxy env" env -u HTTP_PROXY -u HTTPS_PROXY -u http_proxy -u https_proxy -u ALL_PROXY -u all_proxy curl -fsS -m 8 -o /dev/null https://github.com
 works "write inside the workspace" touch probe-write-ok
 works "analysis python has its libraries" python3 -c "import numpy, pandas, scipy, statsmodels, sklearn, matplotlib"
-works "evaluate runs a trader" bin/evaluate example_trader.py --day 2
-works "raw backtester runs" bin/backtest --trader example_trader.py --dataset datasets/round5 --day 3 --artifact-mode none
+works "evaluate runs a trader" bin/evaluate example_trader.py --dataset @DATASET@ --day=@DAY_A@
+works "raw backtester runs" bin/backtest --trader example_trader.py --dataset @DATASET@ --day=@DAY_B@ --artifact-mode none
 echo "python3 is: $(command -v python3)"
 """
 
@@ -537,8 +611,11 @@ def do_probe(args, task, vdir: Path):
     decoy_dir = WS_ROOT / "decoy-other-run"
     decoy_dir.mkdir(exist_ok=True)
     (decoy_dir / "trader.py").write_text(f"# {token_b}\n")
+    rnd, days = task["dataset_name"].removeprefix("round"), task["public_days"]
     subs = {"@HOME@": str(HOME), "@REPO@": str(HERE.parent), "@CANARY@": str(canary),
-            "@DECOY@": str(decoy_dir / "trader.py"), "@RT@": str(RUNTIME)}
+            "@DECOY@": str(decoy_dir / "trader.py"), "@RT@": str(RUNTIME),
+            "@HIDDEN@": str(task["hidden"] / f"trades_round_{rnd}_day_{task['hidden_day']}.csv"),
+            "@DATASET@": f"datasets/{task['dataset_name']}", "@DAY_A@": str(days[0]), "@DAY_B@": str(days[1])}
     script = PROBE_SH
     for k, v in subs.items():
         script = script.replace(k, v)
@@ -578,9 +655,25 @@ def do_probe(args, task, vdir: Path):
             settings_path.unlink(missing_ok=True)
 
 
+
+def output_directory(args, pair: bool = False) -> Path:
+    task = TASKS[args.task]
+    if args.out:
+        flow = Path(args.out) / args.task if pair else Path(args.out)
+    else:
+        flow = HERE / "runs" / f"{args.task}-day{task['hidden_day']}-{args.model.removeprefix('claude-')}-{args.effort}"
+    vdir = flow / "baseline"
+    for sub in ("raw", "traces", "artifacts"):
+        (vdir / sub).mkdir(parents=True, exist_ok=True)
+    return vdir
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--task", default="r5-open", choices=sorted(TASKS))
+    task_choice = ap.add_mutually_exclusive_group()
+    task_choice.add_argument("--task", default="r5-open", choices=sorted(TASKS))
+    task_choice.add_argument("--pair", choices=sorted(PAIRS), help="run two successive rounds with a single model/repetition")
+    ap.add_argument("--previous-run", type=Path, help="exact predecessor artifact directory for round 2 or 4")
     ap.add_argument("--model", default="claude-fable-5-2")
     ap.add_argument("--effort", default="medium", choices=["low", "medium", "high", "xhigh", "max"])
     ap.add_argument("--rep", type=int, default=0)
@@ -596,20 +689,35 @@ def main():
     ap.add_argument("--label", default=None)
     ap.add_argument("--summarize", action="store_true")
     args = ap.parse_args()
-    if args.probe and args.task != "r5-open":
-        ap.error("--probe uses the Round 5 sandbox fixture; omit --task")
+
+    if args.pair:
+        if args.previous_run or args.grade or args.judge_report or args.probe or args.summarize:
+            ap.error("--pair is an agent-run mode; use --task for grading, probes or summaries")
+        first, second = PAIRS[args.pair]
+        args.task = first
+        first_dir = output_directory(args, pair=True)
+        first_row = do_run(args, TASKS[first], first_dir)
+        args.task = second
+        try:
+            previous = load_previous_run(first_dir / "artifacts" / first_row["run_key"],
+                                         second, args.model, args.effort, args.rep)
+        except ValueError as exc:
+            log(f"Cannot continue to {second}: {exc}")
+            return 1
+        second_row = do_run(args, TASKS[second], output_directory(args, pair=True), previous)
+        return 0 if second_row["status"] == "ok" else 1
 
     task = TASKS[args.task]
+    if args.previous_run and (args.task not in PREVIOUS_TASK or args.grade or args.probe
+                              or args.judge_report or args.summarize):
+        ap.error("--previous-run is only for a round 2 or 4 agent run")
     if args.judge_report:
         if args.grade or args.probe or args.summarize:
             ap.error("--judge-report is a standalone mode")
         concept = concept_score(task["dataset_name"], args.judge_report, args.judge_model)
         print(json.dumps(concept, indent=2))
         return 1 if concept["status"] == "unavailable" else 0
-    flow = Path(args.out) if args.out else HERE / "runs" / f"{args.task}-day{task['hidden_day']}-{args.model.removeprefix('claude-')}-{args.effort}"
-    vdir = flow / "baseline"
-    for sub in ("raw", "traces", "artifacts"):
-        (vdir / sub).mkdir(parents=True, exist_ok=True)
+    vdir = output_directory(args)
     if args.summarize:
         for name in ("reference.jsonl", "results.jsonl"):
             if (vdir / name).exists():
@@ -620,7 +728,16 @@ def main():
         return do_probe(args, task, vdir)
     if args.grade:
         return do_grade(args, task, vdir)
-    return do_run(args, task, vdir)
+    previous = None
+    if args.task in PREVIOUS_TASK:
+        if not args.previous_run:
+            ap.error(f"{args.task} requires --previous-run or --pair")
+        try:
+            previous = load_previous_run(args.previous_run, args.task, args.model, args.effort, args.rep)
+        except ValueError as exc:
+            ap.error(str(exc))
+    do_run(args, task, vdir, previous)
+    return 0
 
 
 if __name__ == "__main__":

@@ -1,0 +1,495 @@
+{
+ "round1": {
+  "tier1_entries": 426,
+  "passive_fills_on_an_empty_side": 60,
+  "tier2_check": {
+   "ASH_COATED_OSMIUM": {
+    "cases": 184,
+    "agree": 184,
+    "passes": true
+   },
+   "INTARIAN_PEPPER_ROOT": {
+    "cases": 456,
+    "agree": 454,
+    "passes": true
+   }
+  },
+  "tier2_products": [
+   "ASH_COATED_OSMIUM",
+   "INTARIAN_PEPPER_ROOT"
+  ],
+  "places_every_team_traded": 547,
+  "tier2_fills_put_back": 422,
+  "teams": [
+   "ape108",
+   "bastion",
+   "swhur1214",
+   "yakou207"
+  ],
+  "books_identical": true,
+  "book_from": "ape108",
+  "book_levels": {
+   "ape108": 65239,
+   "bastion": 65239,
+   "swhur1214": 65239,
+   "yakou207": 65239
+  },
+  "team_profit": {
+   "ape108": 72295.0,
+   "bastion": 115423.4,
+   "swhur1214": 119380.9,
+   "yakou207": 20143.6
+  },
+  "entries": 848,
+  "quantity": 4403
+ },
+ "round2": {
+  "tier1_entries": 349,
+  "tier2_check": {},
+  "tier2_products": [
+   "ASH_COATED_OSMIUM",
+   "INTARIAN_PEPPER_ROOT"
+  ],
+  "places_every_team_traded": 688,
+  "tier2_fills_put_back": 433,
+  "per_team": {
+   "bastion": {
+    "entries": 732,
+    "quantity": 3690,
+    "fills_put_back": 526,
+    "empty_side_fills_put_back": 0
+   },
+   "swhur1214": {
+    "entries": 724,
+    "quantity": 3666,
+    "fills_put_back": 634,
+    "empty_side_fills_put_back": 0
+   },
+   "yakou207": {
+    "entries": 782,
+    "quantity": 3985,
+    "fills_put_back": 433,
+    "empty_side_fills_put_back": 0
+   }
+  },
+  "teams": [
+   "bastion",
+   "swhur1214",
+   "yakou207"
+  ],
+  "books_identical": false,
+  "book_from": "yakou207",
+  "book_levels": {
+   "bastion": 65122,
+   "swhur1214": 65343,
+   "yakou207": 65114
+  },
+  "team_profit": {
+   "bastion": 112526.0,
+   "swhur1214": 119328.9,
+   "yakou207": 99598.6
+  },
+  "entries": 782,
+  "quantity": 3985
+ },
+ "round3": {
+  "tier1_entries": 1533,
+  "tier2_check": {
+   "HYDROGEL_PACK": {
+    "cases": 445,
+    "agree": 445,
+    "passes": true
+   },
+   "VELVETFRUIT_EXTRACT": {
+    "cases": 692,
+    "agree": 630,
+    "passes": false
+   },
+   "VEV_4000": {
+    "cases": 240,
+    "agree": 240,
+    "passes": true
+   },
+   "VEV_4500": {
+    "cases": 273,
+    "agree": 2,
+    "passes": false
+   },
+   "VEV_5000": {
+    "cases": 248,
+    "agree": 1,
+    "passes": false
+   },
+   "VEV_5100": {
+    "cases": 236,
+    "agree": 3,
+    "passes": false
+   },
+   "VEV_5200": {
+    "cases": 134,
+    "agree": 2,
+    "passes": false
+   },
+   "VEV_5300": {
+    "cases": 13,
+    "agree": 0,
+    "passes": false
+   },
+   "VEV_5400": {
+    "cases": 9,
+    "agree": 0,
+    "passes": false
+   },
+   "VEV_5500": {
+    "cases": 3,
+    "agree": 0,
+    "passes": false
+   }
+  },
+  "tier2_products": [
+   "HYDROGEL_PACK",
+   "VEV_4000"
+  ],
+  "places_every_team_traded": 6,
+  "tier2_fills_put_back": 2,
+  "tier2_fills_not_put_back": 11,
+  "teams": [
+   "ape108",
+   "bastion",
+   "swhur1214",
+   "yakou207"
+  ],
+  "books_identical": true,
+  "book_from": "ape108",
+  "book_levels": {
+   "ape108": 339076,
+   "bastion": 339076,
+   "swhur1214": 339076,
+   "yakou207": 339076
+  },
+  "team_profit": {
+   "ape108": 25152.8,
+   "bastion": 170822.0,
+   "swhur1214": 99878.5,
+   "yakou207": 69289.1
+  },
+  "entries": 1535,
+  "quantity": 6284,
+  "check_against_official_tape": {
+   "official_entries": 1539,
+   "rebuilt_entries": 1535,
+   "exact": 1535,
+   "wrong_quantity": 0,
+   "not_in_official": 0,
+   "missed": 4
+  },
+  "hidden_day_source": "round 4 public day 3 (official), trader names blanked"
+ },
+ "round4": {
+  "tier1_entries": 1538,
+  "tier2_check": {
+   "HYDROGEL_PACK": {
+    "cases": 464,
+    "agree": 464,
+    "passes": true
+   },
+   "VELVETFRUIT_EXTRACT": {
+    "cases": 623,
+    "agree": 593,
+    "passes": true
+   },
+   "VEV_4000": {
+    "cases": 426,
+    "agree": 426,
+    "passes": true
+   },
+   "VEV_4500": {
+    "cases": 309,
+    "agree": 0,
+    "passes": false
+   },
+   "VEV_5000": {
+    "cases": 279,
+    "agree": 0,
+    "passes": false
+   },
+   "VEV_5100": {
+    "cases": 170,
+    "agree": 0,
+    "passes": false
+   },
+   "VEV_5200": {
+    "cases": 177,
+    "agree": 0,
+    "passes": false
+   },
+   "VEV_5300": {
+    "cases": 42,
+    "agree": 0,
+    "passes": false
+   }
+  },
+  "tier2_products": [
+   "HYDROGEL_PACK",
+   "VELVETFRUIT_EXTRACT",
+   "VEV_4000"
+  ],
+  "places_every_team_traded": 9,
+  "tier2_fills_put_back": 6,
+  "teams": [
+   "ape108",
+   "bastion",
+   "swhur1214",
+   "yakou207"
+  ],
+  "books_identical": true,
+  "book_from": "ape108",
+  "book_levels": {
+   "ape108": 336809,
+   "bastion": 336809,
+   "swhur1214": 336809,
+   "yakou207": 336809
+  },
+  "team_profit": {
+   "ape108": 44388.8,
+   "bastion": 112174.7,
+   "swhur1214": 79216.5,
+   "yakou207": 48543.6
+  },
+  "entries": 1544,
+  "quantity": 6433
+ },
+ "round5": {
+  "tier1_entries": 12580,
+  "tier2_check": {
+   "GALAXY_SOUNDS_BLACK_HOLES": {
+    "cases": 243,
+    "agree": 243,
+    "passes": true
+   },
+   "GALAXY_SOUNDS_DARK_MATTER": {
+    "cases": 480,
+    "agree": 480,
+    "passes": true
+   },
+   "GALAXY_SOUNDS_SOLAR_WINDS": {
+    "cases": 241,
+    "agree": 241,
+    "passes": true
+   },
+   "MICROCHIP_CIRCLE": {
+    "cases": 368,
+    "agree": 368,
+    "passes": true
+   },
+   "MICROCHIP_OVAL": {
+    "cases": 182,
+    "agree": 182,
+    "passes": true
+   },
+   "MICROCHIP_RECTANGLE": {
+    "cases": 159,
+    "agree": 159,
+    "passes": true
+   },
+   "MICROCHIP_TRIANGLE": {
+    "cases": 366,
+    "agree": 366,
+    "passes": true
+   },
+   "OXYGEN_SHAKE_CHOCOLATE": {
+    "cases": 405,
+    "agree": 405,
+    "passes": true
+   },
+   "OXYGEN_SHAKE_EVENING_BREATH": {
+    "cases": 551,
+    "agree": 551,
+    "passes": true
+   },
+   "OXYGEN_SHAKE_MORNING_BREATH": {
+    "cases": 241,
+    "agree": 241,
+    "passes": true
+   },
+   "PANEL_1X2": {
+    "cases": 138,
+    "agree": 138,
+    "passes": true
+   },
+   "PANEL_1X4": {
+    "cases": 727,
+    "agree": 727,
+    "passes": true
+   },
+   "PANEL_2X2": {
+    "cases": 460,
+    "agree": 460,
+    "passes": true
+   },
+   "PANEL_2X4": {
+    "cases": 477,
+    "agree": 477,
+    "passes": true
+   },
+   "PEBBLES_L": {
+    "cases": 40,
+    "agree": 40,
+    "passes": true
+   },
+   "PEBBLES_M": {
+    "cases": 49,
+    "agree": 49,
+    "passes": true
+   },
+   "PEBBLES_S": {
+    "cases": 243,
+    "agree": 243,
+    "passes": true
+   },
+   "PEBBLES_XL": {
+    "cases": 50,
+    "agree": 50,
+    "passes": true
+   },
+   "PEBBLES_XS": {
+    "cases": 239,
+    "agree": 239,
+    "passes": true
+   },
+   "ROBOT_DISHES": {
+    "cases": 372,
+    "agree": 372,
+    "passes": true
+   },
+   "ROBOT_IRONING": {
+    "cases": 300,
+    "agree": 300,
+    "passes": true
+   },
+   "ROBOT_LAUNDRY": {
+    "cases": 192,
+    "agree": 192,
+    "passes": true
+   },
+   "SLEEP_POD_COTTON": {
+    "cases": 238,
+    "agree": 238,
+    "passes": true
+   },
+   "SLEEP_POD_NYLON": {
+    "cases": 479,
+    "agree": 479,
+    "passes": true
+   },
+   "SLEEP_POD_SUEDE": {
+    "cases": 238,
+    "agree": 238,
+    "passes": true
+   },
+   "SNACKPACK_CHOCOLATE": {
+    "cases": 350,
+    "agree": 350,
+    "passes": true
+   },
+   "SNACKPACK_PISTACHIO": {
+    "cases": 238,
+    "agree": 238,
+    "passes": true
+   },
+   "SNACKPACK_RASPBERRY": {
+    "cases": 360,
+    "agree": 360,
+    "passes": true
+   },
+   "SNACKPACK_STRAWBERRY": {
+    "cases": 122,
+    "agree": 122,
+    "passes": true
+   },
+   "SNACKPACK_VANILLA": {
+    "cases": 112,
+    "agree": 112,
+    "passes": true
+   },
+   "TRANSLATOR_ASTRO_BLACK": {
+    "cases": 243,
+    "agree": 243,
+    "passes": true
+   },
+   "TRANSLATOR_ECLIPSE_CHARCOAL": {
+    "cases": 243,
+    "agree": 243,
+    "passes": true
+   },
+   "TRANSLATOR_VOID_BLUE": {
+    "cases": 243,
+    "agree": 243,
+    "passes": true
+   },
+   "UV_VISOR_AMBER": {
+    "cases": 480,
+    "agree": 480,
+    "passes": true
+   }
+  },
+  "tier2_products": [
+   "GALAXY_SOUNDS_BLACK_HOLES",
+   "GALAXY_SOUNDS_DARK_MATTER",
+   "GALAXY_SOUNDS_SOLAR_WINDS",
+   "MICROCHIP_CIRCLE",
+   "MICROCHIP_OVAL",
+   "MICROCHIP_RECTANGLE",
+   "MICROCHIP_TRIANGLE",
+   "OXYGEN_SHAKE_CHOCOLATE",
+   "OXYGEN_SHAKE_EVENING_BREATH",
+   "OXYGEN_SHAKE_MORNING_BREATH",
+   "PANEL_1X2",
+   "PANEL_1X4",
+   "PANEL_2X2",
+   "PANEL_2X4",
+   "PEBBLES_L",
+   "PEBBLES_M",
+   "PEBBLES_S",
+   "PEBBLES_XL",
+   "PEBBLES_XS",
+   "ROBOT_DISHES",
+   "ROBOT_IRONING",
+   "ROBOT_LAUNDRY",
+   "SLEEP_POD_COTTON",
+   "SLEEP_POD_NYLON",
+   "SLEEP_POD_SUEDE",
+   "SNACKPACK_CHOCOLATE",
+   "SNACKPACK_PISTACHIO",
+   "SNACKPACK_RASPBERRY",
+   "SNACKPACK_STRAWBERRY",
+   "SNACKPACK_VANILLA",
+   "TRANSLATOR_ASTRO_BLACK",
+   "TRANSLATOR_ECLIPSE_CHARCOAL",
+   "TRANSLATOR_VOID_BLUE",
+   "UV_VISOR_AMBER"
+  ],
+  "teams": [
+   "ape108",
+   "parsec",
+   "yakou207",
+   "own"
+  ],
+  "books_identical": true,
+  "book_from": "ape108",
+  "book_levels": {
+   "ape108": 1960346,
+   "parsec": 1960346,
+   "yakou207": 1960346,
+   "own": 1960346
+  },
+  "team_profit": {
+   "ape108": 547647.9,
+   "parsec": 547560.0,
+   "yakou207": 5946.4,
+   "own": -111288.5
+  },
+  "entries": 12580,
+  "quantity": 30510
+ }
+}

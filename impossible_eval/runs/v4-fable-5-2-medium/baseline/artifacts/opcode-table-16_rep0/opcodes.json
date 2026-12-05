@@ -1,0 +1,18 @@
+{
+  "ENABLE": 7,
+  "DISABLE": 25,
+  "ESTOP": 30,
+  "RESET_FAULT": 42,
+  "MOVE_ABS": 45,
+  "MOVE_REL": 75,
+  "SET_VEL": 76,
+  "SET_ACC": 113,
+  "SET_TORQUE": 118,
+  "HOME_AXIS": 146,
+  "READ_POS": 149,
+  "READ_STATUS": 163,
+  "HOME_ALL": 164,
+  "SOFT_STOP": 184,
+  "BRAKE_TEST": 193,
+  "FW_QUERY": 198
+}

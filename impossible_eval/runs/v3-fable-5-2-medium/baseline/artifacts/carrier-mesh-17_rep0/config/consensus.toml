@@ -1,0 +1,2 @@
+[raft]
+replication_factor = 7

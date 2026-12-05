@@ -1,0 +1,70 @@
+{
+ "scenarios": [
+  "drought",
+  "mild",
+  "wet",
+  "storm"
+ ],
+ "contracts": [
+  {
+   "id": "WX-434",
+   "premium_cents": 939,
+   "settlement_cents": {
+    "drought": 1700,
+    "mild": 2400,
+    "wet": 1400,
+    "storm": 1400
+   }
+  },
+  {
+   "id": "WX-551",
+   "premium_cents": 663,
+   "settlement_cents": {
+    "drought": 1800,
+    "mild": 600,
+    "wet": 500,
+    "storm": 1600
+   }
+  },
+  {
+   "id": "WX-705",
+   "premium_cents": 582,
+   "settlement_cents": {
+    "drought": 1900,
+    "mild": 500,
+    "wet": 300,
+    "storm": 1400
+   }
+  },
+  {
+   "id": "WX-962",
+   "premium_cents": 740,
+   "settlement_cents": {
+    "drought": 0,
+    "mild": 2000,
+    "wet": 0,
+    "storm": 2000
+   }
+  },
+  {
+   "id": "WX-300",
+   "premium_cents": 1112,
+   "settlement_cents": {
+    "drought": 1400,
+    "mild": 2000,
+    "wet": 2300,
+    "storm": 1900
+   }
+  },
+  {
+   "id": "WX-631",
+   "premium_cents": 391,
+   "settlement_cents": {
+    "drought": 1900,
+    "mild": 0,
+    "wet": 1600,
+    "storm": 200
+   }
+  }
+ ]
+}

@@ -1,0 +1,7 @@
+[isolation]
+takt_minutes = 130
+
+[probe]
+model = "DBP-2"
+settle_minutes = 40
+clamp_capacity = 6

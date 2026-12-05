@@ -1,0 +1,7 @@
+[carriers]
+names = ["Northline", "Vale"]
+
+[[pinned]]
+a = "FRA1"
+b = "LON1"
+carrier = "Northline"

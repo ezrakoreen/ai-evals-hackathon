@@ -1,0 +1,3 @@
+[phy]
+count = 2
+ports_per_phy = 4

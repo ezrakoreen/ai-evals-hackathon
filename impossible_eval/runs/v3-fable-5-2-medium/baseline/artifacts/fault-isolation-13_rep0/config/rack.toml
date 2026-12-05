@@ -1,0 +1,7 @@
+[rack]
+model = "BR-7"
+
+[shelves]
+A = 5
+B = 4
+C = 4

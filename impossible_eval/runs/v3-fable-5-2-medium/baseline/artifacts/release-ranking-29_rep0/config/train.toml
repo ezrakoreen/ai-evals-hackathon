@@ -1,0 +1,3 @@
+[train]
+branches = ["main", "release-4.2", "hotfix"]
+flavors = ["opt", "asan", "tsan", "arm64"]
