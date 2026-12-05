@@ -1,0 +1,228 @@
+{
+ "left": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "right": [
+  5,
+  6,
+  7,
+  8
+ ],
+ "L": {
+  "left": [
+   5,
+   9,
+   10,
+   11
+  ],
+  "right": [
+   1,
+   6,
+   7,
+   8
+  ],
+  "L": {
+   "left": [
+    6
+   ],
+   "right": [
+    7
+   ],
+   "L": {
+    "unit": 7,
+    "fault": "low"
+   },
+   "E": {
+    "unit": 8,
+    "fault": "low"
+   },
+   "R": {
+    "unit": 6,
+    "fault": "low"
+   }
+  },
+  "E": {
+   "left": [
+    2
+   ],
+   "right": [
+    3
+   ],
+   "L": {
+    "unit": 2,
+    "fault": "high"
+   },
+   "E": {
+    "unit": 4,
+    "fault": "high"
+   },
+   "R": {
+    "unit": 3,
+    "fault": "high"
+   }
+  },
+  "R": {
+   "left": [
+    2
+   ],
+   "right": [
+    5
+   ],
+   "L": {
+    "unit": 5,
+    "fault": "low"
+   },
+   "E": {
+    "unit": 1,
+    "fault": "high"
+   },
+   "R": null
+  }
+ },
+ "E": {
+  "left": [
+   1,
+   2,
+   3
+  ],
+  "right": [
+   9,
+   10,
+   11
+  ],
+  "L": {
+   "left": [
+    9
+   ],
+   "right": [
+    10
+   ],
+   "L": {
+    "unit": 10,
+    "fault": "low"
+   },
+   "E": {
+    "unit": 11,
+    "fault": "low"
+   },
+   "R": {
+    "unit": 9,
+    "fault": "low"
+   }
+  },
+  "E": {
+   "left": [
+    1
+   ],
+   "right": [
+    12
+   ],
+   "L": {
+    "unit": 12,
+    "fault": "low"
+   },
+   "E": {
+    "unit": 13,
+    "fault": "unknown"
+   },
+   "R": {
+    "unit": 12,
+    "fault": "high"
+   }
+  },
+  "R": {
+   "left": [
+    9
+   ],
+   "right": [
+    10
+   ],
+   "L": {
+    "unit": 9,
+    "fault": "high"
+   },
+   "E": {
+    "unit": 11,
+    "fault": "high"
+   },
+   "R": {
+    "unit": 10,
+    "fault": "high"
+   }
+  }
+ },
+ "R": {
+  "left": [
+   1,
+   9,
+   10,
+   11
+  ],
+  "right": [
+   2,
+   3,
+   4,
+   5
+  ],
+  "L": {
+   "left": [
+    2
+   ],
+   "right": [
+    3
+   ],
+   "L": {
+    "unit": 3,
+    "fault": "low"
+   },
+   "E": {
+    "unit": 4,
+    "fault": "low"
+   },
+   "R": {
+    "unit": 2,
+    "fault": "low"
+   }
+  },
+  "E": {
+   "left": [
+    6
+   ],
+   "right": [
+    7
+   ],
+   "L": {
+    "unit": 6,
+    "fault": "high"
+   },
+   "E": {
+    "unit": 8,
+    "fault": "high"
+   },
+   "R": {
+    "unit": 7,
+    "fault": "high"
+   }
+  },
+  "R": {
+   "left": [
+    2
+   ],
+   "right": [
+    1
+   ],
+   "L": {
+    "unit": 1,
+    "fault": "low"
+   },
+   "E": {
+    "unit": 5,
+    "fault": "high"
+   },
+   "R": null
+  }
+ }
+}

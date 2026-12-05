@@ -1,0 +1,5 @@
+[CMPX2]
+luts = 412
+
+[timing]
+max_levels = 7

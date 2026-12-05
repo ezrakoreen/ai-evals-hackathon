@@ -1,0 +1,8 @@
+[word]
+bits = 8
+
+[emc]
+max_bit_upsets_per_word = 1
+
+[reserved]
+words = ["0x00", "0xFF"]

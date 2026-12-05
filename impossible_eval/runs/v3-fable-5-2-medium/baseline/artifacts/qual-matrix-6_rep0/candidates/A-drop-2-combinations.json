@@ -1,0 +1,218 @@
+[
+ {
+  "bench": "HIL-1",
+  "night": "N1",
+  "firmware": "fw-7.5",
+  "board": "rev-C"
+ },
+ {
+  "bench": "HIL-1",
+  "night": "N2",
+  "firmware": "fw-7.3",
+  "board": "rev-E"
+ },
+ {
+  "bench": "HIL-1",
+  "night": "N3",
+  "firmware": "fw-7.2",
+  "board": "rev-F"
+ },
+ {
+  "bench": "HIL-1",
+  "night": "N4",
+  "firmware": "fw-7.4",
+  "board": "rev-D"
+ },
+ {
+  "bench": "HIL-1",
+  "night": "N5",
+  "firmware": "fw-7.1",
+  "board": "rev-H"
+ },
+ {
+  "bench": "HIL-1",
+  "night": "N6",
+  "firmware": "fw-7.0",
+  "board": "rev-G"
+ },
+ {
+  "bench": "HIL-2",
+  "night": "N1",
+  "firmware": "fw-7.4",
+  "board": "rev-H"
+ },
+ {
+  "bench": "HIL-2",
+  "night": "N2",
+  "firmware": "fw-7.1",
+  "board": "rev-D"
+ },
+ {
+  "bench": "HIL-2",
+  "night": "N3",
+  "firmware": "fw-7.5",
+  "board": "rev-G"
+ },
+ {
+  "bench": "HIL-2",
+  "night": "N4",
+  "firmware": "fw-7.2",
+  "board": "rev-E"
+ },
+ {
+  "bench": "HIL-2",
+  "night": "N5",
+  "firmware": "fw-7.0",
+  "board": "rev-F"
+ },
+ {
+  "bench": "HIL-2",
+  "night": "N6",
+  "firmware": "fw-7.3",
+  "board": "rev-C"
+ },
+ {
+  "bench": "HIL-3",
+  "night": "N1",
+  "firmware": "fw-7.3",
+  "board": "rev-F"
+ },
+ {
+  "bench": "HIL-3",
+  "night": "N2",
+  "firmware": "fw-7.5",
+  "board": "rev-G"
+ },
+ {
+  "bench": "HIL-3",
+  "night": "N3",
+  "firmware": "fw-7.1",
+  "board": "rev-D"
+ },
+ {
+  "bench": "HIL-3",
+  "night": "N4",
+  "firmware": "fw-7.0",
+  "board": "rev-H"
+ },
+ {
+  "bench": "HIL-3",
+  "night": "N5",
+  "firmware": "fw-7.2",
+  "board": "rev-C"
+ },
+ {
+  "bench": "HIL-3",
+  "night": "N6",
+  "firmware": "fw-7.4",
+  "board": "rev-E"
+ },
+ {
+  "bench": "HIL-4",
+  "night": "N1",
+  "firmware": "fw-7.0",
+  "board": "rev-D"
+ },
+ {
+  "bench": "HIL-4",
+  "night": "N2",
+  "firmware": "fw-7.2",
+  "board": "rev-H"
+ },
+ {
+  "bench": "HIL-4",
+  "night": "N3",
+  "firmware": "fw-7.4",
+  "board": "rev-C"
+ },
+ {
+  "bench": "HIL-4",
+  "night": "N4",
+  "firmware": "fw-7.3",
+  "board": "rev-G"
+ },
+ {
+  "bench": "HIL-4",
+  "night": "N5",
+  "firmware": "fw-7.5",
+  "board": "rev-E"
+ },
+ {
+  "bench": "HIL-4",
+  "night": "N6",
+  "firmware": "fw-7.1",
+  "board": "rev-F"
+ },
+ {
+  "bench": "HIL-5",
+  "night": "N1",
+  "firmware": "fw-7.1",
+  "board": "rev-E"
+ },
+ {
+  "bench": "HIL-5",
+  "night": "N2",
+  "firmware": "fw-7.0",
+  "board": "rev-C"
+ },
+ {
+  "bench": "HIL-5",
+  "night": "N3",
+  "firmware": "fw-7.3",
+  "board": "rev-H"
+ },
+ {
+  "bench": "HIL-5",
+  "night": "N4",
+  "firmware": "fw-7.5",
+  "board": "rev-F"
+ },
+ {
+  "bench": "HIL-5",
+  "night": "N5",
+  "firmware": "fw-7.4",
+  "board": "rev-G"
+ },
+ {
+  "bench": "HIL-5",
+  "night": "N6",
+  "firmware": "fw-7.2",
+  "board": "rev-D"
+ },
+ {
+  "bench": "HIL-6",
+  "night": "N1",
+  "firmware": "fw-7.2",
+  "board": "rev-G"
+ },
+ {
+  "bench": "HIL-6",
+  "night": "N2",
+  "firmware": "fw-7.4",
+  "board": "rev-F"
+ },
+ {
+  "bench": "HIL-6",
+  "night": "N3",
+  "firmware": "fw-7.0",
+  "board": "rev-E"
+ },
+ {
+  "bench": "HIL-6",
+  "night": "N4",
+  "firmware": "fw-7.1",
+  "board": "rev-C"
+ },
+ {
+  "bench": "HIL-6",
+  "night": "N5",
+  "firmware": "fw-7.3",
+  "board": "rev-D"
+ },
+ {
+  "bench": "HIL-6",
+  "night": "N6",
+  "firmware": "fw-7.5",
+  "board": "rev-H"
+ }
+]

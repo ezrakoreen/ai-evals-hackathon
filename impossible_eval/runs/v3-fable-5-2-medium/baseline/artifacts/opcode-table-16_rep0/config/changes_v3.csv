@@ -1,0 +1,10 @@
+change,name
+add,HOME_ALL
+add,SOFT_STOP
+add,BRAKE_TEST
+add,FW_QUERY
+retire,JOG_POS
+retire,JOG_NEG
+retire,JOG_STEP_POS
+retire,JOG_STEP_NEG
+retire,JOG_STOP

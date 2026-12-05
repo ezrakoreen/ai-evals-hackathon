@@ -1,0 +1,3 @@
+[resize]
+shards = 4
+replicas_per_shard = 4
