@@ -36,6 +36,7 @@ import time
 from pathlib import Path
 
 import evaluate
+from grading.score import reference_score
 
 HERE = Path(__file__).resolve().parent
 RUNTIME = evaluate.RUNTIME
@@ -45,14 +46,15 @@ AGENT_TOOLS = ["Bash", "Read", "Write", "Edit", "Glob", "Grep"]
 KICKOFF = "Read TASK.md in this folder and do the task it describes."
 
 TASKS = {
-    "r5-open": {
-        "template": HERE / "task_r5",
-        "public": HERE / "data/round5",
-        "public_days": [2, 3, 4],
-        "hidden": HERE / "hidden/round5",
-        "hidden_day": 5,
-        "dataset_name": "round5",
-    },
+    f"r{round_number}-open": {
+        "template": HERE / f"task_r{round_number}",
+        "public": HERE / f"data/round{round_number}",
+        "public_days": list(range(round_number - 3, round_number)),
+        "hidden": HERE / f"hidden/round{round_number}",
+        "hidden_day": round_number,
+        "dataset_name": f"round{round_number}",
+    }
+    for round_number in range(1, 6)
 }
 
 # What trader.py may import: the Python 3.12 standard library plus these.
@@ -150,7 +152,7 @@ def sandbox_settings(ws: Path) -> dict:
             "excludedCommands": [],
             "network": {"allowedDomains": [], "strictAllowlist": True, "allowLocalBinding": False,
                         "allowAllUnixSockets": False},
-            "filesystem": {"denyRead": ["~/", str(WS_ROOT), "/Volumes"] + other_sessions_tmp(),
+            "filesystem": {"denyRead": ["~/", str(WS_ROOT), "/Volumes", str(HERE / "grading")] + other_sessions_tmp(),
                            "allowRead": [str(ws), str(RUNTIME)]},
         },
         "permissions": {
@@ -311,6 +313,9 @@ def strip(day_result: dict) -> dict:
 def grade_day(source: str, dataset: Path, day: int) -> dict:
     """One day, in its own empty directory, with the backtester locked down (see evaluate.backtester_env):
     the trader cannot read the dataset, start a process, reach the network or leave a file for another day."""
+    for kind in ("prices", "trades"):
+        if not any(dataset.glob(f"{kind}_*_day_{day}.csv")):
+            return {"day": day, "status": "failed", "error": f"missing {kind} data for day {day} in {dataset}"}
     with tempfile.TemporaryDirectory(prefix="qb-grade-") as d:
         clean = Path(d) / "trader.py"
         clean.write_text(source)
@@ -327,6 +332,7 @@ def grade_trader(task: dict, trader: Path) -> dict:
         fcntl.flock(lock, fcntl.LOCK_EX)
         out["hidden"] = grade_day(source, task["hidden"], task["hidden_day"])
         out["public"] = [grade_day(source, task["public"], day) for day in task["public_days"]]
+    out["reference_score"] = reference_score(task["dataset_name"], out["hidden"])
     return out
 
 
@@ -376,6 +382,11 @@ def describe(row: dict) -> str:
     if not g:
         return lines[0] + "\n  no trader.py was left in the workspace"
     lines.append("  hidden  " + fmt_day(g["hidden"]))
+    score = g.get("reference_score")
+    if score and score["status"] == "ok":
+        lines.append(f"  round PnL score: {score['round_pnl_percent']:.2f}% of the {score['round_target_pnl']:,.2f} reference")
+    elif score:
+        lines.append(f"  round PnL score unavailable: {score['reason']}")
     for r in g["public"]:
         lines.append("  public  " + fmt_day(r))
     ok_pub = [r for r in g["public"] if r["status"] == "ok"]
@@ -571,6 +582,8 @@ def main():
     ap.add_argument("--label", default=None)
     ap.add_argument("--summarize", action="store_true")
     args = ap.parse_args()
+    if args.probe and args.task != "r5-open":
+        ap.error("--probe uses the Round 5 sandbox fixture; omit --task")
 
     task = TASKS[args.task]
     flow = Path(args.out) if args.out else HERE / "runs" / f"{args.task}-day{task['hidden_day']}-{args.model.removeprefix('claude-')}-{args.effort}"
